@@ -1,0 +1,359 @@
+# Changelog
+
+## 0.10.0
+
+The free public service on mainnet. Every existing protection is kept: testnet by default, the typed
+MAINNET confirmation, the network check, `requirePrevTx` and `verifyUtxo` on every coin, the review and
+pre-sign/post-sign checks, one broadcast per signed transaction, the vault and every storage format.
+
+- **"Free public service (BlockCypher)"** above the community servers on mainnet (home card and "Connect
+  your server"): probed like them (chain name, tip compared with Blockchair; no address sent), selected only
+  by "Use this", then checked like a typed URL. Backend: `PublicServiceBackend` from `@dogejs/backends` 0.3.0,
+  one per page. Stored as an ordinary server URL (`https://api.blockcypher.com/v1/doge/main`).
+- **Within the free allowance** (3/s, 100/h, 1000/day per IP, counted in `localStorage` and shared with the
+  other DogeJS pages): small address gap (3 receive, 1 change) after one full scan per network (none for a
+  phrase made on this device: `createFromPhrase(..., { fresh: true })` from the create path), one history
+  request per address, unspent lists reused while an address is unchanged, receive watcher every 5 minutes and
+  sent payments every 2 minutes; a refresh the hour cannot cover is not started. "Paused to stay within the
+  free service's limits. Resumes at 3:00 PM." on Home; "N of 100 free requests left this hour." in Settings,
+  Servers. Costs: fresh connect 5 BlockCypher + 1 Blockchair; refresh without news 4-5; send 1 (broadcast).
+- **Confirmations** are "Reported by server" with this service (no headers): the check is shown as "Not
+  available" and never runs.
+- **Sending**: previous transactions are fetched again from Blockchair before signing when it can be asked
+  (`crossFetchRawTransaction`), still hash- and output-checked; a disagreement between the two services
+  blocks the send; the broadcast's txid must equal the one computed on the device (checked by the backend
+  and by the send flow). No fee hint from the default rate.
+- **Disagreement**: tips that differ (same height other hash, or more than 3 blocks apart) put the wallet in
+  "Your servers disagree" (sending blocked).
+- **CSP**: build-time policy unchanged. The runtime `connect-src` narrowing adds, on mainnet only, the two
+  fixed origins `https://api.blockcypher.com` and `https://api.blockchair.com` (like the community origins
+  since 0.5.0), and when the free service is your server both are your endpoint origins.
+- **Testnet**: nothing changes; "There is no free public service for the test network." on the home card and
+  "Connect your server".
+- `RATE_LIMITED` errors read "Paused to stay within the free service's limits. Resumes at ...".
+- Build: `--test-public FILE` (test builds only) points the free service at local fakes.
+- Tests: 374 -> 394 unit and jsdom tests (new `public-service.test.ts` 18, `ui-public.test.ts` 2). New
+  end-to-end `e2e/public_e2e.py` with `e2e/fake-public-server.mjs` (captured response shapes); `e2e/run.py`
+  now starts from the built 0.9.1 for the upgrade test and gives its test build a fake free service.
+- `@dogejs/backends` pinned to 0.3.0.
+
+## 0.9.1
+
+Polish round: one finished app after seven feature rounds. No new feature. Unchanged: cryptography,
+the vault and every storage format, the request protocols, every safety check, the CSP (byte for
+byte), SRI, service-worker pinning and the verification worker.
+
+- **One primary action per screen.** Home: Send is the one yellow tile (Receive is secondary; with no
+  server neither is, and "Use this server" is the action). The backup card's "Back up now", Pay
+  many's "Add these rows" and the community card's "Use this server" on "Connect your server" are
+  secondary buttons.
+- **Fixed:** the "Done" button after the backup check was drawn at 32 px (a `.done-card .big` rule
+  reached buttons); the sign-in sheet's address chooser was clipped at 390 px; a payment in progress
+  showed its internal state ("unknown") on its detail screen; Receive without a server said
+  "Offline"; the watch-only setup showed a step bar for a server step removed in 0.7.0; the bottom
+  navigation disappeared on "Connect your server", "Switch to mainnet" and "Remove this wallet";
+  "Sent, waiting for your server..." was cut off; long addresses wrapped with two characters on
+  their own line; tabular figures on the whole page widened hyphens ("6 - digit") in some fonts;
+  the strength line repeated the password error.
+- **Words:** "password" everywhere on screen (the older screens said "passphrase"; the stored method
+  is still `passphrase`); one wording for a wrong PIN on every screen ("Too many wrong PINs. Try
+  again in 0:56."); headings without full stops ("Sent", "Paid 5 people"); no "..." on list rows;
+  "Your servers disagree" as the title wherever sending is blocked by it; plainer server and
+  device texts; "Offline. Balance from 10:42." when the browser is offline; About no longer says
+  the phrase is "shown once".
+- **Look:** icons for "Confirmation checks" (badge) and "Hardware wallet (beta)" (USB) instead of
+  repeating the shield and key; a backspace key on the PIN keypad instead of the back chevron;
+  44 px touch areas for small buttons, the server status, the row delete buttons and summaries
+  (the look is unchanged); a 560 px column on wide screens; no empty "Activity" box under the
+  server card.
+- **Code:** removed `shortId`, a `.scan-box` rule, a duplicate `.scan-video` rule and an unused e2e
+  helper; `focusStep` (send, Pay many) and `wrongPinText` (unlock, backup, payments, Change PIN)
+  shared.
+- **Repository:** LICENSE, THIRD_PARTY_LICENSES (qrcode-generator, the @dogejs/core and @dogejs/node
+  notices, the coin image; the build copies it into the app instead of composing it),
+  package.json metadata (repository, homepage, bugs, keywords, author, files; no status words in
+  the description), README in the common order with a Status section.
+- Tests: `test/ui-polish.test.ts` (6), `test/repo.test.ts` (7). Changed: wording in
+  `ui-secrets`, `ui-paymany`, `ui-hardware`, `vault`, `misc` (no check removed). e2e: "Password"
+  labels, headings, 0.9.1 versions, upgrade from the built 0.9.0.
+
+## 0.9.0
+
+Pay many (batch payouts): pay up to 500 people in one transaction. Unchanged: the CSP (byte for
+byte), SRI, service-worker pinning, the verification worker (byte-identical), the vault format,
+every existing send-path check.
+
+- `lib/payout.ts`: `parsePayoutFile` (the CLI's CSV dialect), `parsePayoutPaste` (commas or tabs,
+  header optional), `checkPayout` (per-row errors, duplicates, own addresses, totals in koinu,
+  balance, limits), `estimatePayoutFee`, `templateCsv`, `listTemplateCsv`, `receiptCsv`, `csvEscape`.
+- `lib/send.ts`: `SendRequest.payments` and `duplicatesConfirmed`, mode `batch`, `Review.payments`,
+  `MAX_PAYMENTS` (500), `checkPayments`; `preSignCheck`/`postSignCheck` compare every output with
+  the reviewed list (one rule for every mode); `SendFlowDeps.isOwnChange` (the wallet re-derives
+  the change address before the outbox); a batch is refused with a device signer (`NOT_AVAILABLE`);
+  `NON_STANDARD` from the builder becomes `TOO_LARGE` in plain words. New error codes `TOO_MANY`,
+  `TOO_LARGE`, `DUPLICATE`, `NOT_AVAILABLE`.
+- `OutboxEntry.payees` (count only). `HistoryEntry.paid` (outputs to others, for sends with 2+).
+- UI: screen `paymany` (More > Pay many; link on Send), activity "Paid N people" with a
+  disclosure, transaction detail lists the payments.
+- e2e: `paymany_test`; the fake Esplora takes `--addresses mainnet`; default ports 8930-8938;
+  upgrade test from the built 0.8.0.
+
+## 0.8.0
+
+Hardware wallet (beta): a Ledger account, OFF by default. Built to Ledger's published protocol; not
+yet confirmed on a real device. Unchanged: the CSP (byte for byte), SRI, service-worker pinning, the
+verification worker (byte-identical), every send-path check, the vault format.
+
+- Settings `hardwareWallet` (default false; settings from 0.7.0 read as false). Screens `hardware`
+  (toggle, the one status note, Connect Ledger, unavailable without WebHID) and `ledgercheck`
+  (device check and report).
+- Ledger account: stored record `dogejs-ledger-account` v1 (key `ledger`, public data only, checksum),
+  path `m/44'/3'/0'` on both networks; `Wallet.setupLedger`, `hasLedger`, `hardware`,
+  `signMessageOnDevice`; `AccountView` takes an optional path; `DerivedAddress.publicKey`.
+- Send: `preSignCheck` / `postSignCheck` split out of `signReview` (same checks); `SendFlow` accepts
+  a `deviceSigner`, a `device` state with progress, and returns to the review with `deviceError`
+  when the device fails; `Review.changeKeyIndex`. The signed bytes are checked again after the
+  device, whatever it returned.
+- Receive "Show on your Ledger"; Send "Confirm on your Ledger" with what the device should show.
+- Payment requests and sign-in requests from sites are refused politely for a Ledger account.
+- Build: `--test-ledger-sim` (test builds only) bundles the simulated Ledger behind a fake
+  `navigator.hid`; the production build is checked to contain none of it.
+- New dependency: the workspace package `@dogejs/ledger` 0.1.0 (no third-party code).
+
+## 0.7.0
+
+Three features for wide adoption: shorter setup with the backup later, scan to pay, and payments
+requested by other sites. Unchanged: the CSP (build-time policy byte for byte, the runtime
+`connect-src` narrowing), SRI, service-worker pinning and the "Install update" model, the
+verification worker (byte-identical), the PIN attempt limiter, auto-lock, testnet default, the vault
+envelope header and KDF parameters, every send-path check.
+
+- **Shorter setup.** Create = Welcome -> choose a PIN (twice) -> the wallet is ready. No phrase
+  screen and no server step before the wallet opens; "Restore from recovery phrase" stays on
+  Welcome. The server step became the home screen's "Connect a server" card (the same community
+  servers, probe and "Use this server", plus "Use your own server"); probe results are reused for
+  5 minutes.
+- **Back up your wallet** (`backup` screen, a card at the top of Home and a dot on More until done):
+  the phrase is shown only after the PIN or password is entered again (`Wallet.revealPhrase`, through
+  the attempt limiter), then the existing phrase screen (Print, Save a copy) and the 4-word check.
+  `Wallet.completeBackup` checks the answers itself against the phrase in the vault and only then
+  rewrites the vault without the phrase. Rules, enforced in code and tested: on **mainnet** a wallet
+  that is not backed up shows no receive address ("Back up first"), no xpub export and shares no
+  address in a sign-in; on testnet everything works and the card stays; removing an un-backed-up
+  wallet warns. Restored wallets and all wallets made before 0.7.0 are backed up.
+- **Vault payload 0x02** (security model change): the 64-byte seed cannot give the phrase back, so
+  a wallet created with "backup later" also keeps the phrase entropy (16-32 bytes) **inside the same
+  AES-GCM ciphertext** (`0x02 || seed || entropy`). The envelope header is unchanged and nothing new
+  is stored in the clear; the ciphertext is 32 bytes longer, which shows that the backup is not done
+  (this is how the state is read, without a separate flag). After the check passes,
+  `resealWithoutPhrase` rewrites it as payload 0x01 (seed only, the 0.1-0.6 format) with the same key
+  and a fresh nonce, self-checked. Changing the PIN or password keeps the phrase in the new vault.
+  0.6.0 cannot read a 0x02 vault (it would say "not readable"); the service worker never downgrades.
+- **Scan to pay** (Send): a "Scan QR code" button opens a full-screen camera view (rear camera,
+  framing guide, torch when the camera has one, Cancel, Escape) using the browser's own
+  `BarcodeDetector`; no decoder is bundled. `dogecoin:` links (address, amount, label, message) and
+  plain addresses are read; other schemes and addresses of the other network are refused; with an
+  amount the payment goes straight to the review (which still needs the tick and "Confirm and
+  send"). Camera refused or missing: "Choose a photo of the code" (BarcodeDetector on the image)
+  and "Paste the payment link". Browsers without BarcodeDetector (desktop Chrome on Linux and
+  Windows, Firefox, Safari): the "Paste the payment link" field. The camera stops whenever the view
+  closes. No CSP change: `getUserMedia` and a MediaStream in a `<video>` are not governed by it.
+- **`web+dogecoin:` links** (manifest `protocol_handlers`, `./?pay=%s`): an installed app in
+  Chrome can be chosen for `web+dogecoin:` links; the link is removed from the address bar at once
+  and opened in Send after unlock. Chrome does not let a website claim the plain `dogecoin:` scheme
+  (it is not on the HTML safelist), so links from `<doge-pay>` still open the system's wallet app.
+- **Payment requests from other sites** (docs/PAY-REQUEST.md, `src/lib/pay-request.ts`,
+  `src/ui/views/payreq.ts`): the second and last request type the pop-up accepts. Validated
+  (origin from `MessageEvent.origin`, address of the named network, amount a koinu digit string
+  from 0.01 DOGE to MAX_MONEY, lengths, exact keys); wrong network refused without telling the site;
+  one request per window, `busy` while another wallet window has one open (Web Locks). Approval
+  sheet with the site large, amount, full grouped address, fee, total and balance after; Pay /
+  Cancel armed after 0.7 s; mainnet asks for the PIN or password again. The payment goes through
+  the normal `SendFlow` with every guard. Answers `{ txid }` or `rejected` / `refused` (reason) /
+  `busy` / `failed` / `unclear`, to the opener origin only.
+- Tests: 252 -> 291. New `backup.test.ts` (11), `pay-request.test.ts` (9), `ui-payreq.test.ts` (10),
+  `ui-scan.test.ts` (9). Changed: `ui-secrets.test.ts` (create -> PIN -> home -> Back up now -> PIN
+  again -> phrase -> check; the vault sizes before and after), `ui-onboarding.test.ts` (no server
+  step; the community card on Home). e2e: the new setup and backup, scan with Chrome's fake camera,
+  a shop page on another origin paying through the pop-up, upgrade from the built 0.6.0. Default e2e
+  ports 8900-8907.
+
+## 0.6.0
+
+Sign-in requests from other sites (docs/SIGNIN-REQUEST.md). Unchanged: CSP (build-time policy byte
+for byte, runtime narrowing), SRI, service-worker pinning and the "Install update" model, the
+verification worker (byte-identical), vault formats, PIN limiter, auto-lock, testnet default, all
+send-path checks.
+
+- **`src/lib/signin-request.ts`**: the validator (`checkSigninRequest`), the challenge writer
+  (`challengeText`, byte-identical to `@dogejs/signin` `createSignInMessage`) and a strict parser
+  (`parseChallengeText`). Refuses: malformed or unknown fields (so no arbitrary text and no
+  transactions), insecure or opaque origins, a domain other than the requesting origin's host, a
+  URI on another origin, another network, no expiry, expired, not yet valid, expiry more than 24 h
+  away, oversized requests (request 4,096; statement 512; URI 512; resources 8; text 2,048).
+- **`src/ui/signin-bridge.ts`**: active only with `window.opener`. Posts `dogejs-wallet:ready`,
+  accepts messages only from the opener, one request per window (`busy` after), answers once to the
+  request's origin only; `pagehide` answers `rejected`. A wrong-network refusal is answered as
+  `rejected` so the site does not learn the wallet's network.
+- **Sign-in request screen** (`signin`): refusal in plain words (no unlock needed); "Create a wallet"
+  when there is none, with a banner on the welcome screen and a return to the request after creation
+  (the server step is skipped); a banner on the unlock screen; approval sheet with the site large,
+  its origin, the address shared (chooser when there are several receive addresses), network,
+  statement, the full text, and Sign in / Cancel armed after 0.7 s; green check, then the window
+  closes. `AppEnv.closeWindow`.
+- Tests: 207 -> 252 (`signin-request.test.ts` 36, `ui-signin.test.ts` 9). e2e: a relying-party page
+  on another port signs in through the production build in a popup (create, unlock, cancel,
+  phishing refused), and the upgrade test now starts from the built 0.5.0 with a PIN vault and a
+  passphrase vault. Default e2e ports moved to 8890-8897.
+
+## 0.5.0
+
+Three owner requests, plus the coin mark. Unchanged: CSP (build-time policy byte for byte), SRI,
+service-worker pinning and update model, the verification worker (byte-identical), network checks,
+server agreement and the disagreement block, verification states, fee guards, `requirePrevTx`,
+auto-lock, testnet default, the mainnet confirmation, the passphrase vault format.
+
+- **Recovery phrase: Print and Save a copy.** Print uses a print-only sheet (title, date, network,
+  24 numbered words, three instruction lines); nothing else on that screen prints. Save a copy
+  downloads `dogejs-recovery-phrase.txt` from an in-memory Blob whose URL is revoked right after
+  the click; a follow-up card says "File saved. Print it, then delete the file." with an optional
+  checkbox. The guidance now recommends paper, then deleting any file and emptying the trash, never
+  cloud storage, email, chat or photos (replaces "no photo, screenshot, file, email or chat").
+  The seed-leak test now allows exactly these two sinks and also scans storage, server requests and
+  the URL.
+- **6-digit PIN with a keypad**, the new default (passphrase still available: "Use a password
+  instead (stronger)"). Weak PINs refused. Unlock auto-submits on the sixth digit; shake and "Wrong
+  PIN", green check on success. Vault envelope gains an optional, authenticated `"method":"pin"`
+  (absent = passphrase: 0.1-0.4 vaults open unchanged); PIN vaults use 11,000,000 PBKDF2
+  iterations (stored per vault; read bound 40,000,000). Stored attempt limiter for PIN vaults: 5
+  free tries, then 1 min, 5 min, 30 min, 2 h; survives reloads; resets on success; never erases.
+  More > PIN and password: Change PIN, Switch to a password, Switch to a PIN, Change password
+  (`Wallet.changeLock`, `verifyLock`).
+- **Community servers** (`src/lib/community-servers.ts`: QED testnet and mainnet demo instances),
+  probed on "Connect your server" (network check, 8 s limit), used only after "Use this server".
+  "Set up later" opens the wallet in a "No server connected" state (receive works; balance card
+  "Connect a server to see your balance"; top bar "No server"); a normal unlock no longer forces the
+  server screen. The runtime `connect-src` narrowing also lists the current network's built-in
+  community origins. The empty-URL message appears only after trying to save.
+- Coin image (`icons/coin-96.png`, `icons/coin-128.png`) as the top-bar and hero mark; PWA icons
+  unchanged.
+- Build: `--test-community FILE` (test builds only) replaces the community list for e2e tests.
+- Tests: new `pin-lock`, `community`, `ui-onboarding`; `ui-secrets` extended; e2e 215 checks.
+
+## 0.4.0
+
+Interface overhaul. No change to wallet logic, cryptography, the vault format, settings format,
+the CSP, SRI, the service-worker update model, network or verification behaviour, or any safety
+check (fee guards, `requirePrevTx`, wrong-network refusal, servers-disagree block, failed-check
+exclusion, auto-lock, testnet default, the mainnet confirmation step).
+
+- New visual system: system fonts, 8px grid, cards with thin borders and soft shadows (16px radius),
+  one accent colour (yellow) for primary actions, calm success/pending/error pills, tabular
+  numbers, polished light and dark themes. Theme colour is now the top bar colour (`#FFFBEF` light,
+  `#16110A` dark).
+- Clean top bar instead of the yellow header: logo mark, network badge ("Testnet" / "Mainnet",
+  a calm badge, no red banner), server status dot with text, lock as an icon button with a label
+  for screen readers. The footer is gone.
+- Bottom navigation (Home, Receive, Send, More) on the main screens; centred 480px app column on
+  wide screens.
+- Home: balance as the hero number (thousands grouped), pending/reserved/held lines under it,
+  Receive and Send as two equal buttons, activity as one list card (icon, title, date and state,
+  amount, one status pill).
+- More: grouped list with chevrons; each setting opens its own page (`settings` screen with a
+  `section` parameter).
+- Send: slim stepper ("Step 2 of 5 · Amount"), review sheet with the total row and the details
+  collapsible, calm second-check result. Transaction detail: rows, and the confirmation check as a
+  one-line result with "What was checked" collapsible.
+- Servers disagree, wrong network and failed confirmation checks are inline cards with an icon, one
+  sentence and one action. Badge texts: "Reported", "Verified" / "Verified (weak)", "Not verified",
+  "Check failed".
+- Wording: removed status disclaimers and playful labels from every screen. The mainnet switch keeps
+  its typed confirmation, now the word `MAINNET`.
+- Tests: updated only where they read removed wording or changed markup (theme tokens, mainnet word,
+  navigation through More, badge texts); all security tests unchanged and passing.
+
+## 0.3.0
+
+Verified confirmations. Uses `@dogejs/node` 0.2.0 (`@dogejs/node/verify`, new workspace
+dependency) in addition to core 0.3.0 and backends 0.2.0. Still experimental, testnet by default,
+not audited, never run against a real indexer or the real network.
+
+- For every confirmed transaction the device checks the merkle proof, that the header is the block
+  the server named, up to 6 following headers linked by hash, and scrypt proof of work (AuxPoW in
+  full) for each, plus checkpoints, Core's difficulty rule inside the window and, on mainnet, a
+  1/16 difficulty floor against the newest checkpoint. See README section 10 for the exact threat
+  model and what is not checked.
+- Scrypt runs in a Web Worker (`verify-worker-<hash>.js`), SHA-256-checked by the app before it
+  starts and pinned by the service worker; CSP unchanged.
+- States per transaction: Server says / Checking / Verified (N blocks) / Not verified (reason) /
+  Verification FAILED. A FAILED transaction's coins are left out of the balance (shown as "Not
+  counted"), cannot be spent by Send or Max, and block a transaction file that spends them.
+- Badges on history rows and the transaction screen, a "Checked on this device / Not checked" list,
+  a plain-language explainer screen ("What does this mean?"), a Settings toggle (on by default).
+- Hard caps: 12 headers per check, 100 proofs and 300 headers per unlocked session, capped response
+  sizes; cache in memory until lock.
+- New settings field `verifyConfirmations` (missing = on). Vault unchanged.
+- Build: `--test-rules regtest-for-testnet` for end-to-end tests only (refuses the site folder).
+- Tests: 180 unit tests in 17 files (0.2.0: 143 in 14); headless-Chrome e2e extended to cover a
+  lying server in every way, the production build's real testnet rules, and the 0.2.0 -> 0.3.0
+  upgrade.
+
+## 0.2.0
+
+Uses `@dogejs/core` 0.3.0 and `@dogejs/backends` 0.2.0. Still experimental, testnet by default, not
+audited, never run against a real indexer or the real network.
+
+### Sending
+- "Max" sends every confirmed coin with core's sweep (`sweepTo`); the wallet's own fee computation
+  must match the builder's exactly.
+- "Take the fee from the amount" (core's `subtractFeeFrom`). The review states what the recipient
+  receives, the fee, what leaves the wallet and the change, and any change top-up.
+- Second, independent fee check with core's `checkTransactionFee` when the review is made, right
+  before signing (no key is touched if the transaction changed) and on the signed bytes.
+- Send is a sequence of steps (recipient, amount, review, sending, done) with inline validation. The
+  recipient field accepts a `dogecoin:` payment link (pasted, or scanned where `BarcodeDetector`
+  exists). A fee speed hint appears only when the server reports fee estimates.
+- Sent payments are followed by txid (`watchTransaction`) instead of watching the recipient
+  address; pending, confirmed and reorganized states show on the done screen, in the activity list
+  and in the new transaction detail view.
+
+### Servers
+- Network check: every server must report the wallet's network (genesis block hash) before it is
+  saved and before it is used; otherwise it is refused with a plain message naming it.
+- With two or more servers and agreement 2+, address histories must agree too. A disagreement shows
+  a "your servers disagree" state that explains why and blocks sending until they agree.
+- Per-server health from the watchers' `poll` event (last successful check), in the header (dot and
+  text) and in Settings.
+- History is built from listed transactions with inputs: no more raw download per history
+  transaction. Coins held and spent are still verified against their previous transactions.
+- Behaviour change: a server that answers a coin's raw transaction with another transaction no
+  longer fails the whole refresh; that coin is left out of the balance and reported (as for any coin
+  that fails verification).
+
+### Files
+- Transaction files: open `dogejs-tx` v2 and the older formats core reads, review (problems,
+  warnings, which inputs are yours, outputs, fee check), sign this wallet's P2PKH inputs, save v2.
+  Requires every previous transaction (file or server), checks the fee at the wallet's own rate.
+- Watch-only: `dogejs-watch-only` v1 export, and watch-only wallets set up from it (no keys; they
+  write unsigned transaction files).
+
+### Interface
+- Phone-first redesign: home with balance and pending shown separately, big Receive and Send,
+  recent activity with readable states; progress steps in onboarding; numbered recovery-phrase grid
+  with an "I have written these down" gate; quiz feedback that says whether a word is misspelled or
+  in the wrong place without revealing it; large QR with Share; settings in sections; empty,
+  loading, offline and error states; toasts; screen changes move focus and are announced.
+- Light and dark themes follow the system setting (both checked against WCAG AA in tests);
+  reduced motion respected; centred column on desktop.
+- Install hint only when the browser offers installation, or a short iOS Safari explanation; never
+  again once dismissed.
+
+### Compatibility
+- Vault envelope and KDF parameters unchanged (v1, PBKDF2-SHA-256 600,000). Settings v1 unchanged.
+  Data written by 0.1.0 opens in 0.2.0 (tested in unit tests and in Chrome through the pinned update).
+- Service worker protocol unchanged; the 0.1.0 -> 0.2.0 update still waits for "Install update".
+
+## 0.1.0
+
+First version: create/restore, receive, balance and history, send and sweep with an outbox, message
+signing, xpub export, encrypted vault, strict CSP, SRI, pinned service worker, auto-lock.

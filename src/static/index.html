@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DogeJS Wallet</title>
+<meta name="description" content="A Dogecoin light wallet made of static files. Your keys are created and encrypted on this device.">
+<meta name="theme-color" content="#FFFBEF">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="{{APP_CSS}}" integrity="{{APP_CSS_SRI}}">
+<script src="{{APP_JS}}" integrity="{{APP_JS_SRI}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<header class="bar">
+  <div class="bar-in">
+    <span class="brand"><img class="mark coin" src="icons/coin-96.png" alt="" width="28" height="28"><span class="brand-t">Wallet</span></span>
+    <span id="net-badge" class="net testnet">Testnet</span>
+    <span id="watch-badge" class="net watch" hidden>Watch-only</span>
+    <span class="bar-gap"></span>
+    <button type="button" id="health" class="health unknown" hidden><span class="dot" aria-hidden="true"></span><span class="health-text">Servers</span></button>
+    <button type="button" id="lock-btn" class="icon-btn lock" hidden><svg viewBox="0 0 24 24" class="ic" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span class="sr-only">Lock</span></button>
+  </div>
+</header>
+<div id="update" class="update" role="region" aria-label="App update" hidden></div>
+<main id="main" tabindex="-1">
+  <noscript><div class="note danger">This wallet needs JavaScript.</div></noscript>
+  <p class="loading">Loading the wallet...</p>
+</main>
+<nav id="tabbar" class="tabbar" aria-label="Wallet" hidden>
+  <button type="button" id="tab-home" class="tab" data-go="home"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+  <button type="button" id="tab-receive" class="tab" data-go="receive"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg><span>Receive</span></button>
+  <button type="button" id="tab-send" class="tab" data-go="send"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8m0 0-5 5m5-5 5 5M5 4h14"/></svg><span>Send</span></button>
+  <button type="button" id="tab-more" class="tab" data-go="settings"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button>
+</nav>
+</div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="status" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

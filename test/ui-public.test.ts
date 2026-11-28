@@ -1,0 +1,156 @@
+// @vitest-environment jsdom
+/**
+ * 0.10.0 screens in jsdom: the free public service card on mainnet (first, probed, "Use this"), the
+ * plain "no free service" line on testnet, the hourly allowance in Settings, Servers, and the
+ * confirmation check shown as not available with it. The services are the fakes of
+ * backends/test/fake-public.mjs (captured response shapes).
+ */
+import type { ChainBackend } from '@dogejs/backends';
+import { testnet } from '@dogejs/core';
+import { webcrypto } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { App, type AppEnv } from '../src/ui/app.js';
+import { MemoryStore } from '../src/lib/storage.js';
+import { Wallet } from '../src/lib/wallet.js';
+import { FakeChain } from './fake-chain.js';
+import { PublicServiceBackend } from '@dogejs/backends';
+import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet } from '../src/lib/settings.js';
+import { PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
+// @ts-expect-error plain JavaScript test helper without types
+import { createFakePublic } from './vendor/fake-public.mjs';
+import { PHRASE } from './helpers.js';
+
+const PIN = '382915';
+const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/static/index.html'), 'utf8');
+const main = () => document.getElementById('main')!;
+const screen = () => main().dataset.screen ?? '';
+
+function buttonByText(text: string | RegExp): HTMLButtonElement {
+  const all = [...document.querySelectorAll('button')] as HTMLButtonElement[];
+  const b = all.find((x) => (typeof text === 'string' ? x.textContent?.trim() === text : text.test(x.textContent ?? '')));
+  if (!b) throw new Error(`no button ${String(text)} on ${screen()}: ${all.map((x) => x.textContent).join(' | ')}`);
+  return b;
+}
+const click = (t: string | RegExp) => buttonByText(t).click();
+function keypad(digits: string): void {
+  for (const d of digits) (document.querySelector(`.pin-key[data-digit="${d}"]`) as HTMLButtonElement).click();
+}
+async function until(cond: () => boolean, what: string, timeout = 10_000): Promise<void> {
+  await vi.waitFor(() => {
+    if (!cond()) throw new Error(`waiting for ${what} (screen ${screen()}): ${main().textContent?.slice(0, 400)}`);
+  }, { timeout, interval: 10 });
+}
+
+interface Boot {
+  app: App;
+  wallet: Wallet;
+  store: MemoryStore;
+  reloads: number;
+}
+
+async function boot(opts: { store?: MemoryStore; backend: (url: string) => ChainBackend; now?: () => number; community?: AppEnv['communityServers'] }): Promise<Boot> {
+  document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+  window.scrollTo = () => undefined;
+  const store = opts.store ?? new MemoryStore();
+  const wallet = new Wallet({
+    store,
+    vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 },
+    sleep: async () => undefined,
+    endpointFactory: (url) => opts.backend(url),
+    healthPollSeconds: 0,
+    trackPollSeconds: 0,
+    ...(opts.now ? { now: opts.now } : {}),
+  });
+  await wallet.init();
+  const b: Boot = { app: undefined as unknown as App, wallet, store, reloads: 0 };
+  const env: AppEnv = {
+    version: 'test',
+    buildHash: 'test',
+    storageKind: 'memory',
+    persisted: async () => false,
+    canConnect: () => true,
+    narrowConnect: () => undefined,
+    reload: () => void b.reloads++,
+    communityServers: opts.community ?? { testnet: [{ url: 'https://community.example', operator: 'QED' }], mainnet: [] },
+  };
+  b.app = new App(document, wallet, env);
+  await b.app.start();
+  return b;
+}
+
+async function restoreWithPin(): Promise<void> {
+  click('Restore from recovery phrase');
+  const ta = document.querySelector('textarea.phrase-input') as HTMLTextAreaElement;
+  ta.value = PHRASE;
+  click('Continue');
+  expect(screen()).toBe('pin');
+  keypad(PIN);
+  keypad(PIN);
+  await until(() => screen() === 'home', 'home');
+}
+
+
+async function mainnetStore(): Promise<MemoryStore> {
+  const store = new MemoryStore();
+  const m = enableMainnet(defaultSettings(), MAINNET_CONFIRM_PHRASE);
+  if (!m.ok) throw new Error('mainnet');
+  await store.set('settings', JSON.stringify(m.settings));
+  return store;
+}
+
+describe('the free public service on the server screens', () => {
+  beforeEach(() => vi.useRealTimers());
+
+  it('mainnet: shown first, checked like the others, used only after "Use this"; the balance then loads', { timeout: 60_000 }, async () => {
+    const fake = createFakePublic();
+    const pub = new PublicServiceBackend({ blockcypher: { fetch: fake.fetch() }, blockchair: { fetch: fake.fetch() } });
+    const own = new FakeChain(testnet);
+    const b = await boot({ store: await mainnetStore(), backend: (url) => (isPublicUrl(url) ? pub : own), community: { testnet: [], mainnet: [{ url: 'https://community.example', operator: 'QED' }] } });
+    await restoreWithPin();
+    await until(() => document.querySelector('.free-service .cs-use') !== null, 'free service online');
+    const card = document.querySelector('.free-service') as HTMLElement;
+    expect(card.querySelector('h2')!.textContent).toBe('Free public service (BlockCypher)');
+    expect(card.textContent).toMatch(/The service sees the addresses you look up/);
+    expect(card.textContent).toMatch(/Latest block \d+\. Checked: it serves mainnet\./);
+    expect(document.getElementById('free-budget')!.textContent).toMatch(/^\d+ of 100 free requests left this hour\.$/);
+    // It comes before the community servers and its button is the main one.
+    const cards = [...document.querySelectorAll('section.community')];
+    expect(cards[0]).toBe(card);
+    expect((card.querySelector('.cs-use') as HTMLElement).classList.contains('primary')).toBe(true);
+    expect(card.querySelector('.cs-use')!.textContent).toBe('Use this');
+    // Nothing chosen yet, and no address was sent.
+    expect(b.wallet.settings.endpoints.mainnet).toEqual([]);
+    expect(fake.state.log.some((l: string) => l.includes('/addrs/'))).toBe(false);
+    (card.querySelector('.cs-use') as HTMLButtonElement).click();
+    await until(() => b.wallet.settings.endpoints.mainnet.length === 1, 'saved');
+    expect(b.wallet.settings.endpoints.mainnet).toEqual([PUBLIC_SERVICE_URL]);
+    // A restored wallet's first scan with the free service is the full one (43 requests at 3 per second: about 15 s).
+    await until(() => /0\.00 DOGE/.test(main().textContent ?? ''), 'balance', 40_000);
+    // Settings: the allowance, quietly; confirmations not checkable with this service.
+    click('More');
+    click(/^Servers/);
+    expect(main().textContent).toMatch(/Free public service \(BlockCypher\)/);
+    await until(() => /\d+ of 100 free requests left this hour\./.test(document.getElementById('free-budget-line')?.textContent ?? ''), 'budget line');
+    expect(main().textContent).toMatch(/The service sees the addresses you look up\./);
+    click('More');
+    click(/^Confirmation checks/);
+    expect(document.getElementById('verify-free')!.textContent).toMatch(/Not available with the free public service/);
+  });
+
+  it('testnet: nothing changes; the screen says there is no free service and keeps "Set up later" and your own server', async () => {
+    const chain = new FakeChain(testnet);
+    const b = await boot({ backend: () => chain });
+    await restoreWithPin();
+    await until(() => document.getElementById('no-free') !== null, 'no free line');
+    expect(document.getElementById('no-free')!.textContent).toBe('There is no free public service for the test network. Use a community server, add your own, or set this up later.');
+    expect(document.querySelector('.free-service')).toBeNull();
+    click('Use your own server');
+    expect(screen()).toBe('endpoint');
+    expect(document.getElementById('no-free')).not.toBeNull();
+    expect(main().textContent).toMatch(/Your server|Or use your own server/);
+    void b;
+  });
+});
