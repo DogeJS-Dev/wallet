@@ -25,9 +25,9 @@ The page about it, with how your keys are stored and how to choose a server: <ht
 ## Screenshots
 
 <table><tr>
-<td align="center" valign="top"><img src="docs/wallet-home.png" alt="Balance and activity at a glance." width="200"><br><sub>Balance and activity at a glance.</sub></td>
+<td align="center" valign="top"><img src="docs/wallet-home.jpg" alt="Balance and activity at a glance." width="200"><br><sub>Balance and activity at a glance.</sub></td>
 <td align="center" valign="top"><img src="docs/wallet-receive.png" alt="Receive with a QR code." width="200"><br><sub>Receive with a QR code.</sub></td>
-<td align="center" valign="top"><img src="docs/wallet-review.jpg" alt="Check every line before anything is signed." width="200"><br><sub>Check every line before anything is signed.</sub></td>
+<td align="center" valign="top"><img src="docs/wallet-review.png" alt="Check every line before anything is signed." width="200"><br><sub>Check every line before anything is signed.</sub></td>
 <td align="center" valign="top"><img src="docs/wallet-paymany.png" alt="Pay many people at once from a list." width="200"><br><sub>Pay many people at once from a list.</sub></td>
 </tr></table>
 
