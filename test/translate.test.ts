@@ -99,7 +99,7 @@ beforeEach(() => {
 
 async function run(args: string[]) {
   const lines: string[] = [];
-  const code = await main([...args, '--config', join(dir, 'config.json'), '--api-base', base], (s: string) => lines.push(s));
+  const code = await main([...(args.includes('--terms') ? args.filter((x) => x !== '--terms') : [...args, '--no-terms']), '--config', join(dir, 'config.json'), '--api-base', base], (s: string) => lines.push(s));
   const out = lines.join('\n');
   expect(out).not.toContain(KEY);
   return { code, out };
@@ -273,9 +273,25 @@ describe('translate.mjs', () => {
     expect(reqs).toHaveLength(0);
   });
 
+  it('chooses fixed terms for a language first, keeps them in the meta file and gives them to every request', async () => {
+    queue.push((r, res) => (send(res, 200, message({ translations: ids(r.body).map((id) => ({ id, text: id === ids(r.body)[0] ? 'billetera' : `<b>${id}</b>` })) })), true));
+    const { code, out } = await run(['--lang', 'es', '--terms', '--no-review']);
+    expect(code).toBe(0);
+    expect(out).toContain('es: fixed terms chosen (1)');
+    const terms = meta('es').terms;
+    expect(Object.values(terms)).toEqual(['billetera']); // answers with markup are dropped
+    expect(reqs[1]!.body.system[0].text).toContain(`= billetera`);
+    expect(Object.keys(locale('es'))).toHaveLength(5);
+    const again = await run(['--lang', 'es', '--terms', '--no-review']);
+    expect(again.code).toBe(0);
+    expect(meta('es').terms).toEqual(terms);
+  });
+
   it('--batch: one Message Batch for the first pass, polled until it ends, results matched by custom_id', async () => {
     let created: any;
     let polls = 0;
+    // the one ordinary test request made before the batch is created
+    queue.push((r, res) => (send(res, 200, message(translateAll(r.body))), true));
     queue.push((r, res) => {
       created = r.body;
       send(res, 200, { id: 'msgbatch_1', type: 'message_batch', processing_status: 'in_progress' });
@@ -291,12 +307,15 @@ describe('translate.mjs', () => {
     });
     const { code } = await run(['--lang', 'es,ar', '--batch', '--poll-ms', '10', '--no-review']);
     expect(code).toBe(0);
-    expect(reqs[0]!.url).toBe('/v1/messages/batches');
+    expect(reqs[0]!.url).toBe('/v1/messages');
+    expect(reqs[0]!.body.thinking).toEqual({ type: 'adaptive' });
+    expect(reqs[0]!.body.output_config.effort).toBe('low');
+    expect(reqs[1]!.url).toBe('/v1/messages/batches');
     expect(created.requests.map((q: any) => q.custom_id).sort()).toEqual(['ar__0', 'es__0']);
     expect(polls).toBe(2);
     expect(Object.keys(locale('es'))).toHaveLength(5);
     expect(Object.keys(locale('ar'))).toHaveLength(5);
-    expect(translateReqs()).toHaveLength(0);
+    expect(translateReqs()).toHaveLength(1);
     expect(existsSync(join(dir, 'locales/.translate-batch.json'))).toBe(false);
   });
 });

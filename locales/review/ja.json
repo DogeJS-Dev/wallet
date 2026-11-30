@@ -1,0 +1,15 @@
+{
+ "language": "ja",
+ "note": "Safety-critical strings whose review found a problem. They are NOT in the locale file (the app shows English for them). Fix \"proposed\" if needed, set \"accept\": true, then run: node scripts/translate.mjs --apply-reviews",
+ "items": [
+  {
+   "key": "more.deleteThisWallet",
+   "src": "6db8673e2c5276cf",
+   "english": "delete this wallet",
+   "proposed": "さくじょする",
+   "backTranslation": "delete (it)",
+   "issue": "The phrase drops 'this wallet' and is a single word rather than the 2 to 4 words requested, so it no longer names what is being deleted.",
+   "accept": false
+  }
+ ]
+}

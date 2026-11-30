@@ -1,0 +1,15 @@
+{
+ "language": "pt",
+ "note": "Safety-critical strings whose review found a problem. They are NOT in the locale file (the app shows English for them). Fix \"proposed\" if needed, set \"accept\": true, then run: node scripts/translate.mjs --apply-reviews",
+ "items": [
+  {
+   "key": "watch.thisFileContainsA",
+   "src": "e0599ce6908d5c53",
+   "english": "This file contains a PRIVATE key (xprv/tprv). It is not a watch-only file and was not imported. Anyone with it can spend your coins: delete it from places you do not control.",
+   "proposed": "Este arquivo contém uma chave PRIVADA (xprv/tprv). Ele não é um arquivo somente leitura e não foi importado. Qualquer pessoa com ele pode gastar suas moedas: apague-o de lugares que você não controla.",
+   "backTranslation": "This file contains a PRIVATE key (xprv/tprv). It is not a read-only file and was not imported. Anyone with it can spend your coins: delete it from places you do not control.",
+   "issue": "\"somente leitura\" means read-only (a file permission), not watch-only; use e.g. \"somente observação\".",
+   "accept": false
+  }
+ ]
+}

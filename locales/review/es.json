@@ -1,0 +1,5 @@
+{
+ "language": "es",
+ "note": "Safety-critical strings whose review found a problem. They are NOT in the locale file (the app shows English for them). Fix \"proposed\" if needed, set \"accept\": true, then run: node scripts/translate.mjs --apply-reviews",
+ "items": []
+}

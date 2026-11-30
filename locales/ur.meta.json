@@ -1,0 +1,7721 @@
+{
+ "language": "ur",
+ "keys": {
+  "activity.today": {
+   "src": "5397d8be1e29249b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "activity.yesterday": {
+   "src": "abeeb74a47e57231",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.aServerIsOn": {
+   "src": "f4e5364e64c808e9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.addItToYour": {
+   "src": "872b399c86b077ac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.addToHomeScreen": {
+   "src": "01734d44cdd78c1c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.anotherWalletWindowIs": {
+   "src": "71ec4acd06d81661",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.checking": {
+   "src": "0359e13b821fd770",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.disagree": {
+   "src": "58c2c949322ab752",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.failing": {
+   "src": "a8e801ba884e8810",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.gotIt": {
+   "src": "481e29fbd9ffbe69",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.inSafariTapThe": {
+   "src": "a93624f0910832ee",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.install": {
+   "src": "f482d8db0a56bc7f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.installTheApp": {
+   "src": "526af384f7badad4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.itOpensFromYour": {
+   "src": "0d275f5ab54173a5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.lock": {
+   "src": "241399e11d93bd7b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.lockedAfterMinuteS": {
+   "src": "5ae78a0aafa82d7b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.lockedBecauseTheApp": {
+   "src": "96318ffd8cf1f2c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.mainnet": {
+   "src": "bc58375e2b6982f9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.more": {
+   "src": "01c2cb66faeb38d5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.moreBackUpYour": {
+   "src": "168f67778e09eb85",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.networkDogecoinMainnet": {
+   "src": "074ef2d8d6eb46a6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.networkDogecoinTestnet": {
+   "src": "29c567ee821fc5e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.noServer": {
+   "src": "14596795052a555d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.noServerConnected": {
+   "src": "dcb2fbce56168342",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.noServerConnectedOpen": {
+   "src": "0e8a23ad0bab469a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.notNow": {
+   "src": "357d49a29677068c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.ofServersFailing": {
+   "src": "825fc66cff8ffd0c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.offline": {
+   "src": "cff17bc0d0c9823c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.openServerSettings": {
+   "src": "2fec2dc2b4d56153",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.serverOk": {
+   "src": "97f881f38b44a6bc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.serverUnreachable": {
+   "src": "0e64a2597f808ad9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.serversDisagree": {
+   "src": "88658aa84c6d8959",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.serversNotCheckedYet": {
+   "src": "7ad799d47096081f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.serversOk": {
+   "src": "5acb79322f59ae0d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.serversUnreachable": {
+   "src": "88bc0ee1a0acb1d4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.testnet": {
+   "src": "ad47e45b19dda206",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.theWalletIsAlso": {
+   "src": "11dbb17f303bfe05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "app.wrongNetwork": {
+   "src": "6d5552624ec5c998",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "backend.server": {
+   "src": "4b4123886639e51d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.checkTheBuild": {
+   "src": "9a452890470fe1a3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.connectSrcSelf": {
+   "src": "033ed703684fcd31",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.contentSecurityPolicy": {
+   "src": "963b2d6ebb6c909d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.indexeddb": {
+   "src": "00b61f9de6c481d7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.installUpdate": {
+   "src": "f80ed53e9cb6b41e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.itInstallsOnlyWhen": {
+   "src": "3ffdf315310cda5f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.localstorageIndexeddbUnavailable": {
+   "src": "25b4590350bcc37b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.theWalletFailedTo": {
+   "src": "fc7cd182b9dfb3b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.thisWalletCannotRun": {
+   "src": "f7bb1a5eb4cc9860",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.thisWalletNeedsA": {
+   "src": "0c32ffe27b1e861f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.unknown": {
+   "src": "eb8bf0d80db32399",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.unknownNoServiceWorker": {
+   "src": "2743944caf122b50",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.updateReadyVersion": {
+   "src": "d1afa5c329a26dd6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "boot.youRunBuildCompare": {
+   "src": "8c308acdc75e34cd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.aRealBlockCannot": {
+   "src": "f424cf84c8da836b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.itIs": {
+   "src": "b87586eefeb0fd31",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.proofOfWorkCould": {
+   "src": "b22a1facff5d5f93",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.realMainnetBlocksNeed": {
+   "src": "0a8c91c8f5fd64e3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theBlockAfterThis": {
+   "src": "d8ab854079ee00eb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theBlockDoesNot": {
+   "src": "44c61ea6030f6141",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theCheckCouldNot": {
+   "src": "ef1d02214a9848b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theCheckStoppedUnexpectedly": {
+   "src": "5263dc6780beacac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theCheckpointHeaderThe": {
+   "src": "235a8fea49c44d5c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theMerkleProofCould": {
+   "src": "b949f5852124da0c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theMerkleProofDoes": {
+   "src": "8adb47329e583e84",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theProofSBlock": {
+   "src": "4c30b65d8263b70c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerDidNot": {
+   "src": "c4aa929535e0e42b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerDidNot2": {
+   "src": "e6a08b65dfb821e3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerDidNot3": {
+   "src": "28b64e5e2b5175f7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerDidNot4": {
+   "src": "7200f5ab8f87f347",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerSProof": {
+   "src": "10a07d26e3766161",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerSentA": {
+   "src": "3bd6191b4a868bf9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerSentA2": {
+   "src": "a349361e4be1d8a1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerSentA3": {
+   "src": "e0eb7ce337649288",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerSentA4": {
+   "src": "20918147395ef28c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theServerSentA5": {
+   "src": "04fbf9aeae869b97",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theWalletNeverDownloads": {
+   "src": "a32467fba095fae9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.theyAre": {
+   "src": "fadc9e48861d6e4f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.thisBlockIsOlder": {
+   "src": "39d69593e5f467d8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "check.thisSessionHasReached": {
+   "src": "aed28ba8f9a8be6d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.answeredHttp": {
+   "src": "103b263d8496cf2c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.couldNotReach": {
+   "src": "691ce6079d0cbba1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentABlockHash": {
+   "src": "ea2f791643707ba3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentABlockHeader": {
+   "src": "96b84812357385a3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentAMerkleProof": {
+   "src": "cfc06744ae96f83e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentAMerkleProof2": {
+   "src": "86e1d386303767a0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentAMerkleProof3": {
+   "src": "8d8129c6622a910b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentAResponseLarger": {
+   "src": "b26f36099ab0f6a8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentAResponseLarger2": {
+   "src": "d4dab9b960c3fc44",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.sentAResponseLarger3": {
+   "src": "a45a7b463b8aeca2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.stopped": {
+   "src": "de55916dafc95842",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.theAnswerFromWas": {
+   "src": "a9c59cc849a477e7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "checksrc.yourServers": {
+   "src": "9b87fdefd1bc80c7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "display.under001": {
+   "src": "cf28c5e10f873200",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.encryptedIn": {
+   "src": "b8693201514cd984",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.notProtectedSafariCan": {
+   "src": "814310cf9d62aee2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.notProtectedTheBrowser": {
+   "src": "e1d7af80f4fdd637",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.protectedTheBrowserKeeps": {
+   "src": "5ce326a498abb7ec",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.theInstalledAppS": {
+   "src": "ab68c887376034ac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.thisBrowserDoesNot": {
+   "src": "fd4994a43506226a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "durable.thisBrowserSStorage": {
+   "src": "469a15cfae0a6120",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.aServerServesIt": {
+   "src": "2c3920e0b9ffeb37",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.anotherNetwork": {
+   "src": "0c0f01c78367eb2e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.butThisWalletIs": {
+   "src": "23d65c2c381d1c91",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.couldNotReachThe": {
+   "src": "e94b365912dd119f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.notEnoughSpendableCoins": {
+   "src": "25068ca3f5bf6576",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.somethingWentWrongNothing": {
+   "src": "3e0944315381ff4c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.stoppedByAFee": {
+   "src": "55195a09423a46a3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.thatAddressBelongsTo": {
+   "src": "b495384aa170a31d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.thatAmountIsNot": {
+   "src": "aaa331c82c34276a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.thatIsNotA": {
+   "src": "f2e41eaff322c2a2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theAmountIsToo": {
+   "src": "e4efb564bff8ce85",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theBalanceShownMay": {
+   "src": "25675ddf74553967",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theFeeWouldBe": {
+   "src": "11b3f2b3f284da64",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theNetworkRefusedThe": {
+   "src": "9490b5aa4bfeac62",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theServerAnsweredWith": {
+   "src": "93b0653f65093736",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theServerDescribedA": {
+   "src": "d2dd709e9b381872",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theServerFailed": {
+   "src": "b5d973a2d9f54177",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theServerSentData": {
+   "src": "a2a141e901c48661",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theServerTookToo": {
+   "src": "7632f0862ee9ea7d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.theTransactionCouldNot": {
+   "src": "ee08ea78f938741b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.yourServerDoesNot": {
+   "src": "731fe0919a815a03",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "err.yourServersDidNot": {
+   "src": "b04242f572b57150",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "fees.yourServerEstimatesA": {
+   "src": "2f55afcc814b4415",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "fees.yourServerEstimatesThis": {
+   "src": "1a17938c1cc138d3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "fees.yourServerEstimatesThis2": {
+   "src": "933234f606407c09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "free.freePublicServiceBlockcypher": {
+   "src": "b5df3fe36a986280",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "free.pausedToStayWithin": {
+   "src": "b7a6b6428b9e2e11",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "free.pausedUntilTomorrow": {
+   "src": "a5f9e27525d27776",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "history.nonStandardOutput": {
+   "src": "8c95171bb9b9c71e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.0InTheMempool": {
+   "src": "12b7a4abc9d7de79",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.about": {
+   "src": "edd8dc89790cfccc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.aboutThisWallet": {
+   "src": "44abc6218bd5e117",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.activity": {
+   "src": "8df2926035af0f1c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.activityAppearsAfterThe": {
+   "src": "38933731f384e950",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.activityAppearsOnceYour": {
+   "src": "512e746be4ebc69d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.all": {
+   "src": "663175a9c461a96d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.amount": {
+   "src": "0c734d6891788564",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.amountHidden": {
+   "src": "548c0a1744e556ea",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.asOf": {
+   "src": "b3fdd662c055e0f6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.asOfUpdating": {
+   "src": "7915a47097085f9d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.backUpNow": {
+   "src": "33771971ee9111b9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.backUpNowThis": {
+   "src": "7a665121f6f584d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.backUpYourWallet": {
+   "src": "277d13144338fd8e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.balance": {
+   "src": "6b3bc35a054f637e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.balanceHidden": {
+   "src": "5055475eb1b71467",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.balanceLedger": {
+   "src": "b3996f872080a5f5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.balanceUpdated": {
+   "src": "bb5e75544c549681",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.balanceWatchOnly": {
+   "src": "3a88c4c09079f704",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.block": {
+   "src": "279f456ebb2f5da0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.changeServers": {
+   "src": "42d3487f6aa561fc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.check": {
+   "src": "25b62665d5983328",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.checkAgain": {
+   "src": "875e8b17daace2b3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.checkingWithYourServer": {
+   "src": "e09c023c2b70978e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.confirmations": {
+   "src": "9b1cab65d7549faa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.confirmed": {
+   "src": "f9c696b1f3c8f2e2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.connectAServer": {
+   "src": "c437f77c7e52ac17",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.connectAServerTo": {
+   "src": "bd2f5914c6c8c65c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.connectAServerTo2": {
+   "src": "afae666417d9ff5c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.connectingToTheFree": {
+   "src": "79f622c08579005a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.copyFailed": {
+   "src": "52b7d70a71d40b52",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.copyFailedSelectIt": {
+   "src": "e17b1e815870461e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.copyId": {
+   "src": "71cc626e03398e09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.copyReceipt": {
+   "src": "64269566f65a3b6c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.couldNotRefresh": {
+   "src": "cf94fed5ab940884",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.details": {
+   "src": "ebc7bf40f12e237e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.details2": {
+   "src": "0f1c54463cb7faf1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.done": {
+   "src": "ad25fe3c58c0345a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.downloadActivityCsv": {
+   "src": "d112e002bc035b07",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.dropped": {
+   "src": "73694f3f45cf2ee1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.droppedYourServerNo": {
+   "src": "a12077f6c8004a26",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.enterYourPassword": {
+   "src": "e5da4545aa53798c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.enterYourPin": {
+   "src": "1549f1b49649feb6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.forgetIt": {
+   "src": "cc2a1d81cbcb452b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.forgotYourPassword": {
+   "src": "b267e8ca80ae1005",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.forgotYourPin": {
+   "src": "6b33a88c1ea24069",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.hideBalance": {
+   "src": "fb02813eecfa7ede",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.home": {
+   "src": "d2187d527809f532",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.hour": {
+   "src": "9321a4b18752749a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.inProgress": {
+   "src": "217d4d83d39a86b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.itLeftItsBlock": {
+   "src": "ad1071a63e54aa8b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.itMovedToA": {
+   "src": "48e924c31cb0e635",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.lastChecked": {
+   "src": "6acbc22500d8ed8b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.loading": {
+   "src": "d4fe574b0c97cdf7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.loading2": {
+   "src": "9e84d6d7b9885c4f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.loadingYourActivity": {
+   "src": "8ad37f370b656665",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.mainActions": {
+   "src": "4ab777bea24b4a68",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.minute": {
+   "src": "e443e2518e5888a2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.movedToYourself": {
+   "src": "908ea034eac0e345",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.networkFee": {
+   "src": "8173b752855d6f3a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.next": {
+   "src": "85a1beea503dfee6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.noActivityYet": {
+   "src": "3394a5dbc8d157a5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.noServerIsConnected": {
+   "src": "9e91408a9f61a021",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.notCountedFailedConfirmation": {
+   "src": "5d7092e92a6751de",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.notInABlock": {
+   "src": "fcac544b57a44026",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.notLoadedYet": {
+   "src": "d048c7823a9afddb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.nothingFromItIs": {
+   "src": "388bbd44ef5c0762",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.nothingMatches": {
+   "src": "f093d3b3d1001968",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.now": {
+   "src": "c4b83fc4f0ce4c6e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.of": {
+   "src": "f5431b7ca7a1270b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.ofConfirmations": {
+   "src": "675ffee88e291441",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.offline": {
+   "src": "121dcf9ff4aac79a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.offlineBalanceFrom": {
+   "src": "db9dd28e95f6db87",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.open": {
+   "src": "3e52f04f92e08070",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.paid": {
+   "src": "61a2c2319ad1e34a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.paidPeople": {
+   "src": "0f3a4a0e73bb7783",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.password": {
+   "src": "9e10723b04013059",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.payManyPeople": {
+   "src": "9bfac926789f7532",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.paymentProgress": {
+   "src": "7f5acd5ef5a2803d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.paymentReceipt": {
+   "src": "02164a8153881ce1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.paymentsFailedTheConfirmation": {
+   "src": "7e0994b048bbd6b0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.pending": {
+   "src": "363515d159884bea",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.pending2": {
+   "src": "f83b907134162080",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.peopleInOneTransaction": {
+   "src": "1cce21410a572766",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.peoplePayMany": {
+   "src": "83afef80c8571ccf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.pinCorrectOpeningThe": {
+   "src": "c24343fff6695975",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.pinKeypad": {
+   "src": "1c07e33bd2b401e6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.preparePayment": {
+   "src": "cee8c55df93880ca",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.print": {
+   "src": "df5a466c3cc18a48",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.problem": {
+   "src": "70e7dc2af9cb145a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.progress": {
+   "src": "706b10a4206af243",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.pullToRefresh": {
+   "src": "6df3f5c443a80213",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.rateFrom": {
+   "src": "74f63e775842ba8c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.receiptCopied": {
+   "src": "7811e18fa8a040cf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.receive": {
+   "src": "98ddadcc2a277b92",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.received": {
+   "src": "3a2c9140010ee1d4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.refresh": {
+   "src": "ec0dd7ff6076fd7a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.refreshFailed": {
+   "src": "cffc9f022383e780",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.refreshing": {
+   "src": "024d4445680bebfc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.releaseToRefresh": {
+   "src": "cea790fb018d5997",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.removeAndRestore": {
+   "src": "df89a6725044f9f2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.removeTheLedgerAccount": {
+   "src": "23eb8af24d33c0c3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.removeTheWatchOnly": {
+   "src": "d28796d9b6d339c0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.removedFromThePending": {
+   "src": "fad2382f33ebda3f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.reorganization": {
+   "src": "33396d0a9d2a92e1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.reorganized": {
+   "src": "ad9713a9afcc7e05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.reorganizedNowConfirmations": {
+   "src": "fdff4897e91443e9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.reorganizedPendingAgain": {
+   "src": "a98dfeb866f80d50",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.reportedMeansTheFree": {
+   "src": "4121916135d55747",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.reservedForAPayment": {
+   "src": "0d6349b57cb7fcce",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.saved": {
+   "src": "26bfa434decdf05e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.searchActivity": {
+   "src": "a89c492d1ec50702",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.searchAmountAddressOr": {
+   "src": "0f2f223c95ea5b66",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.send": {
+   "src": "31d32c960114af1d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.sendingIsBlockedSee": {
+   "src": "79c181d4973c83ad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.sendingIsBlockedUntil": {
+   "src": "d3973abf6b39774a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.sent": {
+   "src": "9d42c16893e38d04",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.sentWaitingForYour": {
+   "src": "7379edf3799727f5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.servers": {
+   "src": "a721deb5fbf66d30",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.shareReceipt": {
+   "src": "613582025654ffbc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.show": {
+   "src": "827e0c6ac9936b69",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.showAll": {
+   "src": "4ee5b8f7aac6a22f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.showBalance": {
+   "src": "fb9ec55333ac4917",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.showFewer": {
+   "src": "9ee20b8844d7c479",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.showFirstPayment": {
+   "src": "a64fd8f01dba9d92",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.showPayment": {
+   "src": "8f7ba5db0ede255a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.showThePayments": {
+   "src": "f6a5489b3e0c7a81",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.signedNotSentYet": {
+   "src": "4d814c43fc7f1552",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.status": {
+   "src": "7eeef5d986492416",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.statusComesFromYour": {
+   "src": "4be02a1b44317f7c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.tapReceiveToGet": {
+   "src": "4d41820355d99ee3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.theFileCouldNot": {
+   "src": "5a466d0af44d4a10",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.theFreePublicService": {
+   "src": "6d0b08e2c3371209",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.theKeysOfThis": {
+   "src": "adb3561b4eb4c40c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.thePasswordCannotBe": {
+   "src": "0ad5d723b44617f9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "0ad5d723b44617f9",
+   "backTranslation": "The password cannot be reset. Remove the wallet from this device and restore it with your recovery phrase."
+  },
+  "home.thePinCannotBe": {
+   "src": "2d95437ba44ec191",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "2d95437ba44ec191",
+   "backTranslation": "PIN cannot be reset. Remove the wallet from this device and restore it with your recovery phrase."
+  },
+  "home.theProofYourServer": {
+   "src": "61c4d1d8d545c6af",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.thisBrowserMayClear": {
+   "src": "a7cf8d43e6672e03",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.thisDeviceHasNo": {
+   "src": "44abb608ba13de0a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.thisDeviceHoldsThe": {
+   "src": "ae96c082bd37f451",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.thisDeviceHoldsThe2": {
+   "src": "c65fba8278ee9988",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.thisTransactionIsNot": {
+   "src": "7638e3e9c892f7d5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.time": {
+   "src": "bbf063c475b0d107",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.to": {
+   "src": "b3214a20e45a7aed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.to2": {
+   "src": "cba47985627f164d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.transaction": {
+   "src": "1b4811652e99ab55",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.transactionId": {
+   "src": "a1719040313e2bca",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.transactionIdCopied": {
+   "src": "5ae3d20dc0d9d1ca",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.translate50Px": {
+   "src": "18c10671c97eebe8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.tryAgainSameTransaction": {
+   "src": "383375a123363351",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.tryAnotherAmountAddress": {
+   "src": "ccdf1649ff7e9f16",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.unlock": {
+   "src": "6c500cc253ab3fd4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.unlockYourWallet": {
+   "src": "08f85236f797b617",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.unlocking": {
+   "src": "8fa8e283b042a089",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.updatedBlock": {
+   "src": "2030a37f798c7c33",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.useYourOwnServer": {
+   "src": "00ecb41c2503bf4e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.valueThenAbout": {
+   "src": "e9c6316175fa1aad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.watchOnlyWallet": {
+   "src": "75d7293471f1a0c7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.why": {
+   "src": "499f097cf704535e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.writeDownYourRecovery": {
+   "src": "cbedd9f71497053e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "cbedd9f71497053e",
+   "backTranslation": "Write down your recovery phrase. Without it, when the device is lost or reset your coins will be lost."
+  },
+  "home.writeDownYourRecovery2": {
+   "src": "0ea13fe043568025",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.wrongPin": {
+   "src": "011eb0353602a052",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.wrongPinTriesLeft": {
+   "src": "6ff151f835a99f1f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.wrongPinTriesLeft2": {
+   "src": "baacb1630d40844e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.youCanStillReceive": {
+   "src": "fb05cae5358e09e1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.youCanTryAgain": {
+   "src": "5f6ea9d703c934c5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourCoinsAreSafe": {
+   "src": "8e58fe843eaa3fba",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourLedgerAccount": {
+   "src": "92ee11bf6341cc97",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourServerNoLonger": {
+   "src": "45d0179fbfa93eaa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourServerStoppedListing": {
+   "src": "249596283d517736",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourServersDisagree": {
+   "src": "9b3cc3eb9c0f9f2a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourServersDisagreeSending": {
+   "src": "3b54508fd277bccf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "home.yourWallet": {
+   "src": "2cb1a6f916dcd9b0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "keypad.deleteLastDigit": {
+   "src": "03d578a1b359e5af",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "keypad.ofDigitsEntered": {
+   "src": "1cfcef929e5f84fd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.button": {
+   "src": "87bf1590b62838ef",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.couldNotLoad": {
+   "src": "d5519d39f235d9de",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.machineNote": {
+   "src": "0496c36cbabc5f72",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "0496c36cbabc5f72",
+   "backTranslation": "This translation was done by a machine. The original text is in English."
+  },
+  "lang.noMatch": {
+   "src": "5dea3d5a65aa8be7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.search": {
+   "src": "42251cce4450fc8a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.showEnglish": {
+   "src": "284b49b669fdcfeb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.showIn": {
+   "src": "663ba22981d6e0fa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.suggest": {
+   "src": "a142ed8dc34c30f7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lang.title": {
+   "src": "1fa24b4905737a8d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.aLedgerAccountKeeps": {
+   "src": "fcc1a03d974f2025",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.accountPath": {
+   "src": "441da818baa369dd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.addressOnTheDevice": {
+   "src": "41e855ce3d12c847",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.appAndVersion": {
+   "src": "56b055c28e28f9e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.appVersionE0C4": {
+   "src": "8e4e9946ba38d43d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.approveTheAddressOn": {
+   "src": "f1e4c9b6891d703b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.approveTheMessageOn": {
+   "src": "fd8699f54c475209",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.approvedOnTheLedger": {
+   "src": "86c05e05d11c9377",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.back": {
+   "src": "7ceade8f25b58fe9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.browser": {
+   "src": "714ba2e2fb27af85",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.buildingATestPayment": {
+   "src": "68ab0cec7d235f06",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.builtToLedgerS": {
+   "src": "0d993a47a22ac164",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.checkEveryCharacterOn": {
+   "src": "a44619d759940ae6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.checkingTheDogecoinApp": {
+   "src": "47957eebd7696840",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.chooseYourLedgerIn": {
+   "src": "d9891fe68d8e0d3d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.clickConnectLedgerAnd": {
+   "src": "d4116070a6c3ab51",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.coinGetCoinVer": {
+   "src": "c2b6fc478c03928d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.connect": {
+   "src": "a422d0cba640b199",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.connectLedger": {
+   "src": "8e76a8fded5bdf36",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.connected": {
+   "src": "c675de0bde73c4c4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.connectedWith": {
+   "src": "1ce87731936c5b81",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.copyFailedSelectThe": {
+   "src": "a05962ce9d723511",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.copyReport": {
+   "src": "9b0cfec5342d2247",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.date": {
+   "src": "1e4d9e09f1bbf435",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.device": {
+   "src": "4a58d77261797015",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.deviceCheck": {
+   "src": "f63829b37f381a2e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.deviceCheckReport": {
+   "src": "32fc581bebf5333c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.didYourLedgerShow": {
+   "src": "9f843a7c0be7088c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.dogecoinApp": {
+   "src": "39e773cdc29f33e2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.dogejsDeviceCheck": {
+   "src": "37993026f1c10a64",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.dogejsDeviceCheckNot": {
+   "src": "1406bbdc94a0aba5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.dogejsLedgerDeviceCheck": {
+   "src": "6fab0fac9b552c32",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.failed": {
+   "src": "a4364c1ff0695334",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.fees": {
+   "src": "8a5c0043dcffd888",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.forAFirstTest": {
+   "src": "6cf587cec0538e47",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.hardwareWalletBeta": {
+   "src": "2df4e3599f8c795c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.highSSignatureS": {
+   "src": "4f90940148adb33b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.itSpendsACoin": {
+   "src": "195caf4b1a445a61",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.ledger": {
+   "src": "e41b7584e2350adb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.ledgerAccount": {
+   "src": "ebfcb968023add9a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.ledgerConnected": {
+   "src": "176b35028039f69f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.ledgerConnectedYourDogecoin": {
+   "src": "035cce6a68b9d31c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.message": {
+   "src": "b7ea8c588dd42925",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.network": {
+   "src": "ace3daac468bb534",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.network2": {
+   "src": "23e10e8157dfc823",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.noItIsDifferent": {
+   "src": "9a6b21e05849d3cf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.notAvailableInThis": {
+   "src": "c8f7180062fc2109",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.notIncludedKeysAddresses": {
+   "src": "d043cec386f66987",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.notRead": {
+   "src": "0b033442d7a3cdef",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.notRun": {
+   "src": "d3ecc102ee8eef48",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.nothingIsSentTo": {
+   "src": "934a06453c63e518",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.offByDefaultAdds": {
+   "src": "b43dfc7558f5391d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.olderThanAnUpdate": {
+   "src": "7e82a29e0266b968",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.onTestnetYourLedger": {
+   "src": "0f069fdf2a68ee43",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.openTheDogecoinApp": {
+   "src": "716d164e45d073d7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.openTheWallet": {
+   "src": "5f3299f24efa83d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.output": {
+   "src": "e467510e24f5f357",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.p2pkhP2shFamily": {
+   "src": "e7bb57258e7ac6e1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.passed": {
+   "src": "192d975c215e926b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.plainTextNoKeys": {
+   "src": "43a640f805a00f59",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.plugInYourLedger": {
+   "src": "cdbd87d155f01761",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.readingTheAccountKey": {
+   "src": "8dd176812edd937a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.readingTheAccountKey2": {
+   "src": "68aea46bb3fe89e2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.readingTheAppName": {
+   "src": "385f89ebc42d27a0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.removeTheLedgerAccount": {
+   "src": "c1bcc6359f60145a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.reportCopied": {
+   "src": "a14cfef0c2e0a002",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.reportForTheDogejs": {
+   "src": "af9686c98eb3950b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.runDeviceCheck": {
+   "src": "b7c0222a29786a83",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.runTheCheckAgain": {
+   "src": "1631dcc824b26d53",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.running": {
+   "src": "15ce6468cd8f7458",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.runningApp": {
+   "src": "cf5b3719fa456c6a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.signATestMessage": {
+   "src": "b6bcbc09cec5e476",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.signATestPayment": {
+   "src": "ac736762e664906b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.signedOnTheLedger": {
+   "src": "70a19bed860b831b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.signedOnTheLedger2": {
+   "src": "4b2b4d69cedbd36e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.skipped": {
+   "src": "22a31b4fd53755ac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.skippedTheAccountKey": {
+   "src": "87c61c86af92b802",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.startTheCheck": {
+   "src": "da86788481923501",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.step": {
+   "src": "8206ab4835d91ca9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.testnetOnly": {
+   "src": "6ceb5d1b17806d9d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.testnetOnlySwitchTo": {
+   "src": "56af1ffef533d54e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.thatIsTheMainnet": {
+   "src": "7c88cb612b8df704",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.theCheckNeedsNo": {
+   "src": "4931670a130ec1ab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.theKeyTheLedger": {
+   "src": "eee52a90da8b17a7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.theKeysStayOn": {
+   "src": "d94efb3668145c71",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.thisDeviceAlreadyHas": {
+   "src": "5dab53a4e21aa878",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.to": {
+   "src": "37a793cd3d024cb0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.toTurnThisOff": {
+   "src": "c20e3f3219034807",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.unavailableHere": {
+   "src": "9efec1d1f83c5500",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.useALedgerHardware": {
+   "src": "a400f612381a6e0c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.walletBuildDogejsLedger": {
+   "src": "9b65926312bf9b4a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.yesItMatches": {
+   "src": "74076bd994dca820",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.youSaidTheLedger": {
+   "src": "1f539cdc93aeb66f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.yourLedgerNowShows": {
+   "src": "5779f6c7c3725b53",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.yourLedgerShowsA": {
+   "src": "a058bdfc3516e701",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledger.yourLedgerShowsA2": {
+   "src": "de99affd65377713",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerconn.thisBrowserCannotTalk": {
+   "src": "2e2e322880556ac1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.aCoinHasNo": {
+   "src": "64b48866c693813e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.aFieldOfThe": {
+   "src": "56462a8fa07f6328",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.aKeyIsMissing": {
+   "src": "72a842001ae6c6ca",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.nothingWasSent": {
+   "src": "35bafb62c52eac4c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.refusingToStoreA": {
+   "src": "d7a74405e9d43459",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theAddressCountersOf": {
+   "src": "baa3b6b5608fb492",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theChangeAddressIs": {
+   "src": "026ac93a8431dd59",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theKeyInThe": {
+   "src": "f22a7a361dcc9a23",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theLedgerAccountRecord": {
+   "src": "4c4aff08ddb9222f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theLedgerAccountRecord2": {
+   "src": "1d14e036af3ccb99",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theLedgerAccountRecord3": {
+   "src": "9d8654d27bac8ebf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theLedgerAccountRecord4": {
+   "src": "3e222a88a9f0b4a7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.theLedgerCouldNot": {
+   "src": "e78a940cfa4ea7b0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.unknownAccountPathIn": {
+   "src": "706736e41560f70f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.unknownFieldInThe": {
+   "src": "1578436eba23b5d9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.unknownLedgerAccountRecord": {
+   "src": "657b6ed595f73454",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ledgerrec.unknownNetworkInThe": {
+   "src": "dfaae9ef3331b88e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "limiter.tooManyWrongPins": {
+   "src": "e09bc1f8ce48cb86",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.aPinKeepsOther": {
+   "src": "9f3c9c867810d797",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.afterThisYouOpen": {
+   "src": "b6620d7c72c02c76",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.afterThisYouOpen2": {
+   "src": "a7760f9d4f92824b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.atLeastCharactersFive": {
+   "src": "a32ce0d6fa5261cf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.changePassword": {
+   "src": "22d7685ba44f1925",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.changePin": {
+   "src": "0f513e907c406f7b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.checking": {
+   "src": "0a19b9453270c84f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.continue": {
+   "src": "25ad263f60f3ed38",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.currentPassword": {
+   "src": "247ff2d39a48c0ab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.currentPinKeypad": {
+   "src": "b8a455cb28d63431",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.encryptingWithTheNew": {
+   "src": "e0b7c4cd837ec9d4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.encryptingWithTheNew2": {
+   "src": "7e69f7960582b873",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.enterANew6": {
+   "src": "1a6e8b078286f2d3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.enterTheNewPin": {
+   "src": "ca4b7ccaa7da8e0c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.enterTheNewPin2": {
+   "src": "2935076961436330",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.enterYourCurrentPassword": {
+   "src": "9916af9ab6b97df9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.enterYourCurrentPin": {
+   "src": "f45962ae905f6336",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.newPassword": {
+   "src": "a3c121a43865fe63",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.newPinKeypad": {
+   "src": "e6f852e0c3d7611c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.passwordChanged": {
+   "src": "d3be237c25bdf0c0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.pinChanged": {
+   "src": "3c3201ddea1f8691",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.savePassword": {
+   "src": "d256d0b7b4278258",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.strength": {
+   "src": "d604774ec54db412",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.switchToAPassword": {
+   "src": "9c7a979e3c5c7619",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.switchToAPin": {
+   "src": "bf7525820b7a06c8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.theTwoPasswordsAre": {
+   "src": "ece7424094717586",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.theTwoPinsWere": {
+   "src": "232318daecaeb4aa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.theWalletNowOpens": {
+   "src": "e7ee728106536047",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.theWalletNowOpens2": {
+   "src": "1b0f961b91413605",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "lock.typeItAgain": {
+   "src": "5e4e2226e25dc2df",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.aLongPasswordProtects": {
+   "src": "7b7ed6c7e54d1ff3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.aPinKeepsOther": {
+   "src": "df4f92c0192592d1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.aServiceWorkerKeeps": {
+   "src": "12c76a7e60eeb3d8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.accountXpub": {
+   "src": "529c28b3aa30c1d1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.agreementIsOffThe": {
+   "src": "d6dec3c7017e65af",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.anyoneWithThisKey": {
+   "src": "6e3e9cbbb4fcfc66",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.askTheBrowserTo": {
+   "src": "81c418b688256b67",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.autoLock": {
+   "src": "96cb0388292e04c6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.autoLockSaved": {
+   "src": "f769a1373f44d580",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.balancesAndHistoryCome": {
+   "src": "1b39c7931e0a58ab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.build": {
+   "src": "020f379f690956a1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.checkConfirmationsOnThis": {
+   "src": "e814b718817075a1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.communityServersRunBy": {
+   "src": "fd4a55c996ead152",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.confirmationChecks": {
+   "src": "86a68cd7735f4377",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.confirmationChecksAreOff": {
+   "src": "0be03b8dbf2db2b9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.confirmationChecksAreOn": {
+   "src": "b5064a798f59e79f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.confirmationChecksForA": {
+   "src": "0e40c6f95d3165e7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.copyXpub": {
+   "src": "30894a4030e52dbb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.deleteThisWallet": {
+   "src": "6db8673e2c5276cf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "6db8673e2c5276cf",
+   "backTranslation": "delete wallet"
+  },
+  "more.display": {
+   "src": "a313661ef9dd0a65",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.displaySaved": {
+   "src": "1f8fe7d8da8e21f5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.eachNetworkHasIts": {
+   "src": "8b3e81a7b45832ad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.eachServerIsChecked": {
+   "src": "7bdba360d73844a8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.failing": {
+   "src": "8a9e62323c3039b5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.forAnotherCopyOf": {
+   "src": "f27a7482f6a2ec3e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.hidden": {
+   "src": "229199467e9cf2db",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.hideTheBalanceOn": {
+   "src": "137f45319a2d51a9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.howConfirmationChecksWork": {
+   "src": "113fccc4afcd3bd7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.howItWorks": {
+   "src": "8adffc575cbeeb5a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.itsRecoveryPhraseExists": {
+   "src": "c0f77d974a470004",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "c0f77d974a470004",
+   "backTranslation": "Its recovery phrase is only on this device. If it has coins, removing it will lose them. "
+  },
+  "more.largerText": {
+   "src": "5252b76dc76b9643",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.lastOk": {
+   "src": "3ea0bd1a5a67df7f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.lockAfterNoActivity": {
+   "src": "78c4969419936caf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.lockAsSoonAs": {
+   "src": "48c5e17428ecdcb9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.lockingClearsTheKeys": {
+   "src": "8b64a51da125db9e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.mainnetHasItsOwn": {
+   "src": "88156ef9d11d520b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.min": {
+   "src": "f8fcccc49be75281",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.minutes": {
+   "src": "e443e2518e5888a2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.noServerYetThe": {
+   "src": "aad7b9abfedf352d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.none": {
+   "src": "f2953d2931e36d0c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.notAvailable": {
+   "src": "60922503e2e8ab10",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.notAvailableWithThe": {
+   "src": "7f87575b76e7721e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.notCheckedYet": {
+   "src": "f2455a868b230376",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.notDoneYet": {
+   "src": "3d88118e91257b80",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.notProtected": {
+   "src": "9336c8927b9541fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.nothingSecretIsSent": {
+   "src": "09fe8d544301a847",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.ofFreeRequestsLeft": {
+   "src": "9a532f9a72b65531",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.ofMustAgreeOn": {
+   "src": "dbbac601c73dba5a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.off": {
+   "src": "50accd740fa2e736",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.offByDefaultWhen": {
+   "src": "aafe63c2b145610a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.okChecked": {
+   "src": "599854e08be58a09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.on": {
+   "src": "9cc01faad79c28da",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.onMainnetThisWallet": {
+   "src": "a46acc8e0479f1bb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.pathP2pkhAddressesReceive": {
+   "src": "2af2a230f936469d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.paymentsAreBuiltChecked": {
+   "src": "53ed6d39684c835f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.pin": {
+   "src": "e83f4c631a2c8734",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.pinAndPassword": {
+   "src": "2bd9c19e7bdb249c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.protected": {
+   "src": "60dc1e8382b36ec8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.qrCodeOfThe": {
+   "src": "3209aa8be0c36968",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.removeTheWatchOnly": {
+   "src": "7a3f566cae5299fe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.removeThisWallet": {
+   "src": "7f33e45a7fdb3f03",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.removeWallet": {
+   "src": "d34f9f63c5396a12",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.removeWatchOnlyWallet": {
+   "src": "c4c12a8db37a1df6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.rulesAFewBlock": {
+   "src": "dd2adaba49efe9a8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.save": {
+   "src": "c1db83d165ed908a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.saveWatchOnlyFile": {
+   "src": "2b00d82aae420384",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.savedTheAppReloads": {
+   "src": "84eebb29c88faae6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.server": {
+   "src": "8430fba5e9d88312",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.servers": {
+   "src": "f055739134110bde",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.settings": {
+   "src": "83909f82446ee9c3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.shareThePublicPart": {
+   "src": "6d03091a9c147782",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.shorterIsSaferIf": {
+   "src": "5fff769c86ccb88a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.showTheValueIn": {
+   "src": "c61452fb82e43882",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.signAMessage": {
+   "src": "db9a1b0dac12f658",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.strongerContrastDarkerText": {
+   "src": "76374b1aead6fca9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.switchBackToTestnet": {
+   "src": "9e155d3f03f19915",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.testBuildBuiltWith": {
+   "src": "64f9c7cdd6e84a25",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theAppFollowsYour": {
+   "src": "7a72d01ac2778152",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theAppRunsUnder": {
+   "src": "09df3a08d57d3a0b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theBrowserDidNot": {
+   "src": "91242f4ac1c18642",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theBrowserWillKeep": {
+   "src": "145250651325e681",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theSeedIsEncrypted": {
+   "src": "49c8f3a476aa03b2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theSeedIsEncrypted2": {
+   "src": "546c72226cc53f95",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theServiceSeesThe": {
+   "src": "21d22e7e9018827e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theWalletOpensWith": {
+   "src": "5bc8bcd90bd31111",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.theWalletOpensWith2": {
+   "src": "d8071c274dba6b6e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisBrowserCannotRun": {
+   "src": "83682b4444e1073f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisBuild": {
+   "src": "28a174a2fdc8bd09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisDevice": {
+   "src": "b3c2cb2eb7703f46",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisRemovesTheWallet": {
+   "src": "886b93532dfda7b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisWalletIsNot": {
+   "src": "0bb3d7695ff5690e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisWalletUsesThe": {
+   "src": "9d4749b4be090df4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.thisWalletUsesThe2": {
+   "src": "98fe19194ee17015",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.tools": {
+   "src": "98fb1c874b1e5746",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.transactionFile": {
+   "src": "7156fe865802e56f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.type": {
+   "src": "cc64b157fe471392",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "cc64b157fe471392",
+   "backTranslation": "Write: {phrase}"
+  },
+  "more.type2": {
+   "src": "dc3195e08cf08302",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "dc3195e08cf08302",
+   "backTranslation": "Write {MAINNET_CONFIRM_PHRASE}"
+  },
+  "more.typeExactly": {
+   "src": "53cb7c3b24e7ce59",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "53cb7c3b24e7ce59",
+   "backTranslation": "Write exactly this: {phrase}"
+  },
+  "more.updates": {
+   "src": "940bff6368ac60d9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.version": {
+   "src": "1a911130bbaf4eb5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.watchOnlyExport": {
+   "src": "d7ea5276d68a7e4c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.whenYourServerReports": {
+   "src": "d64dd5db11cd6bb4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.whileTheWalletIs": {
+   "src": "964b43663df58dc7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.withTwoOrMore": {
+   "src": "806d075bc2154344",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.wrongNetwork": {
+   "src": "5e800b6cd17b687f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.xpubCopied": {
+   "src": "bccb818c3ad4d232",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.youAreSwitchingTo": {
+   "src": "fab749348281049e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "fab749348281049e",
+   "backTranslation": "You are going to Dogecoin's main net. Here coins have real value. To continue, type {MAINNET_CONFIRM_PHRASE}."
+  },
+  "more.youCanCompareThe": {
+   "src": "c1440b3049c7b275",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.your24WordRecovery": {
+   "src": "615ad7a46896a9af",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.yourKeys": {
+   "src": "f57174901ebf0a0a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.yourKeysStayOn": {
+   "src": "89a9cb99fbbb6ca5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.yourRecoveryPhraseIs": {
+   "src": "bd1838d2250f77e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.yourRecoveryPhraseIs2": {
+   "src": "3b7f1ac30c1ece1d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "more.yourServers": {
+   "src": "b4c41faef40c29b5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "msg.theTextContainsInvisible": {
+   "src": "f9d46f4e5f470f28",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "msg.theTextMentionsPayments": {
+   "src": "bf010190b162d915",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "msg.theTextStartsOr": {
+   "src": "17cf2726328c24f3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "msg.thisDoesNotLook": {
+   "src": "d2a248609508c63e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pass.doNotReuseA": {
+   "src": "9ad7db0d064d3442",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pass.ifYouUseWords": {
+   "src": "eec80e51047533c9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pass.longerIsBetterAdd": {
+   "src": "dc7cd326cf1f087f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pass.thisPasswordIsToo": {
+   "src": "27231a11f06311e1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pass.useAtLeastCharacters": {
+   "src": "bd9ca400f787604c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.about": {
+   "src": "14d2870799d109d1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.aboutBytes": {
+   "src": "142914a82a88cfda",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addARow": {
+   "src": "3406575904128468",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addAServer": {
+   "src": "80e6b5fb58f084a6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addTheseRows": {
+   "src": "80d7b55c742bff13",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addedPaymentsFrom": {
+   "src": "343ed088db06f312",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.address": {
+   "src": "3b5a53b6d058a02a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addressAmountNote": {
+   "src": "8b9fed679723597d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addressPayment": {
+   "src": "a44ec23ce7f09f66",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.addressesAreInThe": {
+   "src": "5bebea6ca9f658db",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.allPaymentsGoIn": {
+   "src": "ab1a85f0d2a179da",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.amountInDogePayment": {
+   "src": "401d3e8dc41db7ec",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.amountNote": {
+   "src": "88d5344c776b194e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.backToTheList": {
+   "src": "5c33ed99e6a45ac2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.backToWallet": {
+   "src": "5d8ba56d7c894626",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.balanceAfter": {
+   "src": "0bea96d224ccc82e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.buildingThePayment": {
+   "src": "d5c093e3b2ec4eef",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.changeAddressYours": {
+   "src": "20c02f721477832e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.changeBackToYou": {
+   "src": "1ae498da6894bef6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.checkEveryPayment": {
+   "src": "ea9681ecd8c276c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.checked": {
+   "src": "08c530c54da6f217",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.checkingYourCoinsAgainst": {
+   "src": "242ff2630f24e4d3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.coinsSpent": {
+   "src": "23bec903c6fba18a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.confirmed6Blocks": {
+   "src": "02aa36d367dabd33",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.connectAServerFirst": {
+   "src": "939709085584ba4d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.copyTransactionId": {
+   "src": "74c7a2df445408e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.dogePer1000Bytes": {
+   "src": "5432076535a65b81",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.downloadATemplate": {
+   "src": "63557ae90525b100",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.downloadReceipt": {
+   "src": "f064e4dce9624b55",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.enterYourPasswordTo": {
+   "src": "2c076515fd8d1da5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.enterYourPinTo": {
+   "src": "dc423265c68233f1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.feeAtDogePer": {
+   "src": "81a85154baa65f0e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.feeCheckFailed": {
+   "src": "defe5a0ebcfc4188",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.feeChecked": {
+   "src": "89f374f0f231417d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.feeRate": {
+   "src": "0cc65db8b034b961",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.fixTheseLinesAnd": {
+   "src": "1e93b82ca7412c41",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.fixThisAndTry": {
+   "src": "71a13bb808d21cc7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.iHaveCheckedThe": {
+   "src": "0c710f04986b1e13",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.invalidRows": {
+   "src": "d0c6955e832f81d1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.invalidRowsRemoved": {
+   "src": "95968f99ef5ec92d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.leavesYourWallet": {
+   "src": "ff3ad8a597a1e538",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.line": {
+   "src": "c2e5992b6a1e3b8c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.listSavedWithoutAmounts": {
+   "src": "7d926233ccd6be38",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.noPaymentsYetPaste": {
+   "src": "7899fdcd6677e03b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.nobodyWasPaidThe": {
+   "src": "7ab9b06995f3aa6f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.notEnough": {
+   "src": "afd6c8c95d586ade",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.notEnoughDoge": {
+   "src": "a246273b79e4823c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.notLoaded": {
+   "src": "52becafdf9c95405",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.notOffered": {
+   "src": "ba582456ed8f1f74",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.notSureItWas": {
+   "src": "34adb9c9a9200334",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.noteOptional": {
+   "src": "b23d2974f641fec4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.notePayment": {
+   "src": "83762381aa391818",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.nothingWasAdded": {
+   "src": "7135afbe24f141cd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.ofLeftoverChangeIs": {
+   "src": "23fcdfe01b8c9a69",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.oneAddressIsIn": {
+   "src": "c7c37ff482b39a36",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.onePaymentGoes": {
+   "src": "9eed8c8f638e777b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.onePaymentPerLine": {
+   "src": "51d3a45c177f21c4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.openACsvFile": {
+   "src": "82d15c8615a35987",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.paidPeople": {
+   "src": "a9d44e0a746a913e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.pasteRows": {
+   "src": "1ada85c53d112760",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payMany": {
+   "src": "23e20f49adeac4fa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payManyIsNot": {
+   "src": "da2dca63b24fef5d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payManyIsNot2": {
+   "src": "1d51001bb05ed21d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payManyIsNot3": {
+   "src": "17fdbaf6741e5863",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payPeople": {
+   "src": "9bd3b57352f06110",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payUpToPeople": {
+   "src": "50b1f4e4edf60a98",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payment": {
+   "src": "99aceb471fa8d68a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.paymentRemoved": {
+   "src": "be0f3bf0f6047e4c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.payments": {
+   "src": "f24534b9031c6751",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.paymentsEachRowIs": {
+   "src": "91d49c1eff8ea4c7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.paymentsGo": {
+   "src": "962587d7d8f356d3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.pendingNotInA": {
+   "src": "d10ed49ba64bbb44",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.receiptSaved": {
+   "src": "2cee153063e6a037",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.recipients": {
+   "src": "41b8d7e3b0bdbc19",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.remove": {
+   "src": "d7a553e3cf05effe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.removePayment": {
+   "src": "eb443903e7a16ab2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.reorganizedItLeftIts": {
+   "src": "943b989df02064e3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.review": {
+   "src": "552e425de43e12fc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.reviewPayments": {
+   "src": "32f1a83834b55cbe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.reviewPayments2": {
+   "src": "2e261d007394cc76",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.rowsNeedFixing": {
+   "src": "419e130356937b13",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.saveThisListAs": {
+   "src": "a608e50a438e75b5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.sendOnePayment": {
+   "src": "67b90f7404ea8268",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.sending": {
+   "src": "41319b7ba3576df6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.sending2": {
+   "src": "3cb74ac2298517aa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.sendingIsBlocked": {
+   "src": "d3b65a45ba024fab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.signedAndCheckedAgainst": {
+   "src": "194a25fdda0977c9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.templateSavedDogejsPay": {
+   "src": "4e20bb31cc583258",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thatFileIsToo": {
+   "src": "73a259f182695ec7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thatWouldMakePayments": {
+   "src": "9b92dd65a9f8c01d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.theInvalidRow": {
+   "src": "1ded4b7bac7ceedd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.theNetworkAlreadyHad": {
+   "src": "3f8a3cf74aee8719",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thePastedText": {
+   "src": "4c7ff9ea9ea65eee",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thePaymentCouldNot": {
+   "src": "1680f779b8b51f4a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thePaymentCouldNot2": {
+   "src": "474e407ce92297ea",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thePayments": {
+   "src": "026606ace7b95d63",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.theWalletDoesNot": {
+   "src": "dc659064f9aa3224",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.theseRepeatedPaymentsAre": {
+   "src": "b6d61539b9975a06",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thisAddressIsIn": {
+   "src": "dda9622dcbeacc91",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thisIsAWatch": {
+   "src": "49421c68a6bab013",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thisIsOneOf": {
+   "src": "0a7cc2d475f7655a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.thisPaymentCannotBe": {
+   "src": "cde05826849034dc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.tipYouCanAlso": {
+   "src": "f9156772363dd74b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.toAnAddressOf": {
+   "src": "04f2d434d68c0aad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.toPeopleInOne": {
+   "src": "96e88f6da531217a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.totalToPay": {
+   "src": "711e4c3b16f2258a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.txid": {
+   "src": "9903b108d14c6d70",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.validAddress": {
+   "src": "597565445761d03a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.waitingForYourServer": {
+   "src": "ae9412a8a3bc31a9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.waitingForYourServer2": {
+   "src": "00586576b0b04672",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.whoGetsPaid": {
+   "src": "01faaf2a5042d131",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.youPay": {
+   "src": "1cbb00b0d9ade99d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.yourOwnAddress": {
+   "src": "41d68e86d3713790",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "paymany.yourServerAcceptedThe": {
+   "src": "0e1a5f0bd7412ab8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.aQuoteInsideAn": {
+   "src": "4fbde766257ee65c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.aQuoteIsIn": {
+   "src": "22b85179099614c9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.aQuoteIsNot": {
+   "src": "a2dd8b5e08acc447",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.addAtLeastOne": {
+   "src": "c504f27c81d665c7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.enterAnAmount": {
+   "src": "2efc057dda3b868c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.enterTheAddress": {
+   "src": "d721db2d01b4532d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.expectedColumnsFoundA": {
+   "src": "270c66d2695033b3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.lineCannotBeRead": {
+   "src": "abc0bb492bdabf72",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.lineHasCellsUse": {
+   "src": "c04320eff06d2f5f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.textAfterAClosing": {
+   "src": "0525023d24353389",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thatAmountIsToo": {
+   "src": "3091c44037c7195c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thatIsRowsPay": {
+   "src": "3d58f8c436c92164",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theAmountMustBe": {
+   "src": "05be1aaa85acadde",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theBalanceIsNot": {
+   "src": "801cef06a4896adf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theFileHasA": {
+   "src": "d49284295de2f490",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theFileHasNo": {
+   "src": "f68ccda18227f3d7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theFileHasPayments": {
+   "src": "47307399e411e3fe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theFileIsEmpty": {
+   "src": "65661bd99c4faab6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theFirstLineMust": {
+   "src": "a29ec8c1e5f1fe74",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theLineCannotBe": {
+   "src": "d19d8ed91e2cde04",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theLineIsEmpty": {
+   "src": "c8a0051c5ededd3e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theNoteHasHidden": {
+   "src": "281f1914da19d1c8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theNoteIsLonger": {
+   "src": "2318eb3c4ff4099f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thePaymentsAddUp": {
+   "src": "c8c7f20bbcfda576",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.theSmallestPaymentIs": {
+   "src": "a991a846eac133fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thereAreNoRows": {
+   "src": "0d119c73c929406b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thereAreRowsPay": {
+   "src": "f080618a5a8395c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thereAreSpacesAround": {
+   "src": "ecdab23634675062",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thereIsTextAfter": {
+   "src": "aa40673beb1cfb15",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.thisIsTooMuch": {
+   "src": "1553af1e405f67fe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.unterminatedQuote": {
+   "src": "ebf9252d70983747",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payout.writeTheAmountIn": {
+   "src": "2804627f5c7c6757",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.aboutWithTheFee": {
+   "src": "8088e38fb5f84dd2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.anotherPaymentRequestIs": {
+   "src": "05a4589b99e1e287",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.askedForAPayment": {
+   "src": "4c3af37b38f2c470",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.buildingThePaymentAnd": {
+   "src": "04eafa7867295f35",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.cancelled": {
+   "src": "5818a573ef661fa0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.checkTheSiteAnd": {
+   "src": "5eec2a6068da3a62",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "5eec2a6068da3a62",
+   "backTranslation": "Check the site and amount. The payment cannot be reversed."
+  },
+  "payreq.checkingYourBalanceWith": {
+   "src": "f0e598e748b34e97",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.close": {
+   "src": "d7cf5045c01b2eb9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.closeWindow": {
+   "src": "02b5ff6172f867b7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.coinsStillWaitingFor": {
+   "src": "01ac2de4dedceb5b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.createAWallet": {
+   "src": "edf61a16d1b77f31",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.enterYourPasswordTo": {
+   "src": "7d499c53a36018e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.enterYourPinTo": {
+   "src": "03b22768f7764305",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.noCoinsMoved": {
+   "src": "49fe97bb8162ebaf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.noServerIsConnected": {
+   "src": "0f1449bb0712b2f1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.notEnoughDoge": {
+   "src": "06e16d05e39a112a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.notSureItWas": {
+   "src": "df29081ab12daba0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.nothingWasPaid": {
+   "src": "9c10d9d8f4eeda4c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.nothingWasPaidAnd": {
+   "src": "3e659e4fcdfd1533",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.nothingWasPaidYou": {
+   "src": "7afefbe992e8e526",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.pay": {
+   "src": "b1e570ffeb67431a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.paymentRequest": {
+   "src": "16729072fe931509",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.paymentSent": {
+   "src": "40a650642171ce82",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.recomputedFromTheTransaction": {
+   "src": "5cc1b0045a70ca12",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.refused": {
+   "src": "af2c7a93ac935058",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.requestsAPayment": {
+   "src": "953aa616c6bc88ce",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.requestsAPaymentOf": {
+   "src": "e393e9aa719237f2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.signedAndCheckedSending": {
+   "src": "8e0ae52457b9fd05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thePageThatAsked": {
+   "src": "591bbaba8e82f6fd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thePaymentCouldNot": {
+   "src": "f1121e1e3edd7a15",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.theSiteWasClosed": {
+   "src": "be7dbb3f7293cf5a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thereIsNoDogejs": {
+   "src": "531bc456c42281e7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thisAddressBelongsTo": {
+   "src": "36c219dcd4496b69",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thisIsAWatch": {
+   "src": "8a206520db6db206",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thisPaymentNeedsPlus": {
+   "src": "7b98028840cb0c08",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.thisWalletSignsWith": {
+   "src": "67e0b46b52566a21",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.toTakingYouBack": {
+   "src": "08fa7ba293a46b93",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.toTheSiteS": {
+   "src": "41a59f84ea1b8292",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.total": {
+   "src": "bba745e2169cdf3c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.tryAgain": {
+   "src": "514c63428de25cfb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.youPaidYouCan": {
+   "src": "f322e3ed3f5d4271",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreq.yourServerDidNot": {
+   "src": "703cfcd652ed7e52",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreqlib.theAmountIsNot": {
+   "src": "06b34b240d030605",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreqlib.theRequestNamesAn": {
+   "src": "a3479a51a6d0d6b2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreqlib.theSiteIsNot": {
+   "src": "f26f414f49630ba8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreqlib.thisIsNotA": {
+   "src": "780b934c405fe98b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "payreqlib.thisPaymentIsFor": {
+   "src": "ba0118010c973ddd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "ba0118010c973ddd",
+   "backTranslation": "This payment is for the network that this wallet does not use. Coins sent to another network are lost, so it was rejected."
+  },
+  "payreqlib.thisRequestIsToo": {
+   "src": "998bd61f6fa5fc10",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pin.thatPinIsEasy": {
+   "src": "60e426bbcb06bb54",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "pin.useExactlyDigits": {
+   "src": "9921fb765df45f57",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.acceptedByTheNetwork": {
+   "src": "171e19aa5cb11d3a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.amount": {
+   "src": "4471f557cf1f36ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.anyoneCanLookUp": {
+   "src": "b8b6877e80bb92d5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.confirmations": {
+   "src": "e78a16f8a15f204d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.date": {
+   "src": "6f705058f3ba0f91",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.dogecoinPaymentReceived": {
+   "src": "1bfdd4788a528157",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.dogecoinPaymentSent": {
+   "src": "20bab4ab88d634b6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.dogecoinTransferBetweenOwn": {
+   "src": "ddb677771621a7c7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.inABlock": {
+   "src": "7196739b7f9ef930",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.networkFee": {
+   "src": "28243514b9ac4d38",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.noLongerListedBy": {
+   "src": "92acb78312f66cf7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.notInABlock": {
+   "src": "17a5c5cd6fea9061",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.notSentYet": {
+   "src": "14a190add2bc58fe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.notSureItReached": {
+   "src": "9e1bbc35cc3f3ed0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.paidRecipientsTotal": {
+   "src": "7f6bba41e53c72e7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.pending": {
+   "src": "12adac54ac6f7140",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.refusedByTheNetwork": {
+   "src": "cfa54f1ad8745dc6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.reorganizedItLeftIts": {
+   "src": "c8a1b74201563e23",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.settled": {
+   "src": "8fcb6e0bb2c5325b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.settledAtConfirmations": {
+   "src": "27677b4ee60398b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.signedOnThisDevice": {
+   "src": "4d4a2b0bcaa139f6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.status": {
+   "src": "ef9b04e13c4e1a8a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.testNetwork": {
+   "src": "8d32eb097099c297",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.to": {
+   "src": "81d047f8deaf324c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.to2": {
+   "src": "4b0fd44d3c388089",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.transactionId": {
+   "src": "823ec137200600bf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receipt.waitingForABlock": {
+   "src": "68dbad817712b9b2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.addressCopied": {
+   "src": "2e538f6b16a70820",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.allReceiveAddresses": {
+   "src": "270de8b1e01d1346",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.amountToRequestOptional": {
+   "src": "93328d9e1fed0204",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.backUpFirst": {
+   "src": "e871a190196be2ce",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.beforeYouReceiveReal": {
+   "src": "54374d5e05a75d82",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "54374d5e05a75d82",
+   "backTranslation": "Before receiving real DOGE, write down your recovery phrase. If this device is lost or reset, this phrase is the only way to get your coins back."
+  },
+  "receive.checkIfPaid": {
+   "src": "a91e3e5881b60a2f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.confirmOnYourLedger": {
+   "src": "5d2f2a0413f095a8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.copied": {
+   "src": "07e04484867c17d3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.copyAddress": {
+   "src": "a6c6926c4f69b5a0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.copyFailedSelectThe": {
+   "src": "1cd40b114e551715",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.couldNotCheckRight": {
+   "src": "844f5183d7a42d14",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.dogecoin": {
+   "src": "05fb3091e51c0e66",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.dogecoinPaymentRequest": {
+   "src": "52f45944f3494ab0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.eGLunchOn": {
+   "src": "6c8ded7dc4e994de",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.inDogeTheQr": {
+   "src": "b5f1e89842ed0ee4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.madeOnThisDevice": {
+   "src": "05b6eadeb4b73b9b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.newAddress": {
+   "src": "62f1683a9a6327fd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.newAddress2": {
+   "src": "7cc860346ec25b2e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.notPaidYetChecked": {
+   "src": "8cccb20812858d70",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.noteForThePayer": {
+   "src": "9d03aed30361f6d9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.nowShowingAddressEarlier": {
+   "src": "1b1d04acdccd7f23",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.offlineThisIsThe": {
+   "src": "79b0433de163e13f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.paidArrived": {
+   "src": "ac938ef13257cc0f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.paymentLink": {
+   "src": "a173bb2c2e79e8ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.pendingNotInA": {
+   "src": "c900a0876956723a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.qrCode": {
+   "src": "c784ba79701b3119",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.qrCodeFor": {
+   "src": "4cbe3712cb4c9d3f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.share": {
+   "src": "331e1584943b09b9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.shareRequest": {
+   "src": "7fe6a413f24e88db",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.showOnYourLedger": {
+   "src": "9859cc3dc597ff28",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.showTheQrCode": {
+   "src": "d7d4c35d80f9d112",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.testnet": {
+   "src": "81480abd010c19d7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.thisIsTheLast": {
+   "src": "e8e038ddcd55a8c0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.usedTx": {
+   "src": "f6c59cb57ca47992",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.yourAddress": {
+   "src": "743be0da3da9facb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.yourAddress2": {
+   "src": "a0e9230cd85dd0a5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.yourAddressAppearsHere": {
+   "src": "3eee50dfddf2758f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.yourLedgerApprovedThis": {
+   "src": "352999d9e0f12d96",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.yourLedgerShowsThe": {
+   "src": "5f35a54c33d0b6e1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "receive.yourLedgerUsedA": {
+   "src": "8cde44b92d8b07b6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "scan.failedChange": {
+   "src": "b2a56fdc65b9d21f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "scan.failedReceive": {
+   "src": "44c44544560820c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "scan.scanCancelled": {
+   "src": "fa254809f7254c01",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "scan.stoppedAfterAddressesThe": {
+   "src": "02a87d39094ae684",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.aDogecoinLinkFrom": {
+   "src": "4eda37b0a4aa05ab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.about": {
+   "src": "1f976bbfe3e739f0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.addressOrDogecoinLink": {
+   "src": "4d0e3737c6d9dcbd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.addressReadEnterThe": {
+   "src": "22d726b5fd008e37",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.amount": {
+   "src": "f373e81df5e73eea",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.amountDoge": {
+   "src": "1c0d01adbbbfbd72",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.asksFor": {
+   "src": "a941ec2baef0b725",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.atLeastDoge": {
+   "src": "11bfd42307d6e2ec",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.available": {
+   "src": "3ba169024835d633",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.cameraAccessWasNot": {
+   "src": "228018ea3c015b20",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.change": {
+   "src": "a6b1ba0f36034cb8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.checkEveryLine": {
+   "src": "3bda87385d8a045d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.checkThePaymentOn": {
+   "src": "d7d192706229c051",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.checked": {
+   "src": "ecd78201645b688e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.checkingTheKeyOf": {
+   "src": "d8d921fcaeeacf78",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.checkingTheSignaturesOn": {
+   "src": "8caae7e0d85429a4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.checkingYourCoinsAgainst": {
+   "src": "f3174489cd542e9d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.chooseAPhotoOf": {
+   "src": "38b15352719ff5d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.confirmAndSend": {
+   "src": "ef1ed69d71ffa051",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.confirmOnYourLedger": {
+   "src": "c0127c6acc29dc87",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.connectingToYourLedger": {
+   "src": "19634b8a4f76f178",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.everythingYouCanSpend": {
+   "src": "3dd60e98dec0f257",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.fromThePaymentLink": {
+   "src": "7c14bf1618639fad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.how": {
+   "src": "9a0be7f2897d7d32",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.howMuch": {
+   "src": "3b9a0b5f9145ee7c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.ifAnythingOnThe": {
+   "src": "339e8f4c17845e51",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.label": {
+   "src": "6e740e51f8ad2d95",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.last": {
+   "src": "8d67224d51de17c4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.light": {
+   "src": "0b46afa96380156b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.message": {
+   "src": "be1af94c8c00110d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.moreWasTakenFrom": {
+   "src": "a841a1313512e4c4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.nextAmount": {
+   "src": "d2feab196ebea430",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.noCameraIsAvailable": {
+   "src": "9b834cc6c30f4069",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.noCoinsMovedThe": {
+   "src": "ce273bb3b710c2d0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.noQrCodeWas": {
+   "src": "1b9c13b46ceb5e62",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.notSigned": {
+   "src": "08cc101457925d43",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.of": {
+   "src": "a547edc928051cdb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.onTestnetYourLedger": {
+   "src": "161a7ca2a3a400c5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.oneOfYourOwn": {
+   "src": "8673e47638fc7e98",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.oneOfYourOwn2": {
+   "src": "5947acba8909ffd0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.openingTheCamera": {
+   "src": "847bb32a7fc8a580",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.paidBefore": {
+   "src": "49ecba57fe496f51",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.paste": {
+   "src": "9f61e78a8d007103",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.pasteAnAddressOr": {
+   "src": "0cdc2cfcc0f8d8d6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.pasteThePaymentLink": {
+   "src": "90a7217d6a7ea8fc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.pasteWasNotAllowed": {
+   "src": "94a2b2cd47ddc567",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.payAgain": {
+   "src": "78ec0c31d6fe4705",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.payingSeveralPeoplePay": {
+   "src": "eabe89c4f652aa13",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.paymentLinkReadBuilding": {
+   "src": "fa1e0499b7928869",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.pointTheCameraAt": {
+   "src": "42cd6a28974cc8e4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.prepareAPayment": {
+   "src": "48068cce75a5dd25",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.readingThePhoto": {
+   "src": "b6d2c958aa1c7080",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.recipient": {
+   "src": "b2eab682cd738bf6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.recipientAddress": {
+   "src": "4f0764d05813870b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.recipientGets": {
+   "src": "276809679e54005e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.reviewPayment": {
+   "src": "ff0488ab4462d129",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.saveUnsignedTransactionFile": {
+   "src": "73551d4b791adbde",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.savedSignItOn": {
+   "src": "90c933590e7bf33a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.scanAPaymentCode": {
+   "src": "c47365323329bc01",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.scanQrCode": {
+   "src": "36544ffc3df4f159",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.secondFeeCheckFailed": {
+   "src": "0966800af752dc2b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.secondFeeCheckPassed": {
+   "src": "f07b70086b90b1be",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.sendAll": {
+   "src": "14f180d6f9e51cfd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.sendMaxEveryConfirmed": {
+   "src": "15992f5524378d60",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.sendingAll": {
+   "src": "4b5ee0c290fbde48",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.sendingCoinToYour": {
+   "src": "90b1e35c19146442",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.sendsEverythingYouCan": {
+   "src": "3a91f74d7458a347",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.signedAndCheckedHanding": {
+   "src": "d666bc6ba8371cb0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.signingCoinOnYour": {
+   "src": "03e6cf82a1258c01",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.signingOnYourLedger": {
+   "src": "7290930b7425f65d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.takeTheFeeFrom": {
+   "src": "735eae449ddcd56f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.takenFromTheAmount": {
+   "src": "aa8167eedeaf66b3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.thatPhotoCouldNot": {
+   "src": "40bd1cb8129ca550",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theAddressAndAmounts": {
+   "src": "6e76aea36d217408",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "6e76aea36d217408",
+   "backTranslation": "The address and amounts are correct. I understand that this cannot be reversed."
+  },
+  "send.theAddressAndAmounts2": {
+   "src": "a989c27fcf9b48e7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theCameraCouldNot": {
+   "src": "cc99947d55f10a24",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theFeeIsAdded": {
+   "src": "fe38c21b4cc449e2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theFeeIsTaken": {
+   "src": "59ad605dff4e1bb3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theFeeWasWorked": {
+   "src": "9ff0489371b3d585",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theNetworkFeeIs": {
+   "src": "a30a720083ccb85d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theRecipientGets": {
+   "src": "d25726a7b4645fe8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.theRecipientGetsThe": {
+   "src": "e811825dccad5e09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.thereIsNotEnough": {
+   "src": "a858eac0a198d28d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.thisBrowserCannotRead": {
+   "src": "99257254323d7c76",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.thisCodeIsNot": {
+   "src": "427f6aa91ae11bab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.thisDeviceCannotSign": {
+   "src": "40106f7fae4d1f34",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.to": {
+   "src": "569548ee6d6ea212",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.typeAnAmountIn": {
+   "src": "04bc4d419451be8b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.typeAnAmountIn2": {
+   "src": "1caa4ece418a7d08",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.typeTheAmountIn": {
+   "src": "8b1b0b6cf9aae1a3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.use": {
+   "src": "91436d6b374e8263",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.viewDetails": {
+   "src": "cd3cd146211bff87",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.whoGetsTheCoins": {
+   "src": "e975691e260732e7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.withTheFeeOn": {
+   "src": "84add0a3eaf5d2e0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.workedOutAgainFrom": {
+   "src": "07d39d687dac7728",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.youAreSendingTo": {
+   "src": "d612af13ea36316b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "d612af13ea36316b",
+   "backTranslation": "You are sending {what} to {to}. The network fee is {amount}{v}, so {amount2}{v2} will go from your wallet."
+  },
+  "send.youCanSpendAt": {
+   "src": "af9d24696056a8ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.youEnteredTheFee": {
+   "src": "3f3f36fe818db4d1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.yourChangeIsNot": {
+   "src": "0954d59dd804eb99",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "send.yourLedgerShouldShow": {
+   "src": "6453379a1cc95c9b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.aPaymentIsAlready": {
+   "src": "242fbc60bc633b63",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.aSignatureDidNot": {
+   "src": "353fdeddb610ce95",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.afterTheDogeFee": {
+   "src": "88830759fd1394bb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.afterTheFeeThe": {
+   "src": "fd08a9bf60ff9a17",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.beforeTheFee": {
+   "src": "bd09d970139ef91e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.broadcastReturnedAnotherTxid": {
+   "src": "d52f7f6d5b6e7ebf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.enterAnAmountIn": {
+   "src": "86a1497dd14670af",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.enterTheRecipientAddress": {
+   "src": "a5f379cf41117770",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.notEnoughSpendableCoins": {
+   "src": "1b0e86dcbee46b36",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.nothingToConfirm": {
+   "src": "5f306ec904e5b953",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.payAtMostPeople": {
+   "src": "202e7a01c95463b3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.payManyAlwaysAdds": {
+   "src": "f14dd5dbc3cccaf4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.payManyIsNot": {
+   "src": "777e292ecb3beb2b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.payment": {
+   "src": "3e7ad52320443957",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.paymentDidNotCome": {
+   "src": "6f98284f052f0e6b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.paymentTheAmountMust": {
+   "src": "ea68a37c86e72925",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.rejected": {
+   "src": "43299112e78306af",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.signingFailedNothingWas": {
+   "src": "15731e536611a09d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.someAddressesAppearMore": {
+   "src": "54e2b4a31c378277",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.stoppedByAFee": {
+   "src": "f852e74e74283e80",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.stoppedByTheSecond": {
+   "src": "d5043ebd8ded2a91",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.stoppedByTheSecond2": {
+   "src": "44b30e046c91f4c1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.stoppedByTheSecond3": {
+   "src": "71d08261569666c0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.stoppedByTheSecond4": {
+   "src": "5e18b2933505f193",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.takingTheFeeFrom": {
+   "src": "5b343f91fd7c862d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thatAmountIsNot": {
+   "src": "9b2b3c1c2f4fbc85",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thatIsAddressBut": {
+   "src": "0a2497be10770c3a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "0a2497be10770c3a",
+   "backTranslation": "This is an address of {which}, but this wallet is on {name}. Coins sent from one network to another are lost, so it was stopped."
+  },
+  "sending.theAmountsDoNot": {
+   "src": "7bbe5ee88680b841",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theBroadcastDidNot": {
+   "src": "646107e8d7da0f18",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theBuilderChoseA": {
+   "src": "55e3714d5975dedc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theChangeAddressIs": {
+   "src": "616b2a318834bbaa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theChangeDoesNot": {
+   "src": "8f38bf2a27d304a1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theChangeWouldNot": {
+   "src": "d40c031905832dac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theFeeRecomputedFrom": {
+   "src": "8d533220dc42e95f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thePaymentAmountDid": {
+   "src": "830088648e255fa0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thePaymentDidNot": {
+   "src": "9617d992334a197f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thePaymentWouldBe": {
+   "src": "1a04f74d162c7734",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thePaymentsAddUp": {
+   "src": "571eb801075794b0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theServerDescribedA": {
+   "src": "a712439007b9360c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSignedTransactionCannot": {
+   "src": "e36c374a635821d6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSignedTransactionDoes": {
+   "src": "e71c0e54329a6d94",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSignedTransactionDoes2": {
+   "src": "d5c6b1ee4b1115fa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSignedTransactionFailed": {
+   "src": "a65e30e41148a519",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSignedTransactionIs": {
+   "src": "a915281c2f244c68",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSmallestPaymentIs": {
+   "src": "a1165d4f88c6e86c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theSweepDidNot": {
+   "src": "aafb60673c550323",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theTransactionCameOut": {
+   "src": "d48b5c6193bf0c3f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theTransactionCouldNot": {
+   "src": "62f6b0454dfac375",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theTransactionCouldNot2": {
+   "src": "0d592c896a82a213",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theTransactionDoesNot": {
+   "src": "0abbf118c41f41ba",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theTransactionDoesNot2": {
+   "src": "427d45685ac61090",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.theTransactionMayOr": {
+   "src": "cac0887aad500b1d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thereAreNoConfirmed": {
+   "src": "dac8ce73101a13d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.thereIsNothingTo": {
+   "src": "df1f1e59844a9060",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.unknownTransaction": {
+   "src": "194b3556fac54a78",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sending.youCanSpendAt": {
+   "src": "8f472a67a57e663c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.aWalletAlreadyExists": {
+   "src": "859c9acff040edf1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.doNotPutA": {
+   "src": "f571cfe4500a2d30",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.enterAUrl": {
+   "src": "38d83bf8ca0f7a3d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.enterAtLeastOne": {
+   "src": "f93f4d4300bb6360",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidAgreementCount": {
+   "src": "dd891641e12879dd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidAutoLockTime": {
+   "src": "a69c3b660b18a16b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidEndpoint": {
+   "src": "1ce5e605349a0db0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidEndpointList": {
+   "src": "bea63ff6827d5190",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidHardwareWalletFlag": {
+   "src": "4c93a26a33fe5e23",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidLockOnHide": {
+   "src": "47c287c528c5ea5f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidMainnetFlag": {
+   "src": "2c8f1f73c13234b3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.invalidVerificationFlag": {
+   "src": "019d6ae489f23a8b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.line": {
+   "src": "c742a3d82b31f9ab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.mainnetIsSelectedBut": {
+   "src": "939098209f123b43",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.onlyHttpsUrlsAre": {
+   "src": "13893c353c8ec20f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.plainHttpIsOnly": {
+   "src": "30c32bb7fc5edf63",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.settingsAreMissing": {
+   "src": "f97b28dc28538a9d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.thatIsNotA": {
+   "src": "f4748a107cd727b1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.thatUrlIsToo": {
+   "src": "933c7ae6d71e676d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.theUrlHasNo": {
+   "src": "6ed903406d93c67a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.theUrlMustNot": {
+   "src": "33a4f0f800e89cf0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.typeExactly": {
+   "src": "b87909e53bbfcd72",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "b87909e53bbfcd72",
+   "backTranslation": "Write exactly this: {MAINNET_CONFIRM_PHRASE}"
+  },
+  "settings.unknownNetwork": {
+   "src": "07785545f199f3fe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.unknownSettingsVersion": {
+   "src": "3740f8c47441c121",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "settings.useAtMostEndpoints": {
+   "src": "50d8db35b4c079ad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "shell.nav": {
+   "src": "77b2648fc94a4636",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "shell.skip": {
+   "src": "e04644af67ce0763",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "shell.update": {
+   "src": "99ba46b22767877d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "shell.watchOnly": {
+   "src": "ae57c713f5dac0c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.aSignatureShowsThat": {
+   "src": "fb6ea32407f7e2f6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.checkThatTheSite": {
+   "src": "5e7e12ad4f26cfc4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.copySignature": {
+   "src": "70b3a0906a2eeffd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.edit": {
+   "src": "f7e6729d30cf78fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.iReadAllOf": {
+   "src": "1cbd9c56dba28efb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.linesBytesSignedBy": {
+   "src": "9b91c19b750caeb8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.messageToSign": {
+   "src": "62b9cd4adcba58b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.pasteTheExactText": {
+   "src": "d197e8d23bf531b1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.preview": {
+   "src": "20226b68d5467072",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.sign": {
+   "src": "bb0e814fba3dbe5b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signAnother": {
+   "src": "f54b23cd7eb663eb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signWithAddress": {
+   "src": "bb7ffa3e0fd20b7e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signature": {
+   "src": "9de1e50f04779fc5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signatureBase64DogecoinCore": {
+   "src": "57a275446589d815",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signatureCopied": {
+   "src": "d81db5e9e14a948f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signed": {
+   "src": "6d8a71fe3943b7ca",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.signingFailed": {
+   "src": "7f325245d27ca2f0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.textToSign": {
+   "src": "3cfdb0427a699291",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.theSiteAskingFor": {
+   "src": "0b62f8e38f6828de",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.thisIsExactlyWhat": {
+   "src": "47f080ca7dcab6a9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sign.thisWatchOnlyWallet": {
+   "src": "bee285a1447251d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.addressShared": {
+   "src": "ca0d9f01489f0525",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.addressToShare": {
+   "src": "2f7924a6e972f972",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.askedToSignIn": {
+   "src": "b138a56476199df1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.backUpYourWallet": {
+   "src": "bcedd9abd4c205e0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.fullMessage": {
+   "src": "8732decbf8c935f1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.nothingWasSigned": {
+   "src": "ba065b3b085cddc5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.nothingWasSignedAnd": {
+   "src": "8f0965aee05b9766",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.nothingWasSignedYou": {
+   "src": "71fd0833f78a6bf3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.onMainnetThisWallet": {
+   "src": "ef9130c0e71b4099",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.requestsAPayment": {
+   "src": "09edcc8f377dff68",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.requestsAPaymentUnlock": {
+   "src": "9d0b3c980ded6d60",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.showTheFullMessage": {
+   "src": "9bb551aa3a552fcb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.signIn": {
+   "src": "5a365517fae8bf07",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.signInRequest": {
+   "src": "1401073eb309ca92",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.signedIn": {
+   "src": "1580834b65bdc6ac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.signingFailedTryAgain": {
+   "src": "9770187942f6b32a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.signingProvesYouOwn": {
+   "src": "ac238f65d056d7c1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.thisIsAWatch": {
+   "src": "39c33f2b4cb3bbd2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.thisWalletSignsWith": {
+   "src": "600bcc17404b267e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.wantsYouToSign": {
+   "src": "62b605aa688d1f41",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.wantsYouToSign2": {
+   "src": "d358ed42b274bdea",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.wantsYouToSign3": {
+   "src": "6269c9eb57159162",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.youNeedADogejs": {
+   "src": "c8bbb27026d030c3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signin.youSignedInTo": {
+   "src": "897402ce2f6e4f33",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.theRequestIsFor": {
+   "src": "506587ccc9ae999f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.theRequestNamesA": {
+   "src": "14f7c5b510d88998",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "14f7c5b510d88998",
+   "backTranslation": "The request has the name of the site that did not send it. This may be a fraud (phishing) attempt."
+  },
+  "signinreq.theRequestPointsTo": {
+   "src": "961bbc333f06b1c7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.thisIsNotA": {
+   "src": "196b6b3a910ccbd8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.thisRequestHasExpired": {
+   "src": "a7ce54cb51d02d52",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.thisRequestIsNot": {
+   "src": "38cedb45710da928",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.thisRequestNeverExpires": {
+   "src": "f6b24505aa53661c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "signinreq.thisRequestStaysValid": {
+   "src": "aec44b7bb22bcfb7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.12151821": {
+   "src": "7fae4e0f90fd77bd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.aDogecoinWalletThat": {
+   "src": "b99d32b55bc418bb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.aDogejsWatchOnly": {
+   "src": "a8f9c4dee58a28ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.aPasswordCannotBe": {
+   "src": "292cb70c88cecb72",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "292cb70c88cecb72",
+   "backTranslation": "Password cannot be reset. If you forget it, restore the wallet with your recovery phrase."
+  },
+  "start.aRecoveryPhraseHas": {
+   "src": "1f67c990618cc933",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.aWatchOnlyWallet": {
+   "src": "69169d183e7d0b91",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.afterTheCheckThe": {
+   "src": "51deb918fef066da",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "51deb918fef066da",
+   "backTranslation": "After the check the app does not keep the words with itself. Your paper is the only copy."
+  },
+  "start.anEsploraStyleIndexer": {
+   "src": "6da19c1226a262da",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.bestWriteTheWords": {
+   "src": "44b9cea3c5c0ff84",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "44b9cea3c5c0ff84",
+   "backTranslation": "Best: write down the words or print on paper. If you save a file, print it, then delete the file and empty the trash."
+  },
+  "start.blockcypher": {
+   "src": "07ab99c27ab6fc73",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.cancel": {
+   "src": "c0774c185060fc13",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.cannotMoveCoinsOr": {
+   "src": "3a75bb9a51266609",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checkAndSave": {
+   "src": "83eda7efae03c5f2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checkYourWords": {
+   "src": "f5be08a4c2f35100",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checkedFirst": {
+   "src": "a93f0fee0990428d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checkedOnThisDevice": {
+   "src": "ab929aa8d0a1341b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checking": {
+   "src": "fa798a178c7c3128",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checkingTheFile": {
+   "src": "0bad592c989e8483",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.checkingTheServerNetwork": {
+   "src": "8ae050b695781501",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.chooseAPassword": {
+   "src": "5d68c191fabb6a7e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.chooseAPin": {
+   "src": "9c6fc32244dc7351",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.chooseRealOrPractice": {
+   "src": "536a1dc769db3255",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.chooseWhereTheWallet": {
+   "src": "ffe2512c5cfb75cf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.coinsWithRealValue": {
+   "src": "b267b9655149cf80",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "b267b9655149cf80",
+   "backTranslation": "Coins with real value. Connects to a free public service, no account needed."
+  },
+  "start.communityServers": {
+   "src": "e5f8f3ffadbaed82",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.connectYourServer": {
+   "src": "1ddd0c92afd98acb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.connectedToLatestBlock": {
+   "src": "1bb232deb77115e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.continueToTheCheck": {
+   "src": "c430365853a67d6a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.createANewWallet": {
+   "src": "708f891e46f894da",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.createAWalletIn": {
+   "src": "59c901e693ef5770",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.createWallet": {
+   "src": "5f4e19ecd81228fe",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.created": {
+   "src": "42f2884a26763052",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.created2": {
+   "src": "ed221fe3ddb94464",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.dogecoinMainnet": {
+   "src": "87608de3f513a563",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.dogecoinTestnet": {
+   "src": "86f0571bf0f7e83d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.dogejsWalletRecoveryPhrase": {
+   "src": "9b15cbe1e6ab9105",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.done": {
+   "src": "16552c2580bbe8b8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.encryptingThisTakesA": {
+   "src": "7cf687d23e974c3e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.encryptingThisTakesA2": {
+   "src": "5214d6db9f792e0a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.enterA6Digit": {
+   "src": "1bafd114253f60b1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.enterTheSamePin": {
+   "src": "6ee1bb4ce3057510",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.enterTheSamePin2": {
+   "src": "5d646687d7b3c89e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.enterYourPasswordTo": {
+   "src": "72e5aab742c930f5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.enterYourPinTo": {
+   "src": "6e57d99d991f3a1c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.feesCoinsAndConfirmations": {
+   "src": "7a5af36f67779a0f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.fileSavedPrintIt": {
+   "src": "7f462d0989e2c8c8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.forAMainnetAccount": {
+   "src": "be546cd4218edabd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.freeNoAccountOr": {
+   "src": "9d83941b5258b45d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.freeTestCoinsWith": {
+   "src": "fa9a9ba3b7e7b104",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.howManyServersMust": {
+   "src": "3940ed53d338c149",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.iHaveTheseWords": {
+   "src": "ec9cec1e946c3c09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "ec9cec1e946c3c09",
+   "backTranslation": "I have these words written on paper, in the correct order."
+  },
+  "start.iPrintedItAnd": {
+   "src": "171c59bf721c4b09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.ifYouSavedThis": {
+   "src": "bc11851cd1f25d0c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "bc11851cd1f25d0c",
+   "backTranslation": "If you have saved it as a file: print it, then delete the file and empty the trash. Never keep it in cloud storage, email, chat or photos."
+  },
+  "start.itMustShowIt": {
+   "src": "e5520df11cb7e363",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.itTakesAbout3": {
+   "src": "ecdc1e9d82df83c8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.keepThePaperPrivate": {
+   "src": "07b9d38aa7838c62",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "07b9d38aa7838c62",
+   "backTranslation": "Keep the paper hidden: whoever has these words can take your coins."
+  },
+  "start.keepThePaperSomewhere": {
+   "src": "618feefd2e2a61a7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "618feefd2e2a61a7",
+   "backTranslation": "Keep the paper in some safe and private place. This is the only way to restore this wallet."
+  },
+  "start.keepThisPaperPrivate": {
+   "src": "47cf16ba3c180e10",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "47cf16ba3c180e10",
+   "backTranslation": "Keep this paper private and offline. Whoever has these words can take your coins."
+  },
+  "start.latestBlockCheckedIt": {
+   "src": "f303716338c4009c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.lockedWithYourPin": {
+   "src": "44dc5736d5f8eb7d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.lookForInYour": {
+   "src": "9fe06f1d21ce4a57",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.makeSureNobodyCan": {
+   "src": "94a9695fc5bc35df",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.network": {
+   "src": "e119481e8d3e30da",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.neverKeepTheWords": {
+   "src": "52d164cdc95e3d7c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "52d164cdc95e3d7c",
+   "backTranslation": "Never keep the words in cloud storage, email, chat or photos."
+  },
+  "start.noCommunityServerIs": {
+   "src": "0299604128575fda",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.notAnsweringRightNow": {
+   "src": "314d059ce4bf400e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.notAnsweringRightNow2": {
+   "src": "9181d9712449d4fc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.notChecked": {
+   "src": "1bf019a33aede999",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.notQuiteOfWords": {
+   "src": "43d28ae2f646a0d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.notUsable": {
+   "src": "1181dd965aa3a5c1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.nothingWasSaved": {
+   "src": "5166817d9d8458d7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.ofFreeRequestsLeft": {
+   "src": "26963042aec0e947",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.onMainnetYourReceive": {
+   "src": "1397d99eb0f77056",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.online": {
+   "src": "b86991160d0ab2c0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.onlineChip": {
+   "src": "b11148e2002ef092",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.orUseYourOwn": {
+   "src": "0f1806089fae6e06",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.paymentsAreBuiltChecked": {
+   "src": "90ed14dcf2078960",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.phrase": {
+   "src": "87d7587663054e59",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.practiseFirst": {
+   "src": "c8bb0e2ad01da8f9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.print": {
+   "src": "2a7fc6d9b75cb782",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.realDogecoin": {
+   "src": "ef6b1bda91734cfc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.recoveryPhrase": {
+   "src": "434f2c074798dcd4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "434f2c074798dcd4",
+   "backTranslation": "Recovery phrase"
+  },
+  "start.recoveryPhraseWords": {
+   "src": "ff82eae9ea2b43de",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.reportsYourBalance": {
+   "src": "9561604d06431500",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.restoreAWallet": {
+   "src": "8bb3745f506a8d9d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.restoreFromRecoveryPhrase": {
+   "src": "56555155a7f7858d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.restoreWallet": {
+   "src": "692e9a463d311427",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.runByVolunteersAt": {
+   "src": "5cb754e7d76c8fd7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.saveACopy": {
+   "src": "30e0500034ec5872",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.savedTheAppReloads": {
+   "src": "547598b23cf47cf8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.savingThisTakesA": {
+   "src": "da666f04d1911879",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.seesYourAddresses": {
+   "src": "1e8c574d4da7ce58",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.server": {
+   "src": "83e58441d8177ca9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.serverUrlsOnePer": {
+   "src": "6f3a5baf924d934c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.serversSaved": {
+   "src": "093c97191f6b7c12",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.serves": {
+   "src": "b3bdcb391b44d47f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.setUpLater": {
+   "src": "aedc309b605a7685",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.setUpWatchOnly": {
+   "src": "297304198acd20c9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.setUpWatchOnly2": {
+   "src": "688733167691bf4e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.showTheWords": {
+   "src": "0f8467119c757f51",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.showTheWordsAgain": {
+   "src": "da17e4b0a2d6b67b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.startWithACommunity": {
+   "src": "8cdb71c56dbd3c31",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.switchToMainnet": {
+   "src": "3c3f8bca80f80409",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.thatFileCouldNot": {
+   "src": "3fbd27068afc2429",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.thatIsAReal": {
+   "src": "3ed3e38537847584",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.thatIsNotOne": {
+   "src": "ec1d8745373486ea",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theFileCouldNot": {
+   "src": "445367865f8eee1f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theFileHoldsAn": {
+   "src": "98942b6f0f90dcc2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theFreePublicService": {
+   "src": "e1b3b2b5fae9eb4b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theFreeServiceBlockcypher": {
+   "src": "8da1ad48d371cd10",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theServerLearnsWhich": {
+   "src": "06a60ed03c781a39",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theTwoPinsWere": {
+   "src": "dbfe108c7b3df276",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theWalletReadsYour": {
+   "src": "713acc5a8e97179e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theWordsAreReal": {
+   "src": "4c2126c01797ff67",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.thereIsNoFree": {
+   "src": "20dce666d2a3d64d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.theseWordsAreThe": {
+   "src": "3f538129c5e1fc0d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.thisWalletIsBacked": {
+   "src": "57e67272134a1182",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.toRestoreTheWallet": {
+   "src": "1fb72abcc5cf1f32",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "1fb72abcc5cf1f32",
+   "backTranslation": "To restore the wallet, select \"Restore from recovery phrase\" and type the words in this same order."
+  },
+  "start.typeOfTheWords": {
+   "src": "270bd99eeb404292",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.typeTheWordFrom": {
+   "src": "e42ca857dc518d50",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.typeYourRecoveryPhrase": {
+   "src": "4a15bc5cff1eb06e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "4a15bc5cff1eb06e",
+   "backTranslation": "Type your recovery phrase on a trustworthy device. It rebuilds your keys here and is not saved; only an encrypted seed is kept."
+  },
+  "start.unknownNetwork": {
+   "src": "fda152fd858f2da4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.useAPasswordInstead": {
+   "src": "ecbbb545ec88aa41",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.useAPinInstead": {
+   "src": "4a6d4b839706896e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.useOneYouTrust": {
+   "src": "4fc6634ae1eeeaf2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.useRealDogecoinOr": {
+   "src": "37924592ba81b8f6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "37924592ba81b8f6",
+   "backTranslation": "Use real Dogecoin or practise first?"
+  },
+  "start.useThis": {
+   "src": "29c1cc6ede20d182",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.useThisServer": {
+   "src": "761f61921659a6f1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.watchOnlyFile": {
+   "src": "bd947c3e23f655a9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.whatAServerCan": {
+   "src": "918f26354a23ee93",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.whereIsMyWallet": {
+   "src": "b920570bbd54d214",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.with2OrMore": {
+   "src": "427b265e37149904",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.word": {
+   "src": "8d0d0e7f6d0fac75",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.wordNotInThe": {
+   "src": "7d3aa341f13ff100",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.writeDownYourRecovery": {
+   "src": "f8febe87bf9f0ef6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.wrongPassword": {
+   "src": "728ccbaa3e726789",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.youCanChangeThis": {
+   "src": "4eea26de51193bb3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.youEnterThisPin": {
+   "src": "92667c91f0bbf1d6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.youTypeThisPassword": {
+   "src": "b7bc94cd93e009b2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.yourChoiceOfServer": {
+   "src": "e199c6f6cecbd16b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.yourKeysOnThis": {
+   "src": "d50422f20012dbed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.yourRecoveryPhraseIs": {
+   "src": "51e40a9ef49adf32",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "51e40a9ef49adf32",
+   "backTranslation": "Your recovery phrase is of 24 words. If this device is lost, with these words you can restore this wallet on any device. Write them on paper."
+  },
+  "start.yourServer": {
+   "src": "991942b49e869865",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.yourWalletIsBacked": {
+   "src": "6c4e3af2ce7b1362",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.yourWalletIsBacked2": {
+   "src": "955810daae41c3ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "start.yourWalletIsMade": {
+   "src": "ce291390a11b0c30",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.aHomeScreenApp": {
+   "src": "651514e048459987",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.backUpYourRecovery": {
+   "src": "26fc056246ca5bf9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.canTheBrowserDelete": {
+   "src": "30b57c161263ac1f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.chooseAddToHome": {
+   "src": "e6145612d8607444",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.continueInTheBrowser": {
+   "src": "4d4bca6153427be8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.installFirstThenCreate": {
+   "src": "a52d5cc6f01508d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.installTheWalletFirst": {
+   "src": "94302bf769a03817",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.installedApp": {
+   "src": "8cb98cf3ae19f781",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.itOpensLikeAn": {
+   "src": "d38c021fcc777b20",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.kept": {
+   "src": "1bbdbb2861ffe798",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.madeAWalletIn": {
+   "src": "eb12e5aa0329a757",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.noABrowserTab": {
+   "src": "7cb3db284f44da01",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.onIphoneAndIpad": {
+   "src": "85bfa3c767e41eb4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.onThisDeviceOnly": {
+   "src": "2094dc5803115ebd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.openDogejsWalletFrom": {
+   "src": "409fc9861ba9c6be",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.protection": {
+   "src": "59f792e7e95a1237",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.safariDeletesDataWritten": {
+   "src": "70ff4eef737e3edc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.tapTheShareButton": {
+   "src": "c985a59a37dd1013",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.theWalletAsksThe": {
+   "src": "24fb27f66c78e50d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.whatIfILose": {
+   "src": "fbdeb2095426bbe6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.whatProtectsIt": {
+   "src": "0918b3a71e54c8a8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.whyInstallIt": {
+   "src": "673c590902d17cb3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.whyInstallItOn": {
+   "src": "fba087b571320f40",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.yes": {
+   "src": "184fda5c980b9d9c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.yesInSomeCases": {
+   "src": "25000472aa8bc115",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.yourCoinsAreOn": {
+   "src": "3bfeb6f1ab028b26",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.yourPinOrPassword": {
+   "src": "6a690562c0324727",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "storage.yourRecoveryPhraseIs": {
+   "src": "e84da1695051ccf6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "e84da1695051ccf6",
+   "backTranslation": "Your recovery phrase is the real backup. With the words written on paper you can rebuild the wallet on any device, even if this device is lost, reset or cleared."
+  },
+  "sw.theServiceWorkerCould": {
+   "src": "3b3fd5a50a4afa0a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "sw.thisBrowserHasNo": {
+   "src": "aa7c7787da8b29ad",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.anInputInThe": {
+   "src": "7999f755ff8ec856",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "7999f755ff8ec856",
+   "backTranslation": "An input of the file does not match its previous transaction: the file states a wrong amount or script. Such a file can hide a large fee. Do not sign it."
+  },
+  "txcheck.at": {
+   "src": "a7a02061ceca82e3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.feeCheck": {
+   "src": "8a4f9949f8f74aee",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.input": {
+   "src": "55cdf0c7ecc9d4ff",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.inputTheFileDoes": {
+   "src": "b12860f1bdd1658f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.inputTheFileStates": {
+   "src": "16bcd2728b1dd79b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.noneOfTheInputs": {
+   "src": "9b64b70bb1b4e94b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.nothingComesBackTo": {
+   "src": "48c2f7d337a6e753",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.refusingToSignAn": {
+   "src": "18c8cd4bad3fd57f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.signingInputFailedNothing": {
+   "src": "d11093d303b444d4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.someInputsAreNot": {
+   "src": "83374a2c73e8cee1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theFeeCouldNot": {
+   "src": "a62aa7e65ff01c96",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theFeeRecomputedFrom": {
+   "src": "ca3d68d9fc739f41",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theFileIsToo": {
+   "src": "78c738ed4455ca05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theFileSpendsA": {
+   "src": "315f71db1631ff44",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theNewSignatureOn": {
+   "src": "358b730056269a70",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theSignaturesCouldNot": {
+   "src": "a6f0d4bb93aeeacf",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theSignedFileDoes": {
+   "src": "995357f07e3bf768",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theSignedFileFailed": {
+   "src": "259b923f08b901e5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theTransactionFileCould": {
+   "src": "fc8a813834be435a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theTransactionFileIs": {
+   "src": "6f688fd22884317b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theTransactionFileIs2": {
+   "src": "7b6d2af740b13a05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theTransactionFileWas": {
+   "src": "8c1fe48e5c195d0a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.theTransactionFileWas2": {
+   "src": "51b32df2c910e99f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thereIsNothingIn": {
+   "src": "a38892da9e310db7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisFileCannotBe": {
+   "src": "15a6aa38002fd5be",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisIsNotA": {
+   "src": "c74a96ede2decea6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisIsNotA2": {
+   "src": "523ec836347d745a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisOlderFileFormat": {
+   "src": "9556acc62a65937b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisTransactionFileComes": {
+   "src": "f9b68675b8e31b3a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisTransactionFileIs": {
+   "src": "8b8431bd08ba10b2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txcheck.thisWalletSInputs": {
+   "src": "4ea19062a638ab61",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.aDogejsTxFile": {
+   "src": "441cc6c8a17d9352",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.backToThisWallet": {
+   "src": "c100de7c593cb820",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.checkPastedText": {
+   "src": "162b11e9b6d3e926",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.checkingTheFile": {
+   "src": "3968a532ff252ad9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.checkingTheFileAgainst": {
+   "src": "24af088dc6fd8b05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.checksumOk": {
+   "src": "44e7d824cebe2943",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.chooseAFileOr": {
+   "src": "93ed46097231f7fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.created": {
+   "src": "f042d43f915123c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.everyInputIsNow": {
+   "src": "e2e28870e55588d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.feeCheckPassed": {
+   "src": "8f4fe1ff234d0524",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.file": {
+   "src": "f57a547dfed3b554",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.fileCallsItChange": {
+   "src": "3239e2432cc2336c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.fromYourServerChecked": {
+   "src": "e57c1f07bcca8d86",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.iCheckedTheOutputs": {
+   "src": "55c00bc280827f86",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.inTheFileChecked": {
+   "src": "aab246e37cdcb4bb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.inputsCoinsSpent": {
+   "src": "db5b3d3e3f81d0a4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.inputsSignedByThis": {
+   "src": "937d8a3b156284f4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.noAddressDataOr": {
+   "src": "746730f109916bd2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.noChecksum": {
+   "src": "04ed653efa53df63",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.notYours": {
+   "src": "3b89bd0ffe601aba",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.noteInTheFile": {
+   "src": "aa4db3d0425d2710",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.nothingYouReceive": {
+   "src": "45a67636b9b59461",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.ofSignatures": {
+   "src": "ff7c69e165d78459",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.openATransactionFile": {
+   "src": "4932acea15e1fc4f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.openAnotherFile": {
+   "src": "8c2d1c84924e3078",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.orPasteTheFile": {
+   "src": "06f7057215ac7196",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.otherSignaturesAreStill": {
+   "src": "d13839cb3b412ab9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.outputsWhoGetsWhat": {
+   "src": "4614ff25677efc60",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.paidToOthers": {
+   "src": "802cccdecc601527",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.partlySigned": {
+   "src": "80a070f678c55d99",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.partlySignedSaveThe": {
+   "src": "023fef503497d88c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.recomputedFromTheTransaction": {
+   "src": "6916412673a80a66",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.saveFile": {
+   "src": "b17ccb1b8e496b48",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.script": {
+   "src": "3da5399618d054f4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.signInputsWithThis": {
+   "src": "c8a93381bcf78874",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.signThePartOf": {
+   "src": "d4bab11c55379930",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.signed": {
+   "src": "1ce9dc730506b2eb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.signedSaveTheFile": {
+   "src": "4cf77f43875da813",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.state": {
+   "src": "077ab647cf4f21a5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.text": {
+   "src": "2af3fd8bcb898cf7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.thisFileCannotBe": {
+   "src": "6f6a00834d50f78a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.thisIsAWatch": {
+   "src": "ecd0bb06e4da561e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.thisWatchOnlyWallet": {
+   "src": "00ee3144d60b0634",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.toSomeoneElse": {
+   "src": "d665b134c6bd644b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.yoursChange": {
+   "src": "db92159a6735f3fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "txfile.yoursReceive": {
+   "src": "46fe1889693ad379",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "ui.stepOf": {
+   "src": "f0576b6e14dd61a3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.anAddressHasNo": {
+   "src": "59f8fd835bcf6006",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.enterOrPasteThe": {
+   "src": "a1bd3a166b049a06",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.for": {
+   "src": "15db891549e4b132",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.pleasePayDoge": {
+   "src": "f294ad6eef8ffa54",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.pleasePayMeIn": {
+   "src": "4e0ea0db77f7f550",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.thatTextIsToo": {
+   "src": "cbeca0bae853c773",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.theAmountInThis": {
+   "src": "1a3211636df4c1c1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.thisPaymentLinkHas": {
+   "src": "55dffe5431869008",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.thisPaymentLinkIs": {
+   "src": "d3a606f77e02f9ae",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.thisPaymentLinkNeeds": {
+   "src": "359267357eb05a23",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.thisPaymentLinkRepeats": {
+   "src": "3ec09de1225dc710",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "uri.useANumberOf": {
+   "src": "35cadcb339dae092",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "utxo.itsTransactionCouldNot": {
+   "src": "c37235f0d8a36974",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "utxo.theReportedValueOr": {
+   "src": "be3e4f52cc3b76a4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "vault.couldNotUnlockThe": {
+   "src": "feb589bd8835a36c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "vault.pbkdf2Hmac": {
+   "src": "8e22465e322a2b6c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "vault.theStoredWalletData": {
+   "src": "e9ce9ea46d0c250e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "vault.theStoredWalletWas": {
+   "src": "ff3f3145cd2b8e4d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "vault.thisBrowserDoesNot": {
+   "src": "92e798733d979932",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.0Of": {
+   "src": "3a6d61f2b0a09c96",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.aDifferentBlock": {
+   "src": "0ee571ac31e3a2f0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.aFullNodeChecks": {
+   "src": "ac78cd27813727fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.atLeast1Of": {
+   "src": "ea2fe916efbca068",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.blockHeader": {
+   "src": "9463787b5ea5c590",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.blockOlderThanThe": {
+   "src": "ac20f691e0f8b52c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.blocks": {
+   "src": "feab7cde6a126dd4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.blocks2": {
+   "src": "2ce65fa4b6f9ee64",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.checkFailed": {
+   "src": "b1e30e5c2eaf2413",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.checkFailedTheProof": {
+   "src": "db3f1c3f09dbff80",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.checkedCouldNotBe": {
+   "src": "119875b59bd012c6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.checkingOnThisDevice": {
+   "src": "3e8cfb81a2c3d214",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.checkpointInRange": {
+   "src": "2a619b8d5b430c68",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.checksAreTurnedOff": {
+   "src": "e3b3fa5a786811bd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.confirmationCheck": {
+   "src": "10d7983abd87a3ab",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.confirmationsBeyondTheOnes": {
+   "src": "d1fbcb9f4e0d8182",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.couldNotVerify": {
+   "src": "5bf87414ca487e61",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.difficultyFloor": {
+   "src": "9c496d578215cac2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.difficultyRule": {
+   "src": "8f528dd0598a2feb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.doesNotMatch": {
+   "src": "82d7e15525983459",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.downloadLimitForThis": {
+   "src": "0ffd8d78c7c62893",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.eachHeaderCarriesReal": {
+   "src": "078d45e13b90d03b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.hardcodedCheckpointsFromDogecoin": {
+   "src": "c4c729b3aa4541db",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.headers": {
+   "src": "6f1e3bba7b5fc0be",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.headers2": {
+   "src": "bde26e1d0f121135",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.height": {
+   "src": "d276bec43450467b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.limits": {
+   "src": "de426ff2905e9741",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.mergedMinedAuxpowChecked": {
+   "src": "da0be25be28ca390",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.mergedMinedBlocksAnd": {
+   "src": "ff16d02a978d4b01",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.merkleBlockProof": {
+   "src": "d055bdcfcd4f1c4b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.merkleBranch": {
+   "src": "4f4a4fa1077f17d6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.merkleProof": {
+   "src": "9d8ea74e83ecd848",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.moreThenConfirmationChecks": {
+   "src": "de3127ac16ffe9c5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.mostDogecoinBlocksAre": {
+   "src": "b0e2961e378a393d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.noneInRange": {
+   "src": "e81dfdb3758520ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.noneOnThisNetwork": {
+   "src": "8d3faaecdadbfa64",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.notCheckableInThis": {
+   "src": "942d54e785e1a6c6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.notChecked": {
+   "src": "f95af7c6d4957b50",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.notConfirmedYetSo": {
+   "src": "bb81e4e9568b2ac8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.notUsed": {
+   "src": "245a66912e854f5b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.notVerified": {
+   "src": "c4e869e2a93272b7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.nothingIsConcludedEither": {
+   "src": "1888cc9ff8be58bd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.ofLinkedByHash": {
+   "src": "21e15b694bb42e77",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.ofTheDifficultyOf": {
+   "src": "4010a21b1be3e03c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.ok": {
+   "src": "c92e9e485e7fdbbd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.onTestnetTheCheck": {
+   "src": "d11d441bf30e37bb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.perTransactionAtMost": {
+   "src": "6d5414e43f66e7fd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.proofOfWork": {
+   "src": "81ea66b3c736b4c6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.reported": {
+   "src": "2dd87877229aaceb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.reportedByYourServer": {
+   "src": "2714b3188c104376",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.requests": {
+   "src": "ad5608e95cb0b406",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.rules": {
+   "src": "bffbf4285d4f4e8e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.soAServerCan": {
+   "src": "6346e301152e9d2a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.testBuildHeadersAre": {
+   "src": "3bb07cc76342fae4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.testBuildThisCopy": {
+   "src": "0840708d882f3f4c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.testnetAllowsMinimumDifficulty": {
+   "src": "33eecba2680092b4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.testnetRulesAllowMinimum": {
+   "src": "cf18b2253170d9c5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thatTheDifficultyA": {
+   "src": "491e75891e319723",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thatTheTransactionIs": {
+   "src": "b11f073807467af2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thatThisBlockIs": {
+   "src": "fcd417aa7a779bd5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thatYourServerShows": {
+   "src": "3ed1e245158e726f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theBlockIsThe": {
+   "src": "a7188a7c24420cf9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theBlockYourServer": {
+   "src": "5be9c530eac2487c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theCheckCouldNot": {
+   "src": "fd67ab1c7fdc3df9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theCheckCouldNot2": {
+   "src": "c1deea4af9ebab2a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theCheckRunsAfter": {
+   "src": "7b5173ed74966de6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theCoinsFromThis": {
+   "src": "40c03adf6911fdb3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theFreePublicService": {
+   "src": "9057ebac7eae1c46",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theNextBlocksBuild": {
+   "src": "405600d43b7fd3b0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theProofDoesNot": {
+   "src": "3e449d8fefeeaa6f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theServerCouldNot": {
+   "src": "cb274afebe80e08b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theServerDidNot": {
+   "src": "0c96324bd3d50d4e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theServerSaysSo": {
+   "src": "cc4d0b412992e5ce",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theServerSentToo": {
+   "src": "d2111f5e4252da30",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theServerSentUnreadable": {
+   "src": "0c7203f6a6a4f260",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.theTransactionIsInside": {
+   "src": "22eeee36fd8fe71c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thisBrowserCannotRun": {
+   "src": "58b5249517bbcc0b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thisDeviceCheckedThe": {
+   "src": "1b1488537d887310",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.thisDeviceIsFetching": {
+   "src": "cb3aa7fd6d141e25",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.turnItOff": {
+   "src": "bac7f5494120b48a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.verified": {
+   "src": "c91735882a48dd54",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.verifiedByThisDevice": {
+   "src": "8ff4284eb5e59995",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.verifiedByThisDevice2": {
+   "src": "dcceabdb414f5625",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.verifiedConfirmations": {
+   "src": "3ad11684eb8abf02",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.verifiedWeak": {
+   "src": "fce951bdff857a77",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.verifiedWeak2": {
+   "src": "211392066d2daaf9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.whatDoesThisMean": {
+   "src": "61d8520de56f2dae",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.whatItDoesNot": {
+   "src": "5ba51b11794748ed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.whatTheBadgeMeans": {
+   "src": "f0efef997ec9550a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.whatWasChecked": {
+   "src": "cdb7cb4096c27cd2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.whatYourDeviceChecks": {
+   "src": "0ec1e1b802931eb2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.withWeakTestnetAssurance": {
+   "src": "0e0b4a8045fd4016",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.yourDeviceCheckedThe": {
+   "src": "6e35c6ece975f012",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.yourDeviceIsChecking": {
+   "src": "ab7d681ed5c8f311",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.yourServerClaims": {
+   "src": "1bee7378ebf9cfb7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.yourServerSentProof": {
+   "src": "ccf1877228dbf569",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "verify.yourServerTellsThe": {
+   "src": "35019728fef589b3",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.aLedgerAccountIs": {
+   "src": "14d482535b24840d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.aWalletAlreadyExists": {
+   "src": "69b8a130c90eebcc",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.aWatchOnlyFile": {
+   "src": "9aa112c8edb61ce7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.anUnknownNetwork": {
+   "src": "37b85d8f90dd7719",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.cannotSayWhichNetwork": {
+   "src": "7a1bd5386aefdeb0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.chooseAPassword": {
+   "src": "b8a2b8b9e765ff74",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.connectYourLedgerFirst": {
+   "src": "9928f3aeceef1036",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.encryptionSelfCheckFailed": {
+   "src": "1496ddec099c90b2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.itSpendsACoin": {
+   "src": "3379b3405bc37629",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.noServerIsConnected": {
+   "src": "baf7ee3e5a0018ce",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.sendingIsBlocked": {
+   "src": "196ab3b1efdde7ff",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.sendingIsBlockedYour": {
+   "src": "53176aa49e28c593",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.servesButThisWallet": {
+   "src": "16ff64567f0d57f1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.switchBackToTestnet": {
+   "src": "7e9d8e90e63c7a8e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thatRecoveryPhraseIs": {
+   "src": "f086d04232cd6f7d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theBackupCheckIs": {
+   "src": "9e3b091f37ad78c2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theBalanceIsNot": {
+   "src": "7ffb9551161519b0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theFreeServiceS": {
+   "src": "a946d6a163eb6d72",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theKeysOfThis": {
+   "src": "934ff059484db194",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theLedgerAccountIs": {
+   "src": "860555a5eb9c4de6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theLedgerSignedWith": {
+   "src": "6430cf1b080838a7",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theServerDoesNot": {
+   "src": "58a32c0758d06363",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theServerReportedCoin": {
+   "src": "0566a2d9b08fe326",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theServerReturnedThe": {
+   "src": "c37da15e281addf8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theStoredRecoveryPhrase": {
+   "src": "a91e9b5dc193576f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theWalletIsLocked": {
+   "src": "64127cffa73eb8fb",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theWalletNeedsA": {
+   "src": "f91f31743ac43ed0",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theWalletWasClosed": {
+   "src": "985ef73e64a7003a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theWalletWasLocked": {
+   "src": "f2778677f468de3a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.theWatchOnlyWallet": {
+   "src": "87ac346f1d18bb0b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thereIsNoWallet": {
+   "src": "9c893fda010c2d68",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thereIsNoWatch": {
+   "src": "340cace3a1a4251f",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisDeviceAlreadyHas": {
+   "src": "9a75dd0fbd524d3a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisDeviceAlreadyHas2": {
+   "src": "cc854475f0460ce4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisDeviceAlreadyHas3": {
+   "src": "4d099e671f67b16d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisDeviceAlreadyHas4": {
+   "src": "c7d3ee644ca81458",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisIsAWatch": {
+   "src": "6b65215bed4722aa",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisIsNotA": {
+   "src": "13a859f786513e6a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thisWatchOnlyFile": {
+   "src": "56f7d801afe2e0d6",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.thoseWordsDoNot": {
+   "src": "8ed25b287570c19e",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.turnOnHardwareWallet": {
+   "src": "4f01e0e1dd060ed8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.turnOnMainnetFirst": {
+   "src": "7c59f74330508c82",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.twoCopiesOfA": {
+   "src": "ee74a0a8b4748dc4",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.unexpectedLedgerAccountPath": {
+   "src": "64dcb0ef5236915c",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.unknownLockMethod": {
+   "src": "507e8a81fc363ce1",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.unlockTheWalletFirst": {
+   "src": "6639c8c91e76be05",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "wallet.yourServersGaveDifferent": {
+   "src": "ede434ba20b9c7f8",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.onlyAGapLimit": {
+   "src": "0e3385edeacc7c1b",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.onlyP2pkhAccountsAre": {
+   "src": "9394569a811d4402",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.refusingToExportA": {
+   "src": "fc22f8871bb7d8db",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.theAccountAndThe": {
+   "src": "3f2a77c27742bbf9",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.theAddressCountersIn": {
+   "src": "2367af656029c19a",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.theKeyInThis": {
+   "src": "4c55e0ab5515e348",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.theWatchOnlyFile": {
+   "src": "9a38995576013fed",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.theWatchOnlyFile2": {
+   "src": "cc4d6c06c878b0ff",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.theWatchOnlyFile3": {
+   "src": "43b747adf1401d1d",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.thisFileContainsA": {
+   "src": "e0599ce6908d5c53",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30",
+   "reviewed": "e0599ce6908d5c53",
+   "backTranslation": "This file has a private (PRIVATE) key (xprv/tprv). This is not a view-only file and was not imported. Whoever has this file can spend your coins: erase it from places you do not control."
+  },
+  "watch.thisIsNotA": {
+   "src": "1e01fa41c1c61958",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.thisIsNotA2": {
+   "src": "aa3e83e7322ab4b5",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.thisIsNotA3": {
+   "src": "ae419323ec171fbd",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.thisWalletUsesThe": {
+   "src": "74948edb0e9fea09",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.thisWatchOnlyFile": {
+   "src": "994523be0a02f835",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.thisWatchOnlyFile2": {
+   "src": "93546abb51d5d313",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.unknownFieldInThe": {
+   "src": "5018a9ee4fa87cac",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  },
+  "watch.unknownNetworkInThe": {
+   "src": "de8e2f8b6e8b24d2",
+   "by": "claude-opus-5-5",
+   "at": "2026-11-30"
+  }
+ },
+ "terms": {
+  "wallet": "والیٹ",
+  "recovery phrase": "ریکوری فریز",
+  "the words": "الفاظ",
+  "back up / backup": "بیک اپ",
+  "PIN": "PIN",
+  "password": "پاس ورڈ",
+  "network fee": "نیٹ ورک فیس",
+  "confirmation(s)": "تصدیق",
+  "block": "بلاک",
+  "Mainnet / main network": "مین نیٹ",
+  "Testnet / test network": "ٹیسٹ نیٹ",
+  "server": "سرور",
+  "free public service": "مفت عوامی سروس",
+  "community servers": "کمیونٹی سرورز",
+  "address": "ایڈریس",
+  "transaction": "ٹرانزیکشن",
+  "payment": "ادائیگی",
+  "transaction id": "ٹرانزیکشن آئی ڈی",
+  "balance": "بیلنس",
+  "receive / send": "وصول کریں / بھیجیں",
+  "watch-only": "صرف دیکھنے والا",
+  "hardware wallet": "ہارڈویئر والیٹ",
+  "sign / signature": "دستخط",
+  "confirmation check": "تصدیقی جانچ",
+  "change": "بقایا",
+  "dust": "ڈسٹ",
+  "lock / unlock": "لاک / ان لاک",
+  "form of address": "آپ (رسمی مگر دوستانہ، جیسے کریں، دیکھیں)"
+ },
+ "model": "claude-opus-5-5",
+ "updated": "2026-11-30",
+ "created": "2026-11-30",
+ "note": "Written by scripts/translate.mjs (machine translation, checked; safety-critical strings reviewed by a second request). English is the original."
+}

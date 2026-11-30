@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 (2026-11-30)
+
+- Send: when the balance arrives while someone is typing, the form is redrawn without taking the field away: what is typed, the field in use and the cursor position are kept. Before, the cursor left the field and the next keystrokes went nowhere.
+- Translation script: fixed terms and one form of address per language (chosen once, kept in the meta file, given to every request); joining spaces are kept; adaptive thinking at low effort; one test request before a batch is created.
+
 ## 0.13.0
 
 Languages. Unchanged: cryptography, the vault and every storage format, the request protocols (the text a site

@@ -97,7 +97,7 @@ export function keyInArgv(argv) {
 }
 
 export function parseArgs(argv) {
-  const o = { lang: [], all: false, model: DEFAULT_MODEL, concurrency: 4, batchKeys: 40, batch: false, review: true, retries: 2, timeout: 180_000, check: false, dryRun: false, applyReviews: false, config: join(here, '../translate.config.json'), apiBase: 'https://api.anthropic.com', help: false, pollMs: 30_000 };
+  const o = { terms: true, lang: [], all: false, model: DEFAULT_MODEL, concurrency: 4, batchKeys: 40, batch: false, review: true, retries: 2, timeout: 180_000, check: false, dryRun: false, applyReviews: false, config: join(here, '../translate.config.json'), apiBase: 'https://api.anthropic.com', help: false, pollMs: 30_000 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const val = () => {
@@ -111,6 +111,7 @@ export function parseArgs(argv) {
     else if (a === '--concurrency') o.concurrency = Math.max(1, Math.min(16, Number(val()) || 4));
     else if (a === '--batch-keys') o.batchKeys = Math.max(1, Math.min(200, Number(val()) || 40));
     else if (a === '--batch') o.batch = true;
+    else if (a === '--no-terms') o.terms = false;
     else if (a === '--no-review') o.review = false;
     else if (a === '--retries') o.retries = Math.max(0, Math.min(5, Number(val()) || 0));
     else if (a === '--timeout') o.timeout = Math.max(100, Number(val()) || 180_000);
@@ -207,9 +208,64 @@ export function systemPrompt(project, code) {
     '',
     'Glossary (use one consistent term for each in your language):',
     ...Object.entries(g.glossary).map(([k, v]) => `- ${k}: ${v}`),
+    ...termLines(project, code),
     '',
     'Answer only with the JSON object the schema asks for: one entry per id you were given, the text alone (no notes, no quotes around it).',
   ].join('\n');
+}
+
+/** The fixed words of a language (chosen once, kept in its meta file), so every request uses the same term for "wallet", "network fee"... */
+function termLines(project, code) {
+  const terms = readJson(paths(project, code).meta, {}).terms;
+  if (!terms || !Object.keys(terms).length) return [];
+  return ['', 'Fixed terms for this language. Use exactly these words for these ideas in every text (inflect them as grammar requires; never switch to a synonym):', ...Object.entries(terms).map(([k, v]) => `- ${k} = ${v}`)];
+}
+
+function termsRequest(project, code, model) {
+  const ADDRESS = 'form of address';
+  const names = [...Object.keys(project.guide.glossary), ADDRESS];
+  const meaning = (n) => (n === ADDRESS ? 'how every text speaks to the person using the app: say in a few words which pronoun/verb form to use throughout (for example informal singular "tu" or formal "vous"); choose what friendly consumer apps in this language normally use; if the language has no such distinction answer "-"' : project.guide.glossary[n]);
+  // Stay consistent with what is already translated (a sample of the existing locale file, if any).
+  const existing = Object.entries(readJson(paths(project, code).locale, {})).filter(([, v]) => typeof v === 'string' && v.length > 40).slice(0, 400).filter((_, i) => i % 8 === 0).map(([k, v]) => ({ english: project.en[k], translation: v }));
+  return {
+    model,
+    max_tokens: 8_000,
+    thinking: { type: 'adaptive' },
+    system: [{ type: 'text', text: systemPrompt(project, code) }],
+    messages: [{ role: 'user', content: `Before translating the interface, choose the one word or short phrase you will use for each glossary term in ${langLine(project, code)} Pick the term that people who use crypto wallets in this language know best; where a term is normally left in English or as an abbreviation (such as PIN), keep it. Give only the term itself, in its dictionary form.\n\n${JSON.stringify(names.map((n) => ({ id: n, meaning: meaning(n) })), null, 1)}${existing.length ? `\n\nPart of the app is already translated. Choose the terms and the form of address that MOST of these existing texts use, so the rest matches them:\n${JSON.stringify(existing, null, 1)}` : ''}` }],
+    output_config: {
+      effort: 'low',
+      format: { type: 'json_schema', schema: { type: 'object', properties: { translations: { type: 'array', items: { type: 'object', properties: { id: { type: 'string', enum: names }, text: { type: 'string' } }, required: ['id', 'text'], additionalProperties: false } } }, required: ['translations'], additionalProperties: false } },
+    },
+  };
+}
+
+/** Makes sure each language has its fixed terms before anything is translated. A failure is not fatal. */
+async function ensureTerms(project, codes, opts, log) {
+  const todo = codes.filter((c) => !readJson(paths(project, c).meta, {}).terms);
+  let next = 0;
+  const worker = async () => {
+    for (;;) {
+      const code = todo[next++];
+      if (!code) return;
+      try {
+        const { data } = parseMessage((await callRetrying(opts, 'POST', '/v1/messages', termsRequest(project, code, opts.model), log)).text);
+        const terms = {};
+        for (const t of data.translations ?? []) {
+          const text = String(t.text ?? '').trim();
+          if (text && text !== '-' && text.length <= 120 && !/[<>{}\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(text)) terms[t.id] = text;
+        }
+        const p = paths(project, code).meta;
+        const meta = readJson(p, { language: code, keys: {} });
+        meta.terms = terms;
+        writeJsonAtomic(p, meta);
+        log(`${code}: fixed terms chosen (${Object.keys(terms).length})`);
+      } catch (e) {
+        log(`${code}: could not choose fixed terms (${e.message}); translating without them`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(opts.concurrency, todo.length)) }, worker));
 }
 
 /** The ids of a request: a key, or key#category for each plural form of the language. */
@@ -245,11 +301,12 @@ function translateRequest(project, code, keys, model, problems) {
   const ids = idsFor(project, code, keys);
   return {
     model,
-    max_tokens: Math.min(32_000, 2_000 + Math.round(keys.reduce((n, k) => n + JSON.stringify(project.en[k]).length, 0) * 3)),
-    thinking: { type: 'disabled' },
+    max_tokens: Math.min(32_000, 8_000 + Math.round(keys.reduce((n, k) => n + JSON.stringify(project.en[k]).length, 0) * 3)),
+    thinking: { type: 'adaptive' }, // current models refuse "disabled"; effort "low" (below) keeps thinking short
     system: [{ type: 'text', text: systemPrompt(project, code), cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: `Translate these ${ids.length} items into ${langLine(project, code)}\n\n${JSON.stringify(itemsFor(project, code, keys, problems), null, 1)}` }],
     output_config: {
+      effort: 'low',
       format: {
         type: 'json_schema',
         schema: {
@@ -267,8 +324,8 @@ function reviewRequest(project, code, entries, model) {
   const items = entries.map(([k, v]) => ({ key: k, english: project.en[k], translation: v, note: project.notes[k] ?? '' }));
   return {
     model,
-    max_tokens: Math.min(32_000, 2_000 + JSON.stringify(items).length * 2),
-    thinking: { type: 'disabled' },
+    max_tokens: Math.min(32_000, 8_000 + JSON.stringify(items).length * 2),
+    thinking: { type: 'adaptive' }, // current models refuse "disabled"; effort "low" (below) keeps thinking short
     system: [
       {
         type: 'text',
@@ -283,6 +340,7 @@ function reviewRequest(project, code, entries, model) {
     ],
     messages: [{ role: 'user', content: JSON.stringify(items, null, 1) }],
     output_config: {
+      effort: 'low',
       format: {
         type: 'json_schema',
         schema: {
@@ -386,7 +444,11 @@ export function collect(project, code, keys, data) {
   for (const k of keys) {
     const v = project.en[k];
     let value;
-    if (typeof v === 'string') value = got.get(k);
+    if (typeof v === 'string') {
+      value = got.get(k);
+      // a text that begins or ends with a space in English (it is joined to its neighbour) keeps that space
+      if (value !== undefined) value = (/^\s+/.exec(v)?.[0] ?? '') + value + (/\s+$/.exec(v)?.[0] ?? '');
+    }
     else {
       value = {};
       for (const c of pluralCategories(code)) if (got.has(`${k}#${c}`)) value[c] = got.get(`${k}#${c}`);
@@ -513,6 +575,13 @@ async function translateLanguage(project, code, opts, log, stats, firstPass) {
 async function runBatchFirstPass(project, codes, opts, log) {
   const file = join(project.outDir, '.translate-batch.json');
   let job = readJson(file, null);
+  if (job && job.v !== 2) {
+    // A batch made by an earlier version of this script (its requests were refused by the API): stop it and start again.
+    log(`batch ${job.id} was made by an older version of this script: cancelling it and starting a new one`);
+    try { await callRetrying(opts, 'POST', `/v1/messages/batches/${encodeURIComponent(job.id)}/cancel`, undefined, log); } catch { /* already ended */ }
+    renameSync(file, file.replace(/\.json$/, `.stale-${Date.now()}.json`));
+    job = null;
+  }
   if (!job) {
     const requests = [];
     const plan = {};
@@ -525,9 +594,12 @@ async function runBatchFirstPass(project, codes, opts, log) {
       });
     }
     if (!requests.length) return null;
+    // One ordinary request first: if the API refuses the request shape, stop here and not after thousands were queued.
+    parseMessage((await callRetrying(opts, 'POST', '/v1/messages', requests[0].params, log)).text);
+    log('test request accepted; creating the batch');
     const { text } = await callRetrying(opts, 'POST', '/v1/messages/batches', { requests }, log);
     const b = JSON.parse(text);
-    job = { id: b.id, created: new Date().toISOString(), model: opts.model, plan };
+    job = { v: 2, id: b.id, created: new Date().toISOString(), model: opts.model, plan };
     writeJsonAtomic(file, job);
     log(`batch ${b.id} created with ${requests.length} request(s). Results usually arrive within an hour (at most 24 hours). This command waits; if you stop it, run it again to collect them.`);
   } else log(`collecting batch ${job.id} (created ${job.created})`);
@@ -718,6 +790,7 @@ export async function main(argv, log = (s) => console.log(s)) {
   let firstPass;
   let batchJob;
   try {
+    if (opts.terms) await ensureTerms(project, codes, opts, log);
     if (opts.batch) {
       const got = await runBatchFirstPass(project, codes, opts, log);
       if (got) {

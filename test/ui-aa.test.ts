@@ -304,6 +304,30 @@ describe('Home, Receive and Send in 0.11.0', () => {
     expect(b2.rateCalls[0]).toMatch(/^https:\/\/api\.coingecko\.com\//);
   });
 
+  it('Send: the redraw when the balance arrives keeps what is typed, the field in use and the cursor', { timeout: 60_000 }, async () => {
+    const chain = new FakeChain(testnet);
+    const b = await restoredTestnet(chain);
+    chain.fund(b.wallet.receiveAddress().address, 25000000000n);
+    chain.mine();
+    click('Send');
+    const field = (): HTMLInputElement => main().querySelector('input[placeholder="Address or dogecoin: link"]') as HTMLInputElement;
+    const first = field();
+    first.focus();
+    first.value = 'nXhalfTyped';
+    first.dispatchEvent(new Event('input', { bubbles: true }));
+    first.setSelectionRange(3, 3);
+    await b.wallet.refresh(); // the balance arrives while the person is typing
+    await until(() => field() !== first, 'the form was redrawn');
+    expect(field().value).toBe('nXhalfTyped');
+    expect(document.activeElement).toBe(field());
+    expect(field().selectionStart).toBe(3);
+    // typing goes on in the new field and is still remembered
+    field().value = 'nXhalfTypedMore';
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+    await b.wallet.refresh();
+    expect(field().value).toBe('nXhalfTypedMore');
+  });
+
   it('Receive says "Offline" only when it is; Copied; the larger code opens and closes. Send: paid before, the review sentence', { timeout: 60_000 }, async () => {
     const chain = new FakeChain(testnet);
     const b = await restoredTestnet(chain);

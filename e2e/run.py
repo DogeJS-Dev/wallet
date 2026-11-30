@@ -77,6 +77,7 @@ TEST_ROOT = os.environ.get('WALLET_TEST_ROOT', '/tmp/dogejs-wallet-e2e-build')
 REPORTS = os.path.join(HERE, 'out')
 # 0.6.0: eight ports (0.7.0: 8900-8907 by default, WALLET_E2E_PORT to move them). The upgrade copy reuses the
 # site port: it starts only after the site server was stopped (offline test), in a fresh browser context.
+VER = __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'package.json')))['version']
 _P = int(os.environ.get('WALLET_E2E_PORT', '9241'))  # 0.13.0: 9241-9249 (0.12.0: 9231-9239)
 SITE_PORT, A_PORT, B_PORT, WRONG_PORT, TEST_PORT, LIE_PORT, C_PORT = _P, _P + 1, _P + 2, _P + 3, _P + 4, _P + 5, _P + 6
 # 0.6.0: the sign-in test page (a relying party on a DIFFERENT origin than the wallet).
@@ -321,8 +322,8 @@ def run():
     subprocess.run(['node', 'build.mjs', '--test-rules', 'regtest-for-testnet', '--test-community', community, '--test-public', public, '--test-ledger-sim'], cwd=PKG, check=True, env={**os.environ, 'WALLET_OUT': os.path.join(TEST_ROOT, 'wallet/app')}, stdout=subprocess.DEVNULL)
     test_info = json.load(open(os.path.join(TEST_ROOT, 'wallet/app/build-info.json')))
     prod_info = json.load(open(os.path.join(SITE, 'wallet/app/build-info.json')))
-    check(test_info['version'] == '0.13.0-test-regtest-for-testnet' and 'TEST_BUILD' in test_info and 'community' in test_info['TEST_BUILD'] and 'SIMULATED Ledger' in test_info['TEST_BUILD'], f'the main flow runs the TEST build ({test_info["version"]}, with the simulated Ledger), served from outside the site')
-    check(prod_info['version'] == '0.13.0' and 'TEST_BUILD' not in prod_info, 'site/wallet/app holds the production 0.13.0 build')
+    check(test_info['version'] == VER + '-test-regtest-for-testnet' and 'TEST_BUILD' in test_info and 'community' in test_info['TEST_BUILD'] and 'SIMULATED Ledger' in test_info['TEST_BUILD'], f'the main flow runs the TEST build ({test_info["version"]}, with the simulated Ledger), served from outside the site')
+    check(prod_info['version'] == VER and 'TEST_BUILD' not in prod_info, 'site/wallet/app holds the production 0.13.0 build')
     prod_js = open(os.path.join(SITE, 'wallet/app', [f for f in prod_info['files'] if f.startswith('app-') and f.endswith('.js')][0])).read()
     test_js = open(os.path.join(TEST_ROOT, 'wallet/app', [f for f in test_info['files'] if f.startswith('app-') and f.endswith('.js')][0])).read()
     sim_markers = ['SimulatedLedger', 'FakeHid', '__DOGEJS_TEST_LEDGER__', '__dogejsLedgerSim', 'DOGEJS-TEST-BUILD-SIMULATED-LEDGER']
@@ -858,7 +859,7 @@ def run():
         wait_screen(page, 'about')
         about = main_text(page)
         info = test_info
-        check(info['buildHash'] in about and 'Version 0.13.0-test-regtest-for-testnet' in about and 'TEST BUILD' in about, 'About shows the test-build version, the TEST BUILD marker and the running build hash, equal to build-info.json')
+        check(info['buildHash'] in about and ('Version ' + VER + '-test-regtest-for-testnet') in about and 'TEST BUILD' in about, 'About shows the test-build version, the TEST BUILD marker and the running build hash, equal to build-info.json')
         check(not [d for d in DISCLAIMERS if d in about], 'About carries no status disclaimers')
         shot(page, '20-about', dark=False)
         page.click('#tab-home')

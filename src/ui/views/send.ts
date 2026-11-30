@@ -619,13 +619,54 @@ export function sendView(ctx: ViewCtx): void {
       if (err) toast(err, 'warn');
     }
   }
+  /**
+   * 0.13.1: the redraw that the arriving balance causes must not take the field away from someone who is
+   * typing. What is in the fields, which one has the cursor and where the cursor is are put back when the
+   * same fields are there after the redraw (same count and kinds, so never across a change of step).
+   */
+  const renderKeepingTyping = (): void => {
+    const fields = (): (HTMLInputElement | HTMLTextAreaElement)[] => Array.from(box.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=file]), textarea'));
+    const before = fields();
+    const active = document.activeElement;
+    const kept = before.map((f) => ({
+      kind: f.tagName + ':' + (f as HTMLInputElement).type,
+      value: f.value,
+      checked: (f as HTMLInputElement).checked,
+      focused: f === active,
+      start: f === active && f.type !== 'checkbox' ? f.selectionStart : null,
+      end: f === active && f.type !== 'checkbox' ? f.selectionEnd : null,
+    }));
+    render(flow.state);
+    const after = fields();
+    if (after.length !== kept.length || after.some((f, i) => f.tagName + ':' + (f as HTMLInputElement).type !== kept[i]!.kind)) return;
+    after.forEach((f, i) => {
+      const k = kept[i]!;
+      if ((f as HTMLInputElement).type === 'checkbox') {
+        if ((f as HTMLInputElement).checked !== k.checked) (f as HTMLInputElement).click();
+      } else if (f.value !== k.value) {
+        f.value = k.value;
+        f.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (k.focused) {
+        f.focus({ preventScroll: true });
+        if (k.start !== null && k.end !== null) {
+          try {
+            f.setSelectionRange(k.start, k.end);
+          } catch {
+            /* this kind of field has no text selection */
+          }
+        }
+      }
+    });
+  };
+
   // The balance may still be loading: re-render the form steps once it arrives.
   let lastStatus = w.snapshot.status;
   ctx.onLeave(
     w.subscribe((s) => {
       if (s.status !== lastStatus && (flow.state.step === 'idle' || flow.state.step === 'error') && s.status !== 'loading') {
         lastStatus = s.status;
-        render(flow.state);
+        renderKeepingTyping();
       }
       lastStatus = s.status;
     }),
