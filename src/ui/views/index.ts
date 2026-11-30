@@ -13,6 +13,7 @@ import { verifyView } from './verify.js';
 import { hardwareView, ledgerCheckView } from './hardware.js';
 import { payManyView } from './paymany.js';
 import { storageView } from './storage.js';
+import { languageView } from './language.js';
 
 export type Screen =
   | 'welcome'
@@ -44,7 +45,8 @@ export type Screen =
   | 'hardware'
   | 'ledgercheck'
   | 'paymany'
-  | 'storage';
+  | 'storage'
+  | 'language';
 
 export const VIEWS: Record<Screen, View> = {
   welcome: welcomeView,
@@ -77,4 +79,5 @@ export const VIEWS: Record<Screen, View> = {
   ledgercheck: ledgerCheckView,
   paymany: payManyView,
   storage: storageView,
+  language: languageView,
 };

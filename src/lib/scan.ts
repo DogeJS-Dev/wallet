@@ -13,6 +13,7 @@
 
 import type { ChainBackend, Transaction as BackendTx } from '@dogejs/backends';
 import type { AccountView, Chain, DerivedAddress } from './account.js';
+import { t } from './i18n.js';
 
 export const GAP_LIMIT = 20;
 /** Hard cap so a server that claims every address is used cannot make the scan run forever. */
@@ -63,9 +64,9 @@ export async function scanChain(o: ScanOptions): Promise<ChainScan> {
   let next = 0;
   while (next <= lastUsed + gap) {
     if (next >= MAX_SCAN_ADDRESSES) {
-      throw new ScanError(`Stopped after ${MAX_SCAN_ADDRESSES} addresses: the server reports more used addresses than this wallet supports.`, undefined);
+      throw new ScanError(t('scan.stoppedAfterAddressesThe', { MAX_SCAN_ADDRESSES }), undefined);
     }
-    if (o.signal?.aborted) throw new ScanError('Scan cancelled.', undefined);
+    if (o.signal?.aborted) throw new ScanError(t('scan.scanCancelled'), undefined);
     const end = Math.min(next + concurrency - 1, lastUsed + gap);
     const batch: DerivedAddress[] = [];
     for (let i = next; i <= end; i++) batch.push(o.account.derive(o.chain, i));
@@ -75,7 +76,7 @@ export async function scanChain(o: ScanOptions): Promise<ChainScan> {
           const txs = await o.backend.getAddressTransactions(d.address, { limit: o.historyLimit ?? HISTORY_LIMIT, ...(o.signal ? { signal: o.signal } : {}) });
           return { ...d, used: txs.length > 0, txs } as ScannedAddress;
         } catch (e) {
-          throw new ScanError(`The server failed while checking ${o.chain === 0 ? 'receive' : 'change'} address #${d.index}.`, e);
+          throw new ScanError((o.chain === 0 ? t('scan.failedReceive', { index: d.index }) : t('scan.failedChange', { index: d.index })), e);
         }
       }),
     );

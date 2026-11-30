@@ -7,6 +7,7 @@ import { screenHeader, type ViewCtx } from '../app.js';
 import { append, button, chip, clear, copyText, field, h, icon, setFieldError, svg, toast } from '../dom.js';
 import { deviceAddressForScript } from '@dogejs/ledger';
 import { userMessage } from '../../lib/errors.js';
+import { fmtTime, t } from '../../lib/i18n.js';
 
 export function qrSvg(text: string, label: string): SVGElement {
   const { d, size } = qrPath(qrMatrix(text));
@@ -26,15 +27,15 @@ export function qrSvg(text: string, label: string): SVGElement {
 function backUpFirst(ctx: ViewCtx): void {
   append(
     ctx.main,
-    screenHeader('Receive', undefined, { label: 'Home', onClick: () => ctx.go('home') }),
+    screenHeader(t('home.receive'), undefined, { label: t('home.home'), onClick: () => ctx.go('home') }),
     h(
       'section',
       { class: 'card receive-card backup-first', 'aria-labelledby': 'bf-h' },
       h('span', { class: 'bk-ic big', 'aria-hidden': 'true' }, icon('shield')),
-      h('h2', { id: 'bf-h' }, 'Back up first'),
-      h('p', {}, 'Before you receive real DOGE, write down your recovery phrase. If this device is lost or reset, the phrase is the only way to get your coins back.'),
-      h('p', { class: 'small muted' }, 'Your address appears here as soon as the backup is done. It takes about 3 minutes.'),
-      h('div', { class: 'actions stack' }, h('button', { type: 'button', class: 'btn primary big', onclick: () => ctx.go('backup') }, 'Back up now')),
+      h('h2', { id: 'bf-h' }, t('receive.backUpFirst')),
+      h('p', {}, t('receive.beforeYouReceiveReal')),
+      h('p', { class: 'small muted' }, t('receive.yourAddressAppearsHere')),
+      h('div', { class: 'actions stack' }, h('button', { type: 'button', class: 'btn primary big', onclick: () => ctx.go('backup') }, t('home.backUpNow'))),
     ),
   );
 }
@@ -45,9 +46,9 @@ export function receiveView(ctx: ViewCtx): void {
   const qrBox = h('div', { class: 'qr-box' });
   const addrEl = h('p', { class: 'address mono', id: 'recv-address' });
   const uriEl = h('p', { class: 'uri mono small' });
-  const amount = field('Amount to request (optional)', h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 25' }) as HTMLInputElement, 'In DOGE. The QR code and link include it. Leave empty to let the payer choose.');
+  const amount = field(t('receive.amountToRequestOptional'), h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 25' }) as HTMLInputElement, t('receive.inDogeTheQr'));
   // 0.12.0: a note for the payer (BIP21 "message"), in the QR code and the shared request.
-  const note = field('Note for the payer (optional)', h('input', { type: 'text', autocomplete: 'off', maxlength: String(REQUEST_NOTE_MAX), placeholder: 'e.g. Lunch on Friday', enterkeyhint: 'done' }) as HTMLInputElement);
+  const note = field(t('receive.noteForThePayer'), h('input', { type: 'text', autocomplete: 'off', maxlength: String(REQUEST_NOTE_MAX), placeholder: t('receive.eGLunchOn'), enterkeyhint: 'done' }) as HTMLInputElement);
   const paidLine = h('p', { class: 'paid-line', id: 'req-paid', role: 'status', 'aria-live': 'polite' });
   const limitNote = h('p', { class: 'help-line', 'aria-live': 'polite' });
   const listBox = h('div', {});
@@ -57,10 +58,10 @@ export function receiveView(ctx: ViewCtx): void {
     clear(deviceBox);
     const r = w.nextReceiveAddress();
     limitNote.textContent = r.atLimit
-      ? 'This is the last fresh address before the 20-address gap limit. Use one of these until one of them receives coins, so a restore from your phrase finds everything.'
-      : `Now showing address #${r.address.index}. Earlier unused addresses stay valid.`;
+      ? t('receive.thisIsTheLast')
+      : t('receive.nowShowingAddressEarlier', { index: r.address.index });
     draw();
-    toast(`New address #${r.address.index}.`);
+    toast(t('receive.newAddress2', { index: r.address.index }));
   };
 
   const draw = () => {
@@ -73,23 +74,23 @@ export function receiveView(ctx: ViewCtx): void {
     const req = ctx.app.request;
     if (asking && (!req || req.address !== a.address)) ctx.app.request = { address: a.address, since: Date.now() };
     checkBtn.hidden = !asking || noServer;
-    shareBtn && (shareLabel.textContent = asking ? 'Share request' : 'Share');
+    shareBtn && (shareLabel.textContent = asking ? t('receive.shareRequest') : t('receive.share'));
     addrEl.textContent = a.address;
     uriEl.textContent = uri;
     indexEl.textContent = `#${a.index}`;
     clear(qrBox);
-    append(qrBox, qrSvg(uri, `QR code for ${uri}`));
+    append(qrBox, qrSvg(uri, t('receive.qrCodeFor', { uri })));
     clear(listBox);
     append(
       listBox,
       h(
         'details',
         { class: 'help card' },
-        h('summary', {}, 'All receive addresses'),
+        h('summary', {}, t('receive.allReceiveAddresses')),
         h(
           'ol',
           { class: 'addr-list', start: 0 },
-          ...w.receiveList().map((r) => h('li', { value: r.address.index }, h('span', { class: 'mono' }, r.address.address), h('span', { class: 'muted' }, ` #${r.address.index} ${r.used ? `used (${r.txCount} tx)` : 'unused'}`))),
+          ...w.receiveList().map((r) => h('li', { value: r.address.index }, h('span', { class: 'mono' }, r.address.address), h('span', { class: 'muted' }, ` #${r.address.index} ${r.used ? t('receive.usedTx', { txCount: r.txCount }) : 'unused'}`))),
         ),
       ),
     );
@@ -99,21 +100,21 @@ export function receiveView(ctx: ViewCtx): void {
   // 0.8.0: a Ledger account can show the address on the device, to check it against this screen.
   const deviceBox = h('div', { class: 'device-check', 'aria-live': 'polite', id: 'recv-device' });
   const showOnDevice = w.hardware
-    ? button('Show on your Ledger', async () => {
+    ? button(t('receive.showOnYourLedger'), async () => {
         const a = w.receiveAddress();
         const form = deviceAddressForScript(a.script) ?? a.address;
         showOnDevice!.disabled = true;
         clear(deviceBox);
         append(
           deviceBox,
-          h('p', { class: 'strong' }, 'Confirm on your Ledger. It should show:'),
+          h('p', { class: 'strong' }, t('receive.confirmOnYourLedger')),
           h('p', { class: 'mono address' }, form),
-          form !== a.address ? h('p', { class: 'small muted' }, 'Your Ledger shows the mainnet form of this testnet address (the Dogecoin app has no testnet mode). Same key, same coins.') : null,
+          form !== a.address ? h('p', { class: 'small muted' }, t('receive.yourLedgerShowsThe')) : null,
         );
         try {
           const dev = await ctx.app.ledger.get({ request: true });
           const r = await dev.showAddress(a.path, a.address, w.network);
-          append(deviceBox, r.matches ? chip('Your Ledger approved this address. It belongs to its key.', 'ok') : chip('Your Ledger used a different key. Do not use this address.', 'bad'));
+          append(deviceBox, r.matches ? chip(t('receive.yourLedgerApprovedThis'), 'ok') : chip(t('receive.yourLedgerUsedA'), 'bad'));
         } catch (e) {
           append(deviceBox, chip(userMessage(e), 'bad'));
         } finally {
@@ -127,12 +128,12 @@ export function receiveView(ctx: ViewCtx): void {
   // while the balance was simply loading or not refreshed yet).
   const offline = !noServer && (ctx.app.doc.defaultView?.navigator.onLine === false || (w.snapshot.status === 'error' && !w.snapshot.problem));
   const share = ctx.env.share;
-  const shareLabel = h('span', {}, 'Share');
+  const shareLabel = h('span', {}, t('receive.share'));
   const shareBtn = share
     ? h('button', { type: 'button', class: 'btn', id: 'recv-share', onclick: async () => {
         const amt = parseOptionalAmount(amount.control.value);
         try {
-          await share({ title: 'Dogecoin payment request', text: requestShareText(uri, amt.ok ? amt.koinu : undefined, note.control.value) });
+          await share({ title: t('receive.dogecoinPaymentRequest'), text: requestShareText(uri, amt.ok ? amt.koinu : undefined, note.control.value) });
         } catch {
           /* the user closed the share sheet */
         }
@@ -145,7 +146,7 @@ export function receiveView(ctx: ViewCtx): void {
     const amt = parseOptionalAmount(amount.control.value);
     checkBtn.disabled = true;
     paidLine.className = 'paid-line';
-    paidLine.textContent = 'Checking…';
+    paidLine.textContent = t('start.checking');
     try {
       await w.refresh();
     } catch {
@@ -153,27 +154,27 @@ export function receiveView(ctx: ViewCtx): void {
     }
     checkBtn.disabled = false;
     if (w.snapshot.status !== 'ready') {
-      paidLine.textContent = `Could not check right now. ${w.snapshot.error ?? ''}`.trim();
+      paidLine.textContent = t('receive.couldNotCheckRight', { v: w.snapshot.error ?? '' }).trim();
       return;
     }
     const used = w.receiveList().some((r) => r.address.address === req.address && r.used);
     const hit = requestPaid(w.snapshot.history, { addressUsed: used, ...(amt.ok && amt.koinu !== undefined ? { amount: amt.koinu } : {}), sinceMs: req.since });
     paidLine.className = `paid-line ${hit ? 'ok' : ''}`;
-    paidLine.textContent = hit ? `Paid: ${doge(hit.received)} arrived${hit.confirmed ? '.' : ' (pending, not in a block yet).'}` : `Not paid yet. Checked ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
-  } }, icon('refresh'), ' Check if paid') as HTMLButtonElement;
+    paidLine.textContent = hit ? t('receive.paidArrived', { amount: doge(hit.received), v: hit.confirmed ? '.' : t('receive.pendingNotInA') }) : t('receive.notPaidYetChecked', { time: fmtTime(Date.now()) });
+  } }, icon('refresh'), t('receive.checkIfPaid')) as HTMLButtonElement;
   // 0.11.0: the button itself says "Copied" for a moment (and the toast stays for screen readers).
-  const copyLabel = h('span', {}, 'Copy address');
+  const copyLabel = h('span', {}, t('receive.copyAddress'));
   const copyBtn = h('button', { type: 'button', class: 'btn primary big', id: 'copy-address', onclick: async () => {
     const ok = await copyText(w.receiveAddress().address);
-    toast(ok ? 'Address copied.' : 'Copy failed: select the address and copy it.', 'ok');
+    toast(ok ? t('receive.addressCopied') : t('receive.copyFailedSelectThe'), 'ok');
     if (!ok) return;
     copyBtn.classList.add('copied');
-    copyLabel.textContent = 'Copied';
+    copyLabel.textContent = t('receive.copied');
     clear(copyIc);
     copyIc.append(icon('check'));
     setTimeout(() => {
       copyBtn.classList.remove('copied');
-      copyLabel.textContent = 'Copy address';
+      copyLabel.textContent = t('receive.copyAddress');
       clear(copyIc);
       copyIc.append(icon('copy'));
     }, 1800);
@@ -181,12 +182,12 @@ export function receiveView(ctx: ViewCtx): void {
   const copyIc = copyBtn.firstChild as HTMLElement;
   append(
     ctx.main,
-    screenHeader('Receive', undefined, { label: 'Home', onClick: () => ctx.go('home') }),
+    screenHeader(t('home.receive'), undefined, { label: t('home.home'), onClick: () => ctx.go('home') }),
     h(
       'section',
-      { class: 'card receive-card', 'aria-label': 'Your address' },
-      h('button', { type: 'button', class: 'qr-tile', id: 'qr-big', 'aria-label': 'Show the QR code larger', onclick: () => openBigQr(ctx, uri, w.receiveAddress().address) }, qrBox, h('span', { class: 'qr-zoom', 'aria-hidden': 'true' }, icon('expand'))),
-      h('div', { class: 'address-row' }, h('p', { class: 'label', id: 'recv-label' }, `Your ${w.settings.network === 'mainnet' ? 'Dogecoin' : 'testnet'} address `, indexEl), addrEl),
+      { class: 'card receive-card', 'aria-label': t('receive.yourAddress2') },
+      h('button', { type: 'button', class: 'qr-tile', id: 'qr-big', 'aria-label': t('receive.showTheQrCode'), onclick: () => openBigQr(ctx, uri, w.receiveAddress().address) }, qrBox, h('span', { class: 'qr-zoom', 'aria-hidden': 'true' }, icon('expand'))),
+      h('div', { class: 'address-row' }, h('p', { class: 'label', id: 'recv-label' }, t('receive.yourAddress', { v: w.settings.network === 'mainnet' ? t('receive.dogecoin') : t('receive.testnet') }), indexEl), addrEl),
       h(
         'div',
         { class: 'actions stack' },
@@ -196,10 +197,10 @@ export function receiveView(ctx: ViewCtx): void {
       ),
       deviceBox,
     ),
-    offline ? h('p', { class: 'help-line' }, 'Offline: this is the next unused address from the last check.') : null,
-    noServer ? h('p', { class: 'help-line' }, 'Made on this device. Connect a server to see payments arrive.') : null,
-    h('div', { class: 'card req-card' }, amount.wrap, note.wrap, h('p', { class: 'label' }, 'Payment link'), uriEl, h('div', { class: 'actions' }, checkBtn), paidLine),
-    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn small', onclick: newAddress }, icon('plus'), ' New address')),
+    offline ? h('p', { class: 'help-line' }, t('receive.offlineThisIsThe')) : null,
+    noServer ? h('p', { class: 'help-line' }, t('receive.madeOnThisDevice')) : null,
+    h('div', { class: 'card req-card' }, amount.wrap, note.wrap, h('p', { class: 'label' }, t('receive.paymentLink')), uriEl, h('div', { class: 'actions' }, checkBtn), paidLine),
+    h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn small', onclick: newAddress }, icon('plus'), t('receive.newAddress'))),
     limitNote,
     listBox,
   );
@@ -222,13 +223,13 @@ export function openBigQr(ctx: ViewCtx, uri: string, address: string): void {
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') close();
   };
-  const closeBtn = h('button', { type: 'button', class: 'btn big', onclick: close }, 'Close');
+  const closeBtn = h('button', { type: 'button', class: 'btn big', onclick: close }, t('payreq.close'));
   const view = h(
     'div',
-    { class: 'qr-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'QR code', onclick: (e: Event) => {
+    { class: 'qr-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('receive.qrCode'), onclick: (e: Event) => {
       if (e.target === view) close();
     } },
-    h('div', { class: 'qr-full-in' }, qrSvg(uri, `QR code for ${uri}`), h('p', { class: 'mono address' }, address), closeBtn),
+    h('div', { class: 'qr-full-in' }, qrSvg(uri, t('receive.qrCodeFor', { uri })), h('p', { class: 'mono address' }, address), closeBtn),
   );
   doc.addEventListener('keydown', onKey);
   ctx.onLeave(() => {

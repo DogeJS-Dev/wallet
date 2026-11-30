@@ -70,6 +70,7 @@ import { FREE_CHANGE_GAP, FREE_HEALTH_SECONDS, FREE_HISTORY_LIMIT, FREE_RECEIVE_
 import type { Verifier } from './verify/protocol.js';
 import { VerificationService, type ServiceLimits, type VerifyState } from './verify/service.js';
 import { EsploraProofSource, MultiProofSource, type ProofSource } from './verify/source.js';
+import { t } from './i18n.js';
 
 /** Confirmations after which a sent payment is no longer followed. */
 export const TRACK_CONFIRMATIONS = 6;
@@ -187,7 +188,7 @@ function emptySnapshot(): Snapshot {
   };
 }
 
-async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
+async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (tq: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
   let next = 0;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -323,7 +324,7 @@ export class Wallet {
   /** Why this transaction's coins are blocked, if its verification failed. */
   blockedReason(txid: string): string | undefined {
     const st = this.#verify?.stateOf(txid.toLowerCase());
-    return st?.state === 'failed' ? `it spends a coin from transaction ${txid.slice(0, 12)}..., whose confirmation check FAILED on this device. The server may be lying. It cannot be spent.` : undefined;
+    return st?.state === 'failed' ? t('wallet.itSpendsACoin', { v: txid.slice(0, 12) }) : undefined;
   }
 
   /* ------------------------------------------------------------ free public service (0.10.0) */
@@ -530,7 +531,7 @@ export class Wallet {
   #makeMembers(urls: readonly string[], quorum: number): { members: Member[]; combined: ChainBackend } {
     if (this.#d.backendFactory) {
       const combined = this.#d.backendFactory(urls, quorum);
-      return { members: [{ url: urls.join(', '), label: 'your servers', backend: combined, verified: false }], combined };
+      return { members: [{ url: urls.join(', '), label: t('checksrc.yourServers'), backend: combined, verified: false }], combined };
     }
     const members = urls.map((url, i) => ({ url, label: endpointLabel(i), backend: this.#d.endpointFactory(url, i), verified: false }));
     return { members, combined: combineEndpoints(members.map((m) => m.backend), quorum, this.#settings.network) };
@@ -570,13 +571,13 @@ export class Wallet {
         const be = e instanceof BackendError ? e : undefined;
         const name = m.label.charAt(0).toUpperCase() + m.label.slice(1);
         if (be?.code === 'WRONG_NETWORK') {
-          const actual = be.actualNetwork ?? 'another network';
-          const msg = `${name} (${m.url}) serves ${actual === 'unknown' ? 'an unknown network' : actual}, but this wallet is on ${expected}. It was refused, so nothing from it is used. Check the server URL.`;
+          const actual = be.actualNetwork ?? t('err.anotherNetwork');
+          const msg = t('wallet.servesButThisWallet', { name, url: m.url, v: actual === 'unknown' ? t('wallet.anUnknownNetwork') : actual, expected });
           if (record) this.#setHealth(i, { state: 'wrong-network', network: actual, lastError: msg });
           throw new WalletError('WRONG_NETWORK_ENDPOINT', msg, e);
         }
         if (be?.code === 'UNSUPPORTED') {
-          const msg = `${name} (${m.url}) cannot say which network it serves (it has no genesis block route), so it was refused.`;
+          const msg = t('wallet.cannotSayWhichNetwork', { name, url: m.url });
           if (record) this.#setHealth(i, { state: 'wrong-network', lastError: msg });
           throw new WalletError('WRONG_NETWORK_ENDPOINT', msg, e);
         }
@@ -594,8 +595,8 @@ export class Wallet {
    * method 'pin') with a 6-digit PIN. Leaves it unlocked.
    */
   async createFromPhrase(phrase: string, passphrase: string, method: VaultMethod = 'passphrase', opts: { backupLater?: boolean; fresh?: boolean } = {}): Promise<void> {
-    if (this.#hasVault) throw new WalletError('BAD_STATE', 'A wallet already exists. Wipe it first.');
-    if (!validateMnemonic(phrase)) throw new WalletError('BAD_STATE', 'That recovery phrase is not valid.');
+    if (this.#hasVault) throw new WalletError('BAD_STATE', t('wallet.aWalletAlreadyExists'));
+    if (!validateMnemonic(phrase)) throw new WalletError('BAD_STATE', t('wallet.thatRecoveryPhraseIs'));
     checkNewSecret(passphrase, method);
     const seed = await mnemonicToSeed(phrase);
     // 0.7.0 "back up later": the phrase entropy goes into the encrypted vault (never anywhere else)
@@ -629,7 +630,7 @@ export class Wallet {
     const same = eq(back.seed, seed) && eq(back.entropy, entropy);
     wipe(back.seed);
     if (back.entropy) wipe(back.entropy);
-    if (!same) throw new WalletError('INTERNAL', 'Encryption self-check failed. Nothing was saved.');
+    if (!same) throw new WalletError('INTERNAL', t('wallet.encryptionSelfCheckFailed'));
     return env;
   }
 
@@ -647,7 +648,7 @@ export class Wallet {
   /** #openSeed with the whole vault contents (0.7.0: the phrase entropy of a wallet not backed up yet). */
   async #openVault(secret: string): Promise<VaultContents> {
     const env = await this.#d.store.get(STORE_KEYS.vault);
-    if (!env) throw new WalletError('BAD_STATE', 'There is no wallet on this device.');
+    if (!env) throw new WalletError('BAD_STATE', t('wallet.thereIsNoWallet'));
     if (readMethod(env) === 'pin') {
       try {
         await this.#limiter.begin();
@@ -689,7 +690,7 @@ export class Wallet {
 
   /** 0.5.0: checks the current PIN or passphrase (PIN through the attempt limiter) without changing anything. */
   async verifyLock(secret: string): Promise<void> {
-    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', 'Unlock the wallet first.');
+    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', t('wallet.unlockTheWalletFirst'));
     wipe(await this.#openSeed(secret));
   }
 
@@ -700,7 +701,7 @@ export class Wallet {
    * Keys in memory are not touched; the wallet stays as it was (unlocked).
    */
   async changeLock(current: string, next: string, method: VaultMethod): Promise<void> {
-    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', 'Unlock the wallet first.');
+    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', t('wallet.unlockTheWalletFirst'));
     checkNewSecret(next, method);
     const { seed, entropy } = await this.#openVault(current);
     try {
@@ -723,7 +724,7 @@ export class Wallet {
    * phrase). The words exist only in the returned array: the caller wipes it.
    */
   async revealPhrase(secret: string): Promise<string[] | undefined> {
-    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', 'Unlock the wallet first.');
+    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', t('wallet.unlockTheWalletFirst'));
     const { seed, entropy } = await this.#openVault(secret);
     try {
       if (!entropy) {
@@ -734,7 +735,7 @@ export class Wallet {
       const check = await mnemonicToSeed(phrase);
       const same = check.length === seed.length && check.every((b, i) => b === seed[i]);
       wipe(check);
-      if (!same) throw new WalletError('INTERNAL', 'The stored recovery phrase does not match this wallet. Do not use this wallet for real coins; create a new one.');
+      if (!same) throw new WalletError('INTERNAL', t('wallet.theStoredRecoveryPhrase'));
       return phrase.split(' ');
     } finally {
       wipe(seed);
@@ -749,20 +750,20 @@ export class Wallet {
    * nonce, self-checked) and the wallet counts as backed up. Wrong answers change nothing.
    */
   async completeBackup(secret: string, positions: readonly number[], answers: readonly string[]): Promise<void> {
-    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', 'Unlock the wallet first.');
+    if (!this.#hasVault || !this.canSign) throw new WalletError('LOCKED', t('wallet.unlockTheWalletFirst'));
     const words = await this.revealPhrase(secret);
     if (!words) return;
     try {
       const distinct = new Set(positions);
       if (positions.length !== QUIZ_QUESTIONS || distinct.size !== positions.length || positions.some((p) => !Number.isInteger(p) || p < 0 || p >= words.length)) {
-        throw new WalletError('BAD_STATE', 'The backup check is not complete.');
+        throw new WalletError('BAD_STATE', t('wallet.theBackupCheckIs'));
       }
-      if (!checkQuiz(words, positions, answers).ok) throw new WalletError('BAD_STATE', 'Those words do not match your recovery phrase.');
+      if (!checkQuiz(words, positions, answers).ok) throw new WalletError('BAD_STATE', t('wallet.thoseWordsDoNot'));
     } finally {
       words.fill('');
     }
     const env = await this.#d.store.get(STORE_KEYS.vault);
-    if (!env) throw new WalletError('BAD_STATE', 'There is no wallet on this device.');
+    if (!env) throw new WalletError('BAD_STATE', t('wallet.thereIsNoWallet'));
     const next = await resealWithoutPhrase(env, secret, this.#d.vault);
     await this.#d.store.set(STORE_KEYS.vault, next);
     this.#backupPending = false;
@@ -834,11 +835,11 @@ export class Wallet {
 
   /** Sets up this device as a watch-only wallet from a watch-only file. Only when no wallet with keys exists. */
   async setupWatchOnly(text: string): Promise<WatchOnlyInfo> {
-    if (this.#hasVault) throw new WalletError('BAD_STATE', 'This device already has a wallet with keys. Wipe it first to set up a watch-only wallet.');
-    if (this.#ledgerInfo) throw new WalletError('BAD_STATE', 'This device already has a Ledger account. Remove it first to set up a watch-only wallet.');
+    if (this.#hasVault) throw new WalletError('BAD_STATE', t('wallet.thisDeviceAlreadyHas4'));
+    if (this.#ledgerInfo) throw new WalletError('BAD_STATE', t('wallet.thisDeviceAlreadyHas3'));
     const info = parseWatchOnly(text);
     if (info.network !== this.#settings.network) {
-      throw new WalletError('FILE', `This watch-only file is for ${info.network}, but the wallet is set to ${this.#settings.network}.${info.network === 'mainnet' ? ' Turn on mainnet first (it asks you to confirm), then import the file again.' : ' Switch back to testnet first.'}`);
+      throw new WalletError('FILE', t('wallet.thisWatchOnlyFile', { network: info.network, network2: this.#settings.network, v: info.network === 'mainnet' ? t('wallet.turnOnMainnetFirst') : t('wallet.switchBackToTestnet') }));
     }
     // Stored as the canonical file text, so init() re-checks it with the same reader.
     await this.#d.store.set(STORE_KEYS.watch, exportWatchOnly(new AccountView(info.xpub, coreNetwork(info.network)), info.network, info.receiveIndex, info.changeIndex));
@@ -851,14 +852,14 @@ export class Wallet {
   async openWatchOnly(): Promise<void> {
     const led = this.#ledgerInfo;
     if (led) {
-      if (led.network !== this.#settings.network) throw new WalletError('BAD_STATE', `The Ledger account is for ${led.network}. Switch network in Settings.`);
+      if (led.network !== this.#settings.network) throw new WalletError('BAD_STATE', t('wallet.theLedgerAccountIs', { network: led.network }));
       this.lock();
       await this.#openView(new AccountView(led.xpub, coreNetwork(led.network), led.path), { receive: led.receiveIndex, change: led.changeIndex });
       return;
     }
     const info = this.#watchInfo;
-    if (!info) throw new WalletError('BAD_STATE', 'There is no watch-only wallet on this device.');
-    if (info.network !== this.#settings.network) throw new WalletError('BAD_STATE', `The watch-only wallet is for ${info.network}. Switch network in Settings.`);
+    if (!info) throw new WalletError('BAD_STATE', t('wallet.thereIsNoWatch'));
+    if (info.network !== this.#settings.network) throw new WalletError('BAD_STATE', t('wallet.theWatchOnlyWallet', { network: info.network }));
     this.lock();
     await this.#openView(new AccountView(info.xpub, coreNetwork(info.network)), { receive: info.receiveIndex, change: info.changeIndex });
   }
@@ -869,11 +870,11 @@ export class Wallet {
    * device has no other wallet. Stores public data only.
    */
   async setupLedger(account: { xpub: string; path: string }, app: string): Promise<void> {
-    if (!this.#settings.hardwareWallet) throw new WalletError('BAD_STATE', 'Turn on "Hardware wallet (beta)" in Settings first.');
-    if (this.#hasVault) throw new WalletError('BAD_STATE', 'This device already has a wallet with keys. Remove it first to use a Ledger account.');
-    if (this.#watchInfo) throw new WalletError('BAD_STATE', 'This device already has a watch-only wallet. Remove it first to use a Ledger account.');
-    if (this.#ledgerInfo) throw new WalletError('BAD_STATE', 'A Ledger account is already set up on this device.');
-    if (account.path !== LEDGER_ACCOUNT_PATH) throw new WalletError('BAD_STATE', 'Unexpected Ledger account path.');
+    if (!this.#settings.hardwareWallet) throw new WalletError('BAD_STATE', t('wallet.turnOnHardwareWallet'));
+    if (this.#hasVault) throw new WalletError('BAD_STATE', t('wallet.thisDeviceAlreadyHas2'));
+    if (this.#watchInfo) throw new WalletError('BAD_STATE', t('wallet.thisDeviceAlreadyHas'));
+    if (this.#ledgerInfo) throw new WalletError('BAD_STATE', t('wallet.aLedgerAccountIs'));
+    if (account.path !== LEDGER_ACCOUNT_PATH) throw new WalletError('BAD_STATE', t('wallet.unexpectedLedgerAccountPath'));
     const info: LedgerAccountInfo = { network: this.#settings.network, xpub: account.xpub, path: account.path, app: String(app).slice(0, 60), receiveIndex: 0, changeIndex: 0 };
     const text = serializeLedgerAccount(info);
     parseLedgerAccount(text); // the same reader as at start-up
@@ -890,7 +891,7 @@ export class Wallet {
   /** The watch-only file for this account: public information only. */
   exportWatchOnly(): string {
     const view = this.#requireView();
-    if (view.path !== accountPath(this.network)) throw new WalletError('FILE', `A watch-only file needs the account path ${accountPath(this.network)}; this Ledger account uses ${view.path} (the Ledger Dogecoin app has no testnet coin type). It cannot be exported on ${this.network.name}.`);
+    if (view.path !== accountPath(this.network)) throw new WalletError('FILE', t('wallet.aWatchOnlyFile', { accountPath: accountPath(this.network), path: view.path, name: this.network.name }));
     return exportWatchOnly(view, this.#settings.network, this.#snapshot.nextReceiveIndex, this.#snapshot.nextChangeIndex);
   }
 
@@ -961,7 +962,7 @@ export class Wallet {
   /* ------------------------------------------------------------ data */
 
   #requireView(): AccountView {
-    if (!this.#view) throw new WalletError('LOCKED', 'The wallet is locked.');
+    if (!this.#view) throw new WalletError('LOCKED', t('wallet.theWalletIsLocked'));
     return this.#view;
   }
 
@@ -985,7 +986,7 @@ export class Wallet {
   backend(): ChainBackend {
     if (!this.#backend) {
       const urls = this.#settings.endpoints[this.#settings.network];
-      if (urls.length === 0) throw new WalletError('NO_ENDPOINT', 'No server is connected. Connect one under More, Servers.');
+      if (urls.length === 0) throw new WalletError('NO_ENDPOINT', t('wallet.noServerIsConnected'));
       const { members, combined } = this.#makeMembers(urls, this.#settings.quorum[this.#settings.network]);
       this.#members = members;
       this.#backend = combined;
@@ -1011,9 +1012,9 @@ export class Wallet {
     if (hit) return hit;
     this.#rawFetchCount++;
     const hex = await this.backend().getRawTransaction(txid, signal ? { signal } : {});
-    if (hex === null) throw new WalletError('ENDPOINT', 'The server does not have a transaction it listed. Try again later.');
+    if (hex === null) throw new WalletError('ENDPOINT', t('wallet.theServerDoesNot'));
     // The backend already checked sha256d(hex) == txid; check again with core's decoder.
-    if (getTxid(decodeTransaction(hex)) !== txid.toLowerCase()) throw new WalletError('ENDPOINT', 'The server returned the wrong transaction.');
+    if (getTxid(decodeTransaction(hex)) !== txid.toLowerCase()) throw new WalletError('ENDPOINT', t('wallet.theServerReturnedThe'));
     this.#raw.set(txid, hex);
     return hex;
   }
@@ -1029,10 +1030,10 @@ export class Wallet {
     const id = txid.toLowerCase();
     if (this.#raw.has(id) && pub.independentlySeen(id)) return this.#raw.get(id)!;
     const hex = await pub.crossFetchRawTransaction(id);
-    if (hex === null) throw new WalletError('ENDPOINT', 'The server does not have a transaction it listed. Try again later.');
-    if (getTxid(decodeTransaction(hex)) !== id) throw new WalletError('ENDPOINT', 'The server returned the wrong transaction.');
+    if (hex === null) throw new WalletError('ENDPOINT', t('wallet.theServerDoesNot'));
+    if (getTxid(decodeTransaction(hex)) !== id) throw new WalletError('ENDPOINT', t('wallet.theServerReturnedThe'));
     const prev = this.#raw.get(id);
-    if (prev !== undefined && prev !== hex) throw new WalletError('ENDPOINT', 'Two copies of a transaction differ. Nothing was sent.');
+    if (prev !== undefined && prev !== hex) throw new WalletError('ENDPOINT', t('wallet.twoCopiesOfA'));
     this.#raw.set(id, hex);
     return hex;
   }
@@ -1056,7 +1057,7 @@ export class Wallet {
       if (pub) {
         const need = this.#refreshEstimate(full);
         const budget = pub.blockcypher.http.budget;
-        if (!budget.canAfford(need)) throw new BackendError('RATE_LIMITED', `The free service's allowance cannot cover this refresh (about ${need} requests).`, { retryAt: budget.whenFits(need) });
+        if (!budget.canAfford(need)) throw new BackendError('RATE_LIMITED', t('wallet.theFreeServiceS', { need }), { retryAt: budget.whenFits(need) });
       }
       // Network first: nothing from a server on another network is used.
       await this.#checkMembers(this.#members, signal, true);
@@ -1070,22 +1071,22 @@ export class Wallet {
       ]);
       const all = [...ext.addresses, ...int.addresses];
       const listed = new Map<string, (typeof all)[number]['txs'][number]>();
-      for (const a of all) for (const t of a.txs) if (!listed.has(t.txid)) listed.set(t.txid, t);
+      for (const a of all) for (const tq of a.txs) if (!listed.has(tq.txid)) listed.set(tq.txid, tq);
       const txids = [...listed.keys()];
       // History straight from the listing when it carries inputs and output scripts (backends 0.2);
       // otherwise fall back to the raw transaction.
       const records: TxRecord[] = await mapLimit(txids, 4, async (id) => {
-        const t = listed.get(id)!;
-        const shape = shapeFromBackendTx(t);
-        if (shape) return { txid: id, status: t.status, ...shape };
-        return { txid: id, status: t.status, ...shapeFromCoreTx(decodeTransaction(await this.#rawTx(id, signal))) };
+        const tq = listed.get(id)!;
+        const shape = shapeFromBackendTx(tq);
+        if (shape) return { txid: id, status: tq.status, ...shape };
+        return { txid: id, status: tq.status, ...shapeFromCoreTx(decodeTransaction(await this.#rawTx(id, signal))) };
       });
       const used = all.filter((a) => a.used);
       const utxoLists = await mapLimit(used, 4, async (a) => ({ address: a as DerivedAddress, utxos: (await backend.getAddressUtxos(a.address, { signal })) as BackendUtxo[] }));
       // Coins we hold are ALWAYS checked against their full previous transaction.
       for (const l of utxoLists) for (const u of l.utxos) if (!this.#raw.has(u.txid)) await this.#rawTx(u.txid, signal).catch(() => undefined);
       const check = verifyUtxos(utxoLists, (id) => this.#raw.get(id));
-      if (signal.aborted || this.#view !== view) throw new WalletError('LOCKED', 'The wallet was locked.');
+      if (signal.aborted || this.#view !== view) throw new WalletError('LOCKED', t('wallet.theWalletWasLocked'));
       const statusByTxid = new Map<string, TxStatus>(txids.map((id) => [id, listed.get(id)!.status]));
       const history = reduceHistory({
         records,
@@ -1128,7 +1129,7 @@ export class Wallet {
       delete this.#snapshot.error;
       delete this.#snapshot.problem;
       if (check.bad.length > 0) {
-        this.#snapshot.error = `The server reported ${check.bad.length} coin(s) that do not match their transactions. They are not counted. The server may be faulty or dishonest.`;
+        this.#snapshot.error = t('wallet.theServerReportedCoin', { count: check.bad.length });
       }
       // Check the reported confirmations on this device (in the background, in the worker).
       const verifier = this.#ensureVerify();
@@ -1240,8 +1241,8 @@ export class Wallet {
 
   /** Tracking state of a sent transaction, if it is followed. */
   trackState(txid: string): TrackState | undefined {
-    const t = this.#tracking.get(txid);
-    return t ? { ...t } : undefined;
+    const tq = this.#tracking.get(txid);
+    return tq ? { ...tq } : undefined;
   }
 
   /* ------------------------------------------------------------ receive */
@@ -1308,8 +1309,8 @@ export class Wallet {
   /* ------------------------------------------------------------ send */
 
   #getKey = (chain: Chain, index: number): Uint8Array => {
-    if (!this.#view) throw new WalletError('LOCKED', 'The wallet is locked.');
-    if (!this.#node) throw new WalletError('WATCH_ONLY', this.#ledgerInfo ? 'The keys of this account are on your Ledger. Sign on the device.' : 'This is a watch-only wallet: it has no keys and cannot sign.');
+    if (!this.#view) throw new WalletError('LOCKED', t('wallet.theWalletIsLocked'));
+    if (!this.#node) throw new WalletError('WATCH_ONLY', this.#ledgerInfo ? t('wallet.theKeysOfThis') : t('wallet.thisIsAWatch'));
     return privateKeyFor(this.#node, chain, index);
   };
 
@@ -1322,10 +1323,10 @@ export class Wallet {
   /** Why sending is not possible right now, or undefined. */
   sendBlocker(): { code: 'NOT_LOADED' | 'DISAGREEMENT' | 'WRONG_NETWORK_ENDPOINT' | 'NO_ENDPOINT'; message: string } | undefined {
     const s = this.#snapshot;
-    if (this.#settings.endpoints[this.#settings.network].length === 0) return { code: 'NO_ENDPOINT', message: 'The wallet needs a server to check your coins and send.' };
-    if (s.problem?.kind === 'disagree') return { code: 'DISAGREEMENT', message: `Sending is blocked: your servers disagree about your wallet. ${s.problem.message}` };
-    if (s.problem?.kind === 'wrong-network') return { code: 'WRONG_NETWORK_ENDPOINT', message: `Sending is blocked: ${s.problem.message}` };
-    if (s.status !== 'ready' || s.updatedAt === undefined) return { code: 'NOT_LOADED', message: 'The balance is not loaded. Refresh first (you need a working server to send).' };
+    if (this.#settings.endpoints[this.#settings.network].length === 0) return { code: 'NO_ENDPOINT', message: t('wallet.theWalletNeedsA') };
+    if (s.problem?.kind === 'disagree') return { code: 'DISAGREEMENT', message: t('wallet.sendingIsBlockedYour', { message: s.problem.message }) };
+    if (s.problem?.kind === 'wrong-network') return { code: 'WRONG_NETWORK_ENDPOINT', message: t('wallet.sendingIsBlocked', { message: s.problem.message }) };
+    if (s.status !== 'ready' || s.updatedAt === undefined) return { code: 'NOT_LOADED', message: t('wallet.theBalanceIsNot') };
     return undefined;
   }
 
@@ -1335,14 +1336,14 @@ export class Wallet {
    */
   newSendFlow(onChange?: (s: SendState) => void, opts: { device?: () => Promise<DogecoinLedger> } = {}): SendFlow {
     const view = this.#requireView();
-    if (!this.#outbox) throw new WalletError('LOCKED', 'The wallet is locked.');
+    if (!this.#outbox) throw new WalletError('LOCKED', t('wallet.theWalletIsLocked'));
     const hardware = this.hardware;
     return new SendFlow({
       ...(hardware
         ? {
             deviceSigner: async (review: Review, progress: (p: DeviceProgress) => void) => {
-              if (!opts.device) throw new WalletError('DEVICE', 'Connect your Ledger first.');
-              if (this.#view !== view) throw new WalletError('LOCKED', 'The wallet was closed.');
+              if (!opts.device) throw new WalletError('DEVICE', t('wallet.connectYourLedgerFirst'));
+              if (this.#view !== view) throw new WalletError('LOCKED', t('wallet.theWalletWasClosed'));
               let device: DogecoinLedger;
               try {
                 device = await opts.device();
@@ -1403,7 +1404,7 @@ export class Wallet {
   }
 
   async forgetOutbox(txid: string): Promise<void> {
-    if (!this.#outbox) throw new WalletError('LOCKED', 'The wallet is locked.');
+    if (!this.#outbox) throw new WalletError('LOCKED', t('wallet.theWalletIsLocked'));
     await this.#outbox.remove(txid);
     this.#snapshot = { ...this.#snapshot, outbox: [...this.#outbox.list()], balance: computeBalance(this.#utxos, this.#outbox.reserved(), this.#failed()) };
     this.#emit();
@@ -1452,7 +1453,7 @@ export class Wallet {
   /** Signs this wallet's inputs of a reviewed file. Returns the version 2 file text. */
   signTxFile(review: TxFileReview): SignedFile {
     this.#requireView();
-    if (!this.#node) throw new WalletError('WATCH_ONLY', 'This is a watch-only wallet: it has no keys and cannot sign.');
+    if (!this.#node) throw new WalletError('WATCH_ONLY', t('wallet.thisIsAWatch'));
     return signTxFile(review, this.#fileCtx(), this.#getKey);
   }
 
@@ -1464,11 +1465,11 @@ export class Wallet {
    */
   async signMessageOnDevice(message: string, index: number, device: DogecoinLedger): Promise<{ signature: string; address: string; deviceMessageHash: string }> {
     previewMessage(message);
-    if (!this.hardware) throw new WalletError('BAD_STATE', 'This is not a Ledger account.');
+    if (!this.hardware) throw new WalletError('BAD_STATE', t('wallet.thisIsNotA'));
     const addr = this.#requireView().derive(0, index);
     try {
       const r = await device.signMessage(addr.path, message, this.network);
-      if (r.address !== addr.address) throw new WalletError('DEVICE', 'The Ledger signed with another key than this address. Is it the same Ledger?');
+      if (r.address !== addr.address) throw new WalletError('DEVICE', t('wallet.theLedgerSignedWith'));
       return { signature: r.signature, address: r.address, deviceMessageHash: r.deviceMessageHash };
     } catch (e) {
       throw deviceError(e);
@@ -1522,9 +1523,9 @@ function checkNewSecret(secret: string, method: VaultMethod): void {
     const c = checkPin(secret);
     if (!c.ok) throw new WalletError('BAD_STATE', c.reason);
   } else if (method === 'passphrase') {
-    if (typeof secret !== 'string' || secret.length === 0) throw new WalletError('BAD_STATE', 'Choose a password.');
+    if (typeof secret !== 'string' || secret.length === 0) throw new WalletError('BAD_STATE', t('wallet.chooseAPassword'));
   } else {
-    throw new WalletError('BAD_STATE', 'Unknown lock method.');
+    throw new WalletError('BAD_STATE', t('wallet.unknownLockMethod'));
   }
 }
 
@@ -1539,7 +1540,7 @@ export function classifyProblem(e: unknown): Problem | undefined {
       kind: 'disagree',
       groups: dis.disagreement ?? [],
       message:
-        'Your servers gave different answers about your addresses or coins, so the wallet cannot tell which is true. One may be behind by a block, faulty or dishonest. Sending stays blocked until they agree. Try again in a minute; if it keeps happening, check or replace a server.',
+        t('wallet.yourServersGaveDifferent'),
     };
   }
   return undefined;

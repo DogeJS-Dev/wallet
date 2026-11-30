@@ -41,6 +41,7 @@
  */
 
 import { fromBase64, toBase64, wipe } from './bytes.js';
+import { lazy, t } from './i18n.js';
 
 export const VAULT_FORMAT = 'dogejs-wallet-vault' as const;
 export const VAULT_VERSION = 1;
@@ -83,13 +84,13 @@ export interface VaultEnvelopeV1 {
 
 export type VaultErrorCode = 'UNLOCK_FAILED' | 'MALFORMED' | 'UNSUPPORTED_VERSION' | 'UNAVAILABLE';
 
-const MESSAGES: Record<VaultErrorCode, string> = {
+const MESSAGES: Record<VaultErrorCode, string> = lazy(() => ({
   UNLOCK_FAILED:
-    'Could not unlock. The password is wrong, or the stored wallet data is damaged. Check Caps Lock and try again. If you are sure the password is right, restore the wallet from your recovery phrase.',
-  MALFORMED: 'The stored wallet data is not readable. Restore the wallet from your recovery phrase.',
-  UNSUPPORTED_VERSION: 'The stored wallet was made by a newer version of this app. Update the app, or restore from your recovery phrase.',
-  UNAVAILABLE: 'This browser does not offer the WebCrypto functions the wallet needs (a secure https or localhost page is required).',
-};
+    t('vault.couldNotUnlockThe'),
+  MALFORMED: t('vault.theStoredWalletData'),
+  UNSUPPORTED_VERSION: t('vault.theStoredWalletWas'),
+  UNAVAILABLE: t('vault.thisBrowserDoesNot'),
+}));
 
 export class VaultError extends Error {
   readonly code: VaultErrorCode;
@@ -354,7 +355,7 @@ export function vaultMayHoldPhrase(text: string): boolean {
 /** Public, non-secret facts about an envelope, for the About screen. */
 export function describeEnvelope(text: string): { version: number; kdf: string; iterations: number; cipher: string; method: VaultMethod } {
   const env = parseEnvelope(text, 1);
-  return { version: env.v, kdf: `PBKDF2-HMAC-${env.kdf.hash}`, iterations: env.kdf.iterations, cipher: 'AES-256-GCM', method: env.method === 'pin' ? 'pin' : 'passphrase' };
+  return { version: env.v, kdf: t('vault.pbkdf2Hmac', { hash: env.kdf.hash }), iterations: env.kdf.iterations, cipher: 'AES-256-GCM', method: env.method === 'pin' ? 'pin' : 'passphrase' };
 }
 
 /** The unlock method of a stored envelope, without decrypting it. Missing field = passphrase. */

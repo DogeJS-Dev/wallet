@@ -19,6 +19,7 @@
  */
 import { PublicServiceBackend, type BudgetStore } from '@dogejs/backends';
 import type { WalletNetwork } from './settings.js';
+import { fmtTime, t } from './i18n.js';
 
 declare const __DOGEJS_TEST_PUBLIC__: string | undefined;
 const TEST: { blockcypher?: string; blockchair?: string } = typeof __DOGEJS_TEST_PUBLIC__ === 'string' && __DOGEJS_TEST_PUBLIC__ ? (JSON.parse(__DOGEJS_TEST_PUBLIC__) as { blockcypher?: string; blockchair?: string }) : {};
@@ -26,7 +27,7 @@ const TEST: { blockcypher?: string; blockchair?: string } = typeof __DOGEJS_TEST
 /** BlockCypher's Dogecoin mainnet API root: the "server URL" the wallet stores for the free service. */
 export const PUBLIC_SERVICE_URL = TEST.blockcypher ?? 'https://api.blockcypher.com/v1/doge/main';
 export const BLOCKCHAIR_URL = TEST.blockchair ?? 'https://api.blockchair.com/dogecoin';
-export const PUBLIC_SERVICE_NAME = 'Free public service (BlockCypher)';
+export const publicServiceName = (): string => t('free.freePublicServiceBlockcypher');
 
 /** Small gaps used with the free service after the first full scan (see scan.ts for the full rule). */
 export const FREE_RECEIVE_GAP = 3;
@@ -106,7 +107,7 @@ export function resetPublicBackend(): void {
 /** "3:00 PM" in the reader's clock format. */
 export function clockTime(ms: number): string {
   try {
-    return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return fmtTime(ms, { hour: 'numeric', minute: '2-digit' });
   } catch {
     return new Date(ms).toISOString().slice(11, 16);
   }
@@ -116,5 +117,5 @@ export function clockTime(ms: number): string {
 export function pausedText(retryAt: number | undefined, now = Date.now()): string {
   const at = retryAt !== undefined && Number.isFinite(retryAt) && retryAt > now ? retryAt : now + 60_000;
   const sameDay = new Date(at).toDateString() === new Date(now).toDateString();
-  return `Paused to stay within the free service's limits. Resumes at ${clockTime(at)}${sameDay ? '' : ' tomorrow'}.`;
+  return sameDay ? t('free.pausedToStayWithin', { time: clockTime(at) }) : t('free.pausedUntilTomorrow', { time: clockTime(at) });
 }

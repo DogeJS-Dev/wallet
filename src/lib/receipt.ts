@@ -7,6 +7,7 @@
 
 import { formatDoge } from '@dogejs/core';
 import type { HistoryEntry } from './history.js';
+import { t } from './i18n.js';
 
 export type StepState = 'done' | 'now' | 'next' | 'bad';
 export interface TimelineStep {
@@ -37,21 +38,21 @@ export function paymentTimeline(i: TimelineInput): TimelineStep[] {
   const notSent = i.outbox === 'signed' || i.outbox === 'unknown';
   const accepted = i.accepted && !rejected && !notSent;
   const steps: TimelineStep[] = [
-    { id: 'signed', label: 'Signed on this device', state: 'done' },
+    { id: 'signed', label: t('receipt.signedOnThisDevice'), state: 'done' },
     {
       id: 'accepted',
-      label: rejected ? 'Refused by the network' : notSent ? (i.outbox === 'unknown' ? 'Not sure it reached the network' : 'Not sent yet') : 'Accepted by the network',
+      label: rejected ? t('receipt.refusedByTheNetwork') : notSent ? (i.outbox === 'unknown' ? t('receipt.notSureItReached') : t('receipt.notSentYet')) : t('receipt.acceptedByTheNetwork'),
       state: rejected ? 'bad' : accepted ? 'done' : 'now',
     },
     {
       id: 'block',
-      label: i.trouble === 'reorged' ? 'Reorganized: it left its block, waiting for a new one' : i.trouble === 'dropped' ? 'No longer listed by your server' : conf > 0 ? 'In a block' : 'Waiting for a block (about a minute)',
-      ...(conf > 0 && !i.trouble ? { detail: `${conf} confirmation${conf === 1 ? '' : 's'}` } : {}),
+      label: i.trouble === 'reorged' ? t('receipt.reorganizedItLeftIts') : i.trouble === 'dropped' ? t('receipt.noLongerListedBy') : conf > 0 ? t('receipt.inABlock') : t('receipt.waitingForABlock'),
+      ...(conf > 0 && !i.trouble ? { detail: t('receipt.confirmations', { n: conf }) } : {}),
       state: i.trouble ? 'bad' : !accepted ? 'next' : conf > 0 ? 'done' : 'now',
     },
     {
       id: 'settled',
-      label: settled ? 'Settled' : `Settled at ${i.settleAt} confirmations`,
+      label: settled ? t('receipt.settled') : t('receipt.settledAtConfirmations', { settleAt: i.settleAt }),
       state: settled && !i.trouble ? 'done' : accepted && conf > 0 && !i.trouble ? 'now' : 'next',
     },
   ];
@@ -71,28 +72,28 @@ export function receiptTime(ms: number): string {
 export function receiptText(e: HistoryEntry, network: 'mainnet' | 'testnet', opts: { extra?: string; now?: number } = {}): string {
   const lines: string[] = [];
   const amt = (k: bigint): string => `${formatDoge(k, { minDecimals: 2 })} DOGE`;
-  const title = e.kind === 'receive' ? 'Dogecoin payment received' : e.kind === 'send' ? 'Dogecoin payment sent' : 'Dogecoin transfer between own addresses';
-  lines.push(title + (network === 'testnet' ? ' (test network)' : ''));
+  const title = e.kind === 'receive' ? t('receipt.dogecoinPaymentReceived') : e.kind === 'send' ? t('receipt.dogecoinPaymentSent') : t('receipt.dogecoinTransferBetweenOwn');
+  lines.push(title + (network === 'testnet' ? t('receipt.testNetwork') : ''));
   lines.push('');
   if (e.kind === 'send') {
     if (e.paid && e.paid.length > 1) {
-      lines.push(`Paid ${e.paid.length} recipients, total ${amt(e.toOthers)}`);
-      e.paid.forEach((p, n) => lines.push(`  ${n + 1}. ${amt(p.value)} to ${p.address}`));
+      lines.push(t('receipt.paidRecipientsTotal', { count: e.paid.length, amt: amt(e.toOthers) }));
+      e.paid.forEach((p, n) => lines.push(t('receipt.to2', { v: n + 1, amt: amt(p.value), address: p.address })));
     } else {
-      lines.push(`Amount: ${amt(e.toOthers)}`);
-      if (e.counterparties.length) lines.push(`To: ${e.counterparties.join(', ')}`);
+      lines.push(t('receipt.amount', { amt: amt(e.toOthers) }));
+      if (e.counterparties.length) lines.push(t('receipt.to', { v: e.counterparties.join(', ') }));
     }
-    if (e.fee !== undefined) lines.push(`Network fee: ${amt(e.fee)}`);
+    if (e.fee !== undefined) lines.push(t('receipt.networkFee', { amt: amt(e.fee) }));
   } else if (e.kind === 'receive') {
-    lines.push(`Amount: ${amt(e.received)}`);
+    lines.push(t('receipt.amount', { amt: amt(e.received) }));
   } else if (e.fee !== undefined) {
-    lines.push(`Network fee: ${amt(e.fee)}`);
+    lines.push(t('receipt.networkFee', { amt: amt(e.fee) }));
   }
   if (opts.extra) lines.push(opts.extra);
-  lines.push(`Date: ${e.time ? receiptTime(e.time * 1000) : `not in a block yet (${receiptTime(opts.now ?? Date.now())})`}`);
-  lines.push(`Status: ${e.confirmed ? `${e.confirmations} confirmation${e.confirmations === 1 ? '' : 's'}` : 'pending'}`);
-  lines.push(`Transaction id: ${e.txid}`);
+  lines.push(t('receipt.date', { v: e.time ? receiptTime(e.time * 1000) : t('receipt.notInABlock', { receiptTime: receiptTime(opts.now ?? Date.now()) }) }));
+  lines.push(t('receipt.status', { v: e.confirmed ? t('receipt.confirmations', { n: e.confirmations }) : t('receipt.pending') }));
+  lines.push(t('receipt.transactionId', { txid: e.txid }));
   lines.push('');
-  lines.push('Anyone can look up this transaction id on a Dogecoin block explorer.');
+  lines.push(t('receipt.anyoneCanLookUp'));
   return lines.join('\n');
 }

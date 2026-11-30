@@ -11,7 +11,8 @@ the built 0.9.0. 0.10.0: the test build points the free public service at a loca
 e2e/fake-public-server.mjs) so the mainnet screens show its card without the real network; the upgrade
 starts from the built 0.9.1. The free-service flows themselves are in e2e/public_e2e.py. 0.11.0: the
 first-run question (practise first), the update prompt's hashes behind "Check the build", upgrade from
-the built 0.10.0.
+the built 0.10.0. 0.13.0: upgrade from the built 0.12.0 (no language stored: English, as before; More lists
+Language); the language checks themselves are in e2e/i18n_e2e.py.
   8880  the CDN-like strict server (tools/strict_server.py) for the site (serves
         site/wallet/app, the PRODUCTION 0.5.0 build); after the offline test it serves a copy of the
         OLD 0.4.0 build, upgraded in place to 0.5.0
@@ -76,7 +77,7 @@ TEST_ROOT = os.environ.get('WALLET_TEST_ROOT', '/tmp/dogejs-wallet-e2e-build')
 REPORTS = os.path.join(HERE, 'out')
 # 0.6.0: eight ports (0.7.0: 8900-8907 by default, WALLET_E2E_PORT to move them). The upgrade copy reuses the
 # site port: it starts only after the site server was stopped (offline test), in a fresh browser context.
-_P = int(os.environ.get('WALLET_E2E_PORT', '9231'))  # 0.12.0: 9231-9239 (0.11.0: 9181-9189)
+_P = int(os.environ.get('WALLET_E2E_PORT', '9241'))  # 0.13.0: 9241-9249 (0.12.0: 9231-9239)
 SITE_PORT, A_PORT, B_PORT, WRONG_PORT, TEST_PORT, LIE_PORT, C_PORT = _P, _P + 1, _P + 2, _P + 3, _P + 4, _P + 5, _P + 6
 # 0.6.0: the sign-in test page (a relying party on a DIFFERENT origin than the wallet).
 RP_PORT = _P + 7
@@ -320,8 +321,8 @@ def run():
     subprocess.run(['node', 'build.mjs', '--test-rules', 'regtest-for-testnet', '--test-community', community, '--test-public', public, '--test-ledger-sim'], cwd=PKG, check=True, env={**os.environ, 'WALLET_OUT': os.path.join(TEST_ROOT, 'wallet/app')}, stdout=subprocess.DEVNULL)
     test_info = json.load(open(os.path.join(TEST_ROOT, 'wallet/app/build-info.json')))
     prod_info = json.load(open(os.path.join(SITE, 'wallet/app/build-info.json')))
-    check(test_info['version'] == '0.12.0-test-regtest-for-testnet' and 'TEST_BUILD' in test_info and 'community' in test_info['TEST_BUILD'] and 'SIMULATED Ledger' in test_info['TEST_BUILD'], f'the main flow runs the TEST build ({test_info["version"]}, with the simulated Ledger), served from outside the site')
-    check(prod_info['version'] == '0.12.0' and 'TEST_BUILD' not in prod_info, 'site/wallet/app holds the production 0.12.0 build')
+    check(test_info['version'] == '0.13.0-test-regtest-for-testnet' and 'TEST_BUILD' in test_info and 'community' in test_info['TEST_BUILD'] and 'SIMULATED Ledger' in test_info['TEST_BUILD'], f'the main flow runs the TEST build ({test_info["version"]}, with the simulated Ledger), served from outside the site')
+    check(prod_info['version'] == '0.13.0' and 'TEST_BUILD' not in prod_info, 'site/wallet/app holds the production 0.13.0 build')
     prod_js = open(os.path.join(SITE, 'wallet/app', [f for f in prod_info['files'] if f.startswith('app-') and f.endswith('.js')][0])).read()
     test_js = open(os.path.join(TEST_ROOT, 'wallet/app', [f for f in test_info['files'] if f.startswith('app-') and f.endswith('.js')][0])).read()
     sim_markers = ['SimulatedLedger', 'FakeHid', '__DOGEJS_TEST_LEDGER__', '__dogejsLedgerSim', 'DOGEJS-TEST-BUILD-SIMULATED-LEDGER']
@@ -662,6 +663,9 @@ def run():
 
         # 8. take the fee from the amount
         page.click('button.tile.send')
+        # 0.13.0: Send draws its form again when the refresh it starts finishes (as since 0.7.0); this run hit that
+        # race twice (the field was replaced while the test typed), so wait for it.
+        time.sleep(1.5)
         page.fill(label_id(page, 'Recipient address'), ext)
         page.click('button:text-is("Next: amount")')
         page.fill(label_id(page, 'Amount (DOGE)'), '5')
@@ -854,7 +858,7 @@ def run():
         wait_screen(page, 'about')
         about = main_text(page)
         info = test_info
-        check(info['buildHash'] in about and 'Version 0.12.0-test-regtest-for-testnet' in about and 'TEST BUILD' in about, 'About shows the test-build version, the TEST BUILD marker and the running build hash, equal to build-info.json')
+        check(info['buildHash'] in about and 'Version 0.13.0-test-regtest-for-testnet' in about and 'TEST BUILD' in about, 'About shows the test-build version, the TEST BUILD marker and the running build hash, equal to build-info.json')
         check(not [d for d in DISCLAIMERS if d in about], 'About carries no status disclaimers')
         shot(page, '20-about', dark=False)
         page.click('#tab-home')
@@ -2187,9 +2191,9 @@ def create_wallet_070_password(page):
 
 
 def upgrade_test(browser):
-    """0.12.0: the real upgrade path from the built 0.11.0 (kept at OLD_APP): a PIN vault (restored, backed
+    """0.13.0: the real upgrade path from the built 0.12.0 (kept at OLD_APP): a PIN vault (restored, backed
     up) and a password vault (created in 0.8.0, backup NOT done: payload 0x02) made by 0.8.0 both need
-    "Install update", then open in 0.11.0 with their saved server. The restored one shows no backup card;
+    "Install update", then open in 0.12.0 with their saved server. The restored one shows no backup card;
     the other still asks for its backup. "Hardware wallet (beta)" reads as Off for both (old settings)."""
     root = '/tmp/dogejs-wallet-e2e-upgrade'
     shutil.rmtree(root, ignore_errors=True)
@@ -2197,8 +2201,8 @@ def upgrade_test(browser):
     shutil.copytree(OLD_APP, old)
     old_info = json.load(open(os.path.join(old, 'build-info.json')))
     new_info = json.load(open(os.path.join(SITE, 'wallet/app/build-info.json')))
-    check(old_info['version'] == '0.11.0' and new_info['version'] == '0.12.0', 'upgrade test starts from the 0.11.0 build that was in site/wallet/app')
-    check(old_info['buildHash'] == 'e74e984cb1edea26eb81c2c2492a602c35f28deff361ab40149c7df85a90c1eb', 'the old build is exactly the published 0.11.0 build (hash from the 0.11.0 report)')
+    check(old_info['version'] == '0.12.0' and new_info['version'] == '0.13.0', 'upgrade test starts from the 0.12.0 build that was in site/wallet/app')
+    check(old_info['buildHash'] == 'ca9ae7dde26033fe6bca96e6f3d2d6e0f2d211091153982f0d9c739e6ca1b4a4', 'the old build is exactly the published 0.12.0 build (hash from the 0.12.0 report)')
     fake('A', A_PORT)
     start('copy', [sys.executable, STRICT, root, str(COPY_PORT)], root, COPY_PORT)
     url = f'http://127.0.0.1:{COPY_PORT}/wallet/app/'
@@ -2220,25 +2224,25 @@ def upgrade_test(browser):
             page.fill(label_id(page, 'Server URLs', exact=False), A)
             page.click('button:text-is("Check and save")')
             wait_screen(page, 'home', 30000)
-            check(page.is_visible('.backup-card'), '0.11.0: the password wallet it just created asks for its backup')
+            check(page.is_visible('.backup-card'), '0.12.0: the password wallet it just created asks for its backup')
         vaults.append((method, ctx, page))
-        check(True, f'a {method} vault was {"restored" if method == "pin" else "created"} and connected with the 0.11.0 app')
+        check(True, f'a {method} vault was {"restored" if method == "pin" else "created"} and connected with the 0.12.0 app')
     old_js = [f for f in os.listdir(old) if f.startswith('app-') and f.endswith('.js')][0]
 
-    # Release 0.12.0 on this server: replace the folder's files with the new build.
+    # Release 0.13.0 on this server: replace the folder's files with the new build.
     shutil.rmtree(old)
     shutil.copytree(os.path.join(SITE, 'wallet/app'), old)
-    log(f'released 0.12.0 ({new_info["buildHash"][:16]}...) over 0.11.0 ({old_info["buildHash"][:16]}...)')
+    log(f'released 0.13.0 ({new_info["buildHash"][:16]}...) over 0.12.0 ({old_info["buildHash"][:16]}...)')
     for method, ctx, page in vaults:
         page.reload()
         page.wait_for_selector('#update:not([hidden])', timeout=30000)
-        # The prompt is drawn by the RUNNING (old) app; from 0.11.0 on its hashes sit under "Check the build".
+        # The prompt is drawn by the RUNNING (old) app; from 0.12.0 on its hashes sit under "Check the build".
         if page.query_selector('#update summary'):
             page.click('#update summary')
         txt = page.inner_text('#update')
-        check(new_info['buildHash'] in txt and old_info['buildHash'][:16] in txt and '0.12.0' in txt, f'[{method}] update prompt shows version 0.12.0, its build hash and the running 0.11.0 build')
+        check(new_info['buildHash'] in txt and old_info['buildHash'][:16] in txt and '0.13.0' in txt, f'[{method}] update prompt shows version 0.13.0, its build hash and the running 0.12.0 build')
         served = page.evaluate('() => [...document.scripts].map(s => s.src).join(" ")')
-        check(old_js in served, f'[{method}] before accepting, the pinned 0.11.0 files are still served')
+        check(old_js in served, f'[{method}] before accepting, the pinned 0.12.0 files are still served')
         page.close()
         page = ctx.new_page()
         page.on('console', lambda m: console.append(f'{m.type}: {m.text}'))
@@ -2246,7 +2250,7 @@ def upgrade_test(browser):
         wait_screen(page, 'unlock')
         page.wait_for_selector('#update:not([hidden])', timeout=30000)
         served = page.evaluate('() => [...document.scripts].map(s => s.src).join(" ")')
-        check(old_js in served, f'[{method}] after closing all tabs and reopening, 0.11.0 is still served and the prompt is shown again')
+        check(old_js in served, f'[{method}] after closing all tabs and reopening, 0.12.0 is still served and the prompt is shown again')
         page.click('button:text-is("Install update")')
         page.wait_for_function(f'() => [...document.scripts].some(s => !s.src.includes("{old_js}") && s.src.includes("app-"))', timeout=30000)
         wait_screen(page, 'unlock')
@@ -2258,23 +2262,26 @@ def upgrade_test(browser):
             page.click('button:text-is("Unlock")')
         wait_screen(page, 'home', 30000)
         page.wait_for_function('() => /Updated/.test(document.querySelector(".refresh-status").textContent)', timeout=30000)
-        check(True, f'[{method}] after "Install update" 0.12.0 runs and opens the vault the 0.11.0 app made, with its saved server')
+        check(True, f'[{method}] after "Install update" 0.13.0 runs and opens the vault the 0.12.0 app made, with its saved server')
         if method == 'pin':
             check(page.query_selector('.backup-card') is None, '[pin] the restored wallet stays backed up: no backup card')
         else:
-            check(page.is_visible('.backup-card') and page.query_selector('#tab-more .tab-dot') is not None, '[passphrase] the 0.11.0 wallet whose backup was not done still asks for it in 0.12.0 (card and dot): the 0x02 vault reads the same')
+            check(page.is_visible('.backup-card') and page.query_selector('#tab-more .tab-dot') is not None, '[passphrase] the 0.12.0 wallet whose backup was not done still asks for it in 0.13.0 (card and dot): the 0x02 vault reads the same')
         page.click('#tab-more')
         wait_screen(page, 'settings')
         want = 'PIN' if method == 'pin' else 'Password'
         check(page.inner_text('#row-lock .list-v') == want, f'[{method}] More shows "PIN and password: {want}"')
-        check(page.inner_text('#row-hardware .list-v') == 'Off', f'[{method}] More shows "Hardware wallet (beta): Off": settings saved by 0.11.0 still read as off')
-        check(page.query_selector('#row-paymany') is not None, f'[{method}] 0.12.0: More lists "Pay many" after the upgrade')
-        check(page.query_selector('#row-device') is not None, f'[{method}] 0.12.0: More lists "This device" with its storage protection after the upgrade')
+        check(page.inner_text('#row-hardware .list-v') == 'Off', f'[{method}] More shows "Hardware wallet (beta): Off": settings saved by 0.12.0 still read as off')
+        check(page.query_selector('#row-paymany') is not None, f'[{method}] More lists "Pay many" after the upgrade')
+        check(page.query_selector('#row-device') is not None, f'[{method}] More lists "This device" with its storage protection after the upgrade')
+        check(page.inner_text('#row-language .list-v') == 'English' and page.evaluate('() => document.documentElement.lang') == 'en' and page.evaluate('() => document.documentElement.dir') == 'ltr', f'[{method}] 0.13.0: More lists "Language: English"; no language stored, so English as before')
+        stored = page.evaluate('''() => new Promise((res) => { const r = indexedDB.open('dogejs-wallet'); r.onsuccess = () => { try { const db = r.result; const names = [...db.objectStoreNames]; const tx = db.transaction(names, 'readonly'); const st = tx.objectStore(names[0]); const q = st.getAllKeys(); q.onsuccess = () => res(q.result.map(String)); q.onerror = () => res(['?']); } catch (e) { res(['?' + e]); } }; r.onerror = () => res(['?']); })''')
+        check(not any('language' in k for k in stored), f'[{method}] 0.13.0: no language preference was written by the upgrade ({stored})')
         page.click('#tab-home')
         wait_screen(page, 'home')
         go_more(page, 'About this wallet')
         page.wait_for_function(f'() => document.getElementById("main").textContent.includes("{new_info["buildHash"]}")', timeout=20000)
-        check('Version 0.12.0' in main_text(page) and 'TEST BUILD' not in main_text(page), f'[{method}] About reports 0.12.0 (production) and the new build hash')
+        check('Version 0.13.0' in main_text(page) and 'TEST BUILD' not in main_text(page), f'[{method}] About reports 0.13.0 (production) and the new build hash')
         ctx.close()
     bad = [c for c in console if c.startswith('error') and 'status of 404' not in c]
     check(not bad, f'no console errors in the upgrade flow ({bad})')

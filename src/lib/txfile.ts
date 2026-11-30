@@ -38,6 +38,7 @@ import {
 import type { Chain } from './account.js';
 import { toHex, wipe } from './bytes.js';
 import { WalletError, cleanText } from './errors.js';
+import { lazy, t } from './i18n.js';
 
 export interface OwnAddress {
   chain: Chain;
@@ -118,17 +119,17 @@ export interface TxFileContext {
   blockedInput?: (txid: string) => string | undefined;
 }
 
-const FILE_MESSAGES: Partial<Record<string, string>> = {
-  FILE_TOO_LARGE: 'The file is too large, or nested too deeply, to be a transaction file.',
-  FILE_SYNTAX: 'This is not a valid transaction file (it is not strict JSON).',
-  FILE_FORMAT: 'This is not a DogeJS transaction file.',
-  FILE_VERSION: 'This transaction file comes from a newer version of DogeJS. Update the wallet first.',
-  FILE_SCHEMA: 'The transaction file is missing a field or has a field in the wrong form.',
-  FILE_CHECKSUM: 'The transaction file was changed or damaged after it was written (its checksum does not match). Do not sign it.',
-  FILE_MISMATCH: 'The transaction file is inconsistent: what it states does not match the transaction inside it. Do not sign it.',
-  UTXO_MISMATCH: 'An input in the file does not match its previous transaction: the file states a wrong value or script. A file like this can hide a large fee. Do not sign it.',
-  INVALID_SCRIPT: 'The file spends a kind of output this wallet does not support.',
-};
+const FILE_MESSAGES: Partial<Record<string, string>> = lazy(() => ({
+  FILE_TOO_LARGE: t('txcheck.theFileIsToo'),
+  FILE_SYNTAX: t('txcheck.thisIsNotA2'),
+  FILE_FORMAT: t('txcheck.thisIsNotA'),
+  FILE_VERSION: t('txcheck.thisTransactionFileComes'),
+  FILE_SCHEMA: t('txcheck.theTransactionFileIs2'),
+  FILE_CHECKSUM: t('txcheck.theTransactionFileWas2'),
+  FILE_MISMATCH: t('txcheck.theTransactionFileIs'),
+  UTXO_MISMATCH: t('txcheck.anInputInThe'),
+  INVALID_SCRIPT: t('txcheck.theFileSpendsA'),
+}));
 
 /** Parses and reviews a transaction file. Throws WalletError FILE for files that cannot be read at all. */
 export async function reviewTxFile(text: string, ctx: TxFileContext): Promise<TxFileReview> {
@@ -137,12 +138,12 @@ export async function reviewTxFile(text: string, ctx: TxFileContext): Promise<Tx
     file = parseTxFile(text, { network: ctx.network });
   } catch (e) {
     if (e instanceof DogeError) {
-      if (e.code === 'WRONG_NETWORK') throw new WalletError('FILE', `This transaction file is for another network. This wallet is on ${ctx.network.name}. Nothing was signed.`, e);
+      if (e.code === 'WRONG_NETWORK') throw new WalletError('FILE', t('txcheck.thisTransactionFileIs', { name: ctx.network.name }), e);
       const path = (e as DogeError & { path?: string }).path;
-      const where = path ? ` (at ${cleanText(path, 80)})` : '';
-      throw new WalletError('FILE', `${FILE_MESSAGES[e.code] ?? `The transaction file was refused (${e.code}).`}${where}`, e);
+      const where = path ? t('txcheck.at', { reason: cleanText(path, 80) }) : '';
+      throw new WalletError('FILE', `${FILE_MESSAGES[e.code] ?? t('txcheck.theTransactionFileWas', { code: e.code })}${where}`, e);
     }
-    throw new WalletError('FILE', 'The transaction file could not be read.', e);
+    throw new WalletError('FILE', t('txcheck.theTransactionFileCould'), e);
   }
 
   const blockers: string[] = [];
@@ -162,7 +163,7 @@ export async function reviewTxFile(text: string, ctx: TxFileContext): Promise<Tx
         }
       } catch (e) {
         if (e instanceof DogeError && e.code === 'UTXO_MISMATCH') {
-          blockers.push(`Input #${i + 1}: the file states ${formatDoge(inp.value)} DOGE, but its previous transaction (from your server) says otherwise. The file may be hiding a fee. Do not sign it.`);
+          blockers.push(t('txcheck.inputTheFileStates', { v: i + 1, amount: formatDoge(inp.value) }));
           prevTx = 'missing';
         } else {
           prevTx = 'missing';
@@ -170,10 +171,10 @@ export async function reviewTxFile(text: string, ctx: TxFileContext): Promise<Tx
       }
     }
     if (prevTx === 'missing' && !blockers.some((b) => b.startsWith(`Input #${i + 1}:`))) {
-      blockers.push(`Input #${i + 1}: the file does not include its previous transaction, and your server could not provide it. Without it the input's value cannot be checked, so a hidden fee cannot be ruled out.`);
+      blockers.push(t('txcheck.inputTheFileDoes', { v: i + 1 }));
     }
     const blocked = ctx.blockedInput?.(inp.txid.toLowerCase());
-    if (blocked) blockers.push(`Input #${i + 1}: ${blocked}`);
+    if (blocked) blockers.push(t('txcheck.input', { v: i + 1, blocked }));
     prevTxHex.push(hex);
     const scriptHex = toHex(inp.script);
     const own = inp.kind === 'p2pkh' ? ctx.findOwn(scriptHex) : undefined;
@@ -215,22 +216,22 @@ export async function reviewTxFile(text: string, ctx: TxFileContext): Promise<Tx
         file.inputs.map((inp, i) => ({ value: inp.value, script: inp.script, ...(inp.redeemScript ? { redeemScript: inp.redeemScript } : {}), ...(inp.compressed === false ? { compressed: false } : {}), prevTxHex: prevTxHex[i]! })),
         { feeRate: ctx.feeRate, requirePrevTx: true },
       );
-      if (!feeCheck.ok) for (const f of feeCheck.failures) blockers.push(`Fee check: ${cleanText(f.message, 300)}`);
-      if (feeCheck.fee !== file.fee) blockers.push('The fee recomputed from the transaction differs from the file.');
+      if (!feeCheck.ok) for (const f of feeCheck.failures) blockers.push(t('txcheck.feeCheck', { reason: cleanText(f.message, 300) }));
+      if (feeCheck.fee !== file.fee) blockers.push(t('txcheck.theFeeRecomputedFrom'));
     } catch (e) {
-      blockers.push(e instanceof DogeError && e.code === 'UTXO_MISMATCH' ? FILE_MESSAGES.UTXO_MISMATCH! : 'The fee could not be checked.');
+      blockers.push(e instanceof DogeError && e.code === 'UTXO_MISMATCH' ? FILE_MESSAGES.UTXO_MISMATCH! : t('txcheck.theFeeCouldNot'));
     }
   }
 
   const toSign = inputs.filter((x) => x.ours && x.kind === 'p2pkh' && !x.complete).map((x) => x.index);
-  if (inputs.every((x) => !x.ours)) warnings.push('None of the inputs are from this wallet. There is nothing here for it to sign.');
-  else if (toSign.length === 0) warnings.push("This wallet's inputs are already signed.");
-  if (inputs.some((x) => !x.ours && !x.complete)) warnings.push('Some inputs are not from this wallet and are not signed yet. Someone else has to sign them before the transaction can be sent.');
+  if (inputs.every((x) => !x.ours)) warnings.push(t('txcheck.noneOfTheInputs'));
+  else if (toSign.length === 0) warnings.push(t('txcheck.thisWalletSInputs'));
+  if (inputs.some((x) => !x.ours && !x.complete)) warnings.push(t('txcheck.someInputsAreNot'));
   if (ourInputTotal > 0n && toOthers > 0n && backToUs === 0n && inputs.every((x) => x.ours)) {
     // Normal for a sweep; just make it visible.
-    warnings.push('Nothing comes back to this wallet: every coin spent goes to the outputs listed and the fee.');
+    warnings.push(t('txcheck.nothingComesBackTo'));
   }
-  if (!file.source.checksummed) warnings.push('This older file format has no checksum, so damage to it cannot be detected. Its contents were still checked against the transaction.');
+  if (!file.source.checksummed) warnings.push(t('txcheck.thisOlderFileFormat'));
 
   return {
     file,
@@ -280,41 +281,41 @@ export interface SignedFile {
  * compared with the review, and the fee is checked again on the result.
  */
 export function signTxFile(review: TxFileReview, ctx: TxFileContext, getKey: (chain: Chain, index: number) => Uint8Array): SignedFile {
-  if (review.blockers.length > 0) throw new WalletError('FILE', 'This file cannot be signed: see the problems listed.');
-  if (review.toSign.length === 0) throw new WalletError('FILE', 'There is nothing in this file for this wallet to sign.');
+  if (review.blockers.length > 0) throw new WalletError('FILE', t('txcheck.thisFileCannotBe'));
+  if (review.toSign.length === 0) throw new WalletError('FILE', t('txcheck.thereIsNothingIn'));
   let tx = review.file.tx;
   for (const i of review.toSign) {
     const inp = review.inputs[i]!;
     const prev = review.file.inputs[i]!;
-    if (!inp.ours || inp.kind !== 'p2pkh') throw new WalletError('INTERNAL', 'Refusing to sign an input that is not ours.');
+    if (!inp.ours || inp.kind !== 'p2pkh') throw new WalletError('INTERNAL', t('txcheck.refusingToSignAn'));
     // Re-check ownership against the script itself, not the review object.
     const again = ctx.findOwn(toHex(prev.script));
-    if (!again || again.chain !== inp.ours.chain || again.index !== inp.ours.index) throw new WalletError('INTERNAL', 'Refusing to sign an input that is not ours.');
+    if (!again || again.chain !== inp.ours.chain || again.index !== inp.ours.index) throw new WalletError('INTERNAL', t('txcheck.refusingToSignAn'));
     const key = getKey(inp.ours.chain, inp.ours.index);
     try {
       tx = signP2pkhInput(tx, i, key, prev.script);
     } catch (e) {
-      throw new WalletError('INTERNAL', `Signing input #${i + 1} failed. Nothing was saved.`, e);
+      throw new WalletError('INTERNAL', t('txcheck.signingInputFailedNothing', { v: i + 1 }), e);
     } finally {
       wipe(key);
     }
-    if (!verifyInput(tx, i, prev.script).valid) throw new WalletError('INTERNAL', `The new signature on input #${i + 1} does not verify. Nothing was saved.`);
+    if (!verifyInput(tx, i, prev.script).valid) throw new WalletError('INTERNAL', t('txcheck.theNewSignatureOn', { v: i + 1 }));
   }
   let next: TxFile;
   try {
     next = addTxFileSignatures(review.file, tx);
   } catch (e) {
-    throw new WalletError('INTERNAL', 'The signatures could not be added to the file.', e);
+    throw new WalletError('INTERNAL', t('txcheck.theSignaturesCouldNot'), e);
   }
   const sameOutputs =
     next.tx.outputs.length === review.outputs.length && next.tx.outputs.every((o, i) => o.value === review.outputs[i]!.value && toHex(o.script) === toHex(review.file.tx.outputs[i]!.script));
-  if (!sameOutputs || next.fee !== review.fee) throw new WalletError('INTERNAL', 'The signed file does not match the review. Nothing was saved.');
+  if (!sameOutputs || next.fee !== review.fee) throw new WalletError('INTERNAL', t('txcheck.theSignedFileDoes'));
   const post = checkTransactionFee(
     next.tx,
     next.inputs.map((inp, i) => ({ value: inp.value, script: inp.script, ...(inp.redeemScript ? { redeemScript: inp.redeemScript } : {}), ...(inp.compressed === false ? { compressed: false } : {}), prevTxHex: review.prevTxHex[i]! })),
     { feeRate: ctx.feeRate, requirePrevTx: true },
   );
-  if (!post.ok) throw new WalletError('FEE_GUARD', 'The signed file failed the fee check. Nothing was saved.');
+  if (!post.ok) throw new WalletError('FEE_GUARD', t('txcheck.theSignedFileFailed'));
   const text = serializeTxFile(next);
   return { file: next, text, signedInputs: [...review.toSign], state: next.state, ...(next.state === 'signed' ? { txid: getTxid(next.tx) } : {}) };
 }

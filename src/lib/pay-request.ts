@@ -12,6 +12,7 @@
 import { MAX_MONEY, decodeAddress, formatDoge, mainnet, testnet } from '@dogejs/core';
 import { originHost, PROTOCOL_VERSION } from './signin-request.js';
 import { MIN_SEND } from './send.js';
+import { lazy, t } from './i18n.js';
 
 export { PROTOCOL_VERSION };
 export const MSG_PAY_REQUEST = 'dogejs-pay:request';
@@ -53,14 +54,14 @@ export type PayCheck =
   | { ok: true; request: PayRequest }
   | { ok: false; code: PayRefusalCode; text: string; id?: string; host?: string; origin: string; tellSite: boolean };
 
-const TEXT: Record<PayRefusalCode, string> = {
-  malformed: 'This is not a valid payment request.',
-  too_large: 'This request is too long.',
-  insecure_origin: 'The site is not served over a secure connection (https).',
-  bad_address: 'The request names an address that is not a valid Dogecoin address.',
-  bad_amount: `The amount is not valid. A payment request must ask for at least ${formatDoge(PAY_LIMITS.minKoinu)} DOGE, in whole koinu.`,
-  wrong_network: 'This payment is for a different network than this wallet uses. Coins sent across networks are lost, so it was refused.',
-};
+const TEXT: Record<PayRefusalCode, string> = lazy(() => ({
+  malformed: t('payreqlib.thisIsNotA'),
+  too_large: t('payreqlib.thisRequestIsToo'),
+  insecure_origin: t('payreqlib.theSiteIsNot'),
+  bad_address: t('payreqlib.theRequestNamesAn'),
+  bad_amount: t('payreqlib.theAmountIsNot', { amount: formatDoge(PAY_LIMITS.minKoinu) }),
+  wrong_network: t('payreqlib.thisPaymentIsFor'),
+}));
 
 export function payRefusalText(code: PayRefusalCode): string {
   return TEXT[code];
@@ -161,8 +162,8 @@ export function checkPayRequest(data: unknown, origin: string, walletNetwork: Pa
       if (typeof l !== 'string') bad();
       if ((l as string).length > PAY_LIMITS.label) bad('too_large');
       for (const ch of l as string) if (forbidden(ch.codePointAt(0)!)) bad();
-      const t = (l as string).replace(/\s+/g, ' ').trim();
-      if (t) label = t;
+      const tq = (l as string).replace(/\s+/g, ' ').trim();
+      if (tq) label = tq;
     }
 
     // Last: a request for the other network is refused without telling the site why.

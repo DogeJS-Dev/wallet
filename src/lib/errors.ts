@@ -11,6 +11,7 @@ import { isInvisible } from './message.js';
 import { ScanError } from './scan.js';
 import { VaultError } from './vault.js';
 import { pausedText } from './public-service.js';
+import { t } from './i18n.js';
 
 export type WalletErrorCode =
   | 'INVALID_ADDRESS'
@@ -53,37 +54,37 @@ export class WalletError extends Error {
 
 /** Removes control characters and shortens untrusted text (for example a node's reject reason). */
 export function cleanText(text: string, max = 240): string {
-  let t = '';
+  let tq = '';
   for (const ch of String(text ?? '')) {
     const cp = ch.codePointAt(0)!;
-    t += isInvisible(cp) ? ' ' : ch;
+    tq += isInvisible(cp) ? ' ' : ch;
   }
-  t = t.replace(/\s+/g, ' ').trim();
-  return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+  tq = tq.replace(/\s+/g, ' ').trim();
+  return tq.length > max ? `${tq.slice(0, max - 1)}…` : tq;
 }
 
 export function backendMessage(e: BackendError): string {
   switch (e.code) {
     case 'NETWORK':
-      return 'Could not reach the server. Check your connection and the server URL (it must allow requests from this page: CORS).';
+      return t('err.couldNotReachThe');
     case 'TIMEOUT':
-      return 'The server took too long to answer. Try again.';
+      return t('err.theServerTookToo');
     case 'HTTP':
-      return `The server answered with an error${e.status ? ` (HTTP ${e.status})` : ''}.`;
+      return t('err.theServerAnsweredWith', { v: e.status ? ` (HTTP ${e.status})` : '' });
     case 'WRONG_NETWORK':
-      return `A server serves ${e.actualNetwork ?? 'another network'}${e.expectedNetwork ? `, but this wallet is on ${e.expectedNetwork}` : ''}. It was refused. Check the server URL.`;
+      return t('err.aServerServesIt', { v: e.actualNetwork ?? t('err.anotherNetwork'), v2: e.expectedNetwork ? t('err.butThisWalletIs', { expectedNetwork: e.expectedNetwork }) : '' });
     case 'BAD_RESPONSE':
       return e.disagreement || /agreement|agree/.test(e.message)
-        ? 'Your servers did not agree on this data. One may be behind or dishonest. Nothing was sent. Try again in a minute; if it keeps happening, check your servers.'
-        : 'The server sent data that does not check out. It may be faulty or dishonest. Nothing was sent.';
+        ? t('err.yourServersDidNot')
+        : t('err.theServerSentData');
     case 'UNSUPPORTED':
-      return 'Your server does not support what the wallet needs (an Esplora-style address index).';
+      return t('err.yourServerDoesNot');
     case 'RATE_LIMITED':
       return pausedText(e.retryAt);
     case 'REJECTED':
-      return `The network refused the transaction: ${cleanText(e.message.replace(/^.*?Broadcast rejected:\s*/i, ''))}`;
+      return t('err.theNetworkRefusedThe', { reason: cleanText(e.message.replace(/^.*?Broadcast rejected:\s*/i, '')) });
     default:
-      return 'The server failed.';
+      return t('err.theServerFailed');
   }
 }
 
@@ -109,34 +110,34 @@ export function userMessage(e: unknown): string {
   if (e instanceof LedgerError) return e.message;
   if (e instanceof ScanError) {
     const inner = e.causeError instanceof BackendError ? ` ${backendMessage(e.causeError)}` : '';
-    return `${e.message}${inner} The balance shown may be out of date.`;
+    return t('err.theBalanceShownMay', { message: e.message, inner });
   }
   if (e instanceof BackendError) return backendMessage(e);
   if (e instanceof DogeError) {
     switch (e.code) {
       case 'WRONG_NETWORK':
-        return 'That address belongs to a different network.';
+        return t('err.thatAddressBelongsTo');
       case 'INSUFFICIENT_FUNDS':
-        return 'Not enough spendable coins for this amount plus the fee.';
+        return t('err.notEnoughSpendableCoins');
       case 'DUST_OUTPUT':
-        return 'The amount is too small. The smallest payment is 0.01 DOGE.';
+        return t('err.theAmountIsToo');
       case 'FEE_TOO_HIGH':
-        return `Stopped by a fee safety check: ${cleanText(e.message, 400)}`;
+        return t('err.stoppedByAFee', { reason: cleanText(e.message, 400) });
       case 'FEE_TOO_LOW':
-        return 'The fee would be below what nodes relay.';
+        return t('err.theFeeWouldBe');
       case 'UTXO_MISMATCH':
       case 'UTXO_UNVERIFIED':
-        return 'The server described a coin that does not match its own transaction data. It may be dishonest. Nothing was sent.';
+        return t('err.theServerDescribedA');
       case 'INVALID_CHECKSUM':
       case 'INVALID_ENCODING':
       case 'INVALID_LENGTH':
       case 'INVALID_VERSION':
-        return 'That is not a valid Dogecoin address. Check for typos.';
+        return t('err.thatIsNotA');
       case 'INVALID_AMOUNT':
-        return 'That amount is not valid. Use a number of DOGE with at most 8 decimal places.';
+        return t('err.thatAmountIsNot');
       default:
-        return `The transaction could not be built (${e.code}).`;
+        return t('err.theTransactionCouldNot', { code: e.code });
     }
   }
-  return 'Something went wrong. Nothing was sent.';
+  return t('err.somethingWentWrongNothing');
 }

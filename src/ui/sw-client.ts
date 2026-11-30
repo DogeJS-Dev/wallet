@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js';
 /**
  * Service worker client. The worker (src/static/sw.js) pins the installed app version: it keeps
  * serving the files of the pinned build until the user accepts an update here. See sw.js for the
@@ -13,9 +14,9 @@ export interface SwInfo {
 function ask(sw: ServiceWorker): Promise<SwInfo | null> {
   return new Promise((resolve) => {
     const ch = new MessageChannel();
-    const t = setTimeout(() => resolve(null), 4000);
+    const tq = setTimeout(() => resolve(null), 4000);
     ch.port1.onmessage = (e: MessageEvent) => {
-      clearTimeout(t);
+      clearTimeout(tq);
       const d = e.data as Partial<SwInfo> | null;
       resolve(d && typeof d.buildHash === 'string' ? { buildHash: d.buildHash, appVersion: String(d.appVersion ?? ''), pinned: typeof d.pinned === 'string' ? d.pinned : null } : null);
     };
@@ -26,9 +27,9 @@ function ask(sw: ServiceWorker): Promise<SwInfo | null> {
 function accept(sw: ServiceWorker): Promise<boolean> {
   return new Promise((resolve) => {
     const ch = new MessageChannel();
-    const t = setTimeout(() => resolve(false), 10_000);
+    const tq = setTimeout(() => resolve(false), 10_000);
     ch.port1.onmessage = (e: MessageEvent) => {
-      clearTimeout(t);
+      clearTimeout(tq);
       resolve((e.data as { ok?: boolean } | null)?.ok === true);
     };
     sw.postMessage({ type: 'ACCEPT_UPDATE' }, [ch.port2]);
@@ -45,14 +46,14 @@ export interface SwHandlers {
 
 export async function setupServiceWorker(h: SwHandlers): Promise<void> {
   if (!('serviceWorker' in navigator)) {
-    h.onError('This browser has no service worker support: the app will not work offline and cannot pin its version.');
+    h.onError(t('sw.thisBrowserHasNo'));
     return;
   }
   let reg: ServiceWorkerRegistration;
   try {
     reg = await navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' });
   } catch {
-    h.onError('The service worker could not be registered: the app will not work offline and cannot pin its version.');
+    h.onError(t('sw.theServiceWorkerCould'));
     return;
   }
   let accepting = false;

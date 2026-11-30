@@ -27,6 +27,7 @@
 import { DISCARD_THRESHOLD, MAX_MONEY, addressToScript, estimateSize, feeForSize, formatDoge, parseDoge, type Network } from '@dogejs/core';
 import { MAX_PAYMENTS, checkRecipient, DEFAULT_FEE_RATE } from './send.js';
 import { userMessage } from './errors.js';
+import { fmtNum, t } from './i18n.js';
 
 /**
  * At most this many payments in one batch. One transaction pays them all; 500 P2PKH outputs are
@@ -77,7 +78,7 @@ export function splitCsvLine(line: string): { fields: string[] } | { error: stri
     if (line[i] === '"') {
       i++;
       for (;;) {
-        if (i >= line.length) return { error: 'unterminated quote' };
+        if (i >= line.length) return { error: t('payout.unterminatedQuote') };
         const c = line[i] as string;
         if (c === '"') {
           if (line[i + 1] === '"') {
@@ -91,10 +92,10 @@ export function splitCsvLine(line: string): { fields: string[] } | { error: stri
         field += c;
         i++;
       }
-      if (i < line.length && line[i] !== ',') return { error: 'text after a closing quote' };
+      if (i < line.length && line[i] !== ',') return { error: t('payout.textAfterAClosing') };
     } else {
       while (i < line.length && line[i] !== ',') {
-        if (line[i] === '"') return { error: 'a quote inside an unquoted field' };
+        if (line[i] === '"') return { error: t('payout.aQuoteInsideAn') };
         field += line[i];
         i++;
       }
@@ -120,7 +121,7 @@ function splitPastedLine(line: string, sep: ',' | '\t'): { fields: string[] } | 
     if (line[i] === '"') {
       i++;
       for (;;) {
-        if (i >= line.length) return { error: 'a quote is not closed' };
+        if (i >= line.length) return { error: t('payout.aQuoteIsNot') };
         const c = line[i] as string;
         if (c === '"') {
           if (line[i + 1] === '"') {
@@ -135,10 +136,10 @@ function splitPastedLine(line: string, sep: ',' | '\t'): { fields: string[] } | 
         i++;
       }
       while (isSpace(line[i])) i++;
-      if (i < line.length && line[i] !== sep) return { error: 'there is text after a closing quote' };
+      if (i < line.length && line[i] !== sep) return { error: t('payout.thereIsTextAfter') };
     } else {
       while (i < line.length && line[i] !== sep) {
-        if (line[i] === '"') return { error: 'a quote is in the middle of a cell (put the whole cell in quotes)' };
+        if (line[i] === '"') return { error: t('payout.aQuoteIsIn') };
         field += line[i];
         i++;
       }
@@ -154,7 +155,7 @@ function splitPastedLine(line: string, sep: ',' | '\t'): { fields: string[] } | 
   }
 }
 
-const tooBig = (): ParsedPayout => ({ rows: [], problems: [{ line: 1, message: `This is too much text (more than ${PAYOUT_MAX_TEXT.toLocaleString('en-US')} characters). Pay at most ${PAYOUT_MAX_ROWS} people at a time.` }] });
+const tooBig = (): ParsedPayout => ({ rows: [], problems: [{ line: 1, message: t('payout.thisIsTooMuch', { chars: fmtNum(PAYOUT_MAX_TEXT), rows: PAYOUT_MAX_ROWS }) }] });
 
 /** Reads a CSV file exactly as `dogejs payout --csv` does (shape only; values are checked by checkPayout). */
 export function parsePayoutFile(text: string): ParsedPayout {
@@ -162,40 +163,40 @@ export function parsePayoutFile(text: string): ParsedPayout {
   const problems: LineProblem[] = [];
   const rows: PayoutRow[] = [];
   const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  if (/\r(?!\n)/.test(src)) problems.push({ line: 1, message: 'The file has a bare carriage return. Save it with LF or CRLF line endings.' });
+  if (/\r(?!\n)/.test(src)) problems.push({ line: 1, message: t('payout.theFileHasA') });
   const lines = src.split(/\r\n|\n/);
   if (lines[lines.length - 1] === '') lines.pop();
-  if (lines.length === 0) return { rows: [], problems: [{ line: 1, message: 'The file is empty.' }] };
+  if (lines.length === 0) return { rows: [], problems: [{ line: 1, message: t('payout.theFileIsEmpty') }] };
   const header = lines[0] as string;
   if (!FILE_HEADERS.includes(header)) {
-    return { rows: [], problems: [...problems, { line: 1, message: 'The first line must be the header "address,amount" or "address,amount,label". Download the template to see the format.' }] };
+    return { rows: [], problems: [...problems, { line: 1, message: t('payout.theFirstLineMust') }] };
   }
   const cols = header.split(',').length;
   for (let idx = 1; idx < lines.length; idx++) {
     const line = idx + 1;
-    const t = lines[idx] as string;
-    if (t === '') {
-      problems.push({ line, message: 'The line is empty.' });
+    const tq = lines[idx] as string;
+    if (tq === '') {
+      problems.push({ line, message: t('payout.theLineIsEmpty') });
       continue;
     }
-    const sp = splitCsvLine(t);
+    const sp = splitCsvLine(tq);
     if ('error' in sp) {
-      problems.push({ line, message: `The line cannot be read: ${sp.error}.` });
+      problems.push({ line, message: t('payout.theLineCannotBe', { error: sp.error }) });
       continue;
     }
     if (sp.fields.length !== cols) {
-      problems.push({ line, message: `Expected ${cols} columns, found ${sp.fields.length}. A note with a comma needs quotes around it.` });
+      problems.push({ line, message: t('payout.expectedColumnsFoundA', { cols, count: sp.fields.length }) });
       continue;
     }
     const [address, amount, note = ''] = sp.fields as [string, string, string?];
     if (address !== address.trim() || amount !== amount.trim()) {
-      problems.push({ line, message: 'There are spaces around a value.' });
+      problems.push({ line, message: t('payout.thereAreSpacesAround') });
       continue;
     }
     rows.push({ id: newRowId(), line, address, amount, note });
   }
-  if (rows.length === 0 && problems.length === 0) problems.push({ line: 1, message: 'The file has no payments.' });
-  if (rows.length > PAYOUT_MAX_ROWS) problems.push({ line: 1, message: `The file has ${rows.length} payments. Pay at most ${PAYOUT_MAX_ROWS} at a time: split it into smaller files.` });
+  if (rows.length === 0 && problems.length === 0) problems.push({ line: 1, message: t('payout.theFileHasNo') });
+  if (rows.length > PAYOUT_MAX_ROWS) problems.push({ line: 1, message: t('payout.theFileHasPayments', { count: rows.length, PAYOUT_MAX_ROWS }) });
   return { rows, problems };
 }
 
@@ -211,27 +212,27 @@ export function parsePayoutPaste(text: string): ParsedPayout {
   let first = true;
   lines.forEach((raw, idx) => {
     const line = idx + 1;
-    const t = raw.trim();
-    if (t === '') return;
-    if (first && PASTE_HEADER.test(t)) {
+    const tq = raw.trim();
+    if (tq === '') return;
+    if (first && PASTE_HEADER.test(tq)) {
       first = false;
       return;
     }
     first = false;
     const sp = splitPastedLine(raw, raw.includes('\t') ? '\t' : ',');
     if ('error' in sp) {
-      problems.push({ line, message: `Line ${line} cannot be read: ${sp.error}.` });
+      problems.push({ line, message: t('payout.lineCannotBeRead', { line, error: sp.error }) });
       return;
     }
     if (sp.fields.length > 3) {
-      problems.push({ line, message: `Line ${line} has ${sp.fields.length} cells; use address, amount, note. A note with a comma needs quotes around it.` });
+      problems.push({ line, message: t('payout.lineHasCellsUse', { line, count: sp.fields.length }) });
       return;
     }
     const [address = '', amount = '', note = ''] = sp.fields;
     rows.push({ id: newRowId(), line, address, amount, note });
   });
-  if (rows.length === 0 && problems.length === 0) problems.push({ line: 1, message: 'There are no rows to add. Write one payment per line: address, amount, note.' });
-  if (rows.length > PAYOUT_MAX_ROWS) problems.push({ line: 1, message: `That is ${rows.length} rows. Pay at most ${PAYOUT_MAX_ROWS} at a time.` });
+  if (rows.length === 0 && problems.length === 0) problems.push({ line: 1, message: t('payout.thereAreNoRows') });
+  if (rows.length > PAYOUT_MAX_ROWS) problems.push({ line: 1, message: t('payout.thatIsRowsPay', { count: rows.length, PAYOUT_MAX_ROWS }) });
   return { rows, problems };
 }
 
@@ -251,7 +252,7 @@ export interface AddressStatus {
 /** Live check of one address field. */
 export function checkPayoutAddress(address: string, network: Network): AddressStatus {
   const a = address.trim();
-  if (!a) return { ok: false, error: 'Enter the address.' };
+  if (!a) return { ok: false, error: t('payout.enterTheAddress') };
   try {
     checkRecipient(a, network);
     return { ok: true };
@@ -263,22 +264,22 @@ export function checkPayoutAddress(address: string, network: Network): AddressSt
 /** Parses one amount to koinu, or returns a plain-language error. Same rule as the CLI (parseDoge). */
 export function checkPayoutAmount(amount: string): { ok: true; koinu: bigint } | { ok: false; error: string } {
   const a = amount.trim();
-  if (!a) return { ok: false, error: 'Enter an amount.' };
+  if (!a) return { ok: false, error: t('payout.enterAnAmount') };
   let v: bigint;
   try {
     v = parseDoge(a);
   } catch {
-    return { ok: false, error: 'Write the amount in DOGE, like 12.5: digits, a dot, at most 8 decimals. No signs, spaces or thousands separators.' };
+    return { ok: false, error: t('payout.writeTheAmountIn') };
   }
-  if (v === 0n) return { ok: false, error: 'The amount must be more than zero.' };
-  if (v < DISCARD_THRESHOLD) return { ok: false, error: `The smallest payment is ${formatDoge(DISCARD_THRESHOLD)} DOGE. Smaller payments are "dust" that nodes do not relay.` };
-  if (v > MAX_MONEY) return { ok: false, error: 'That amount is too large.' };
+  if (v === 0n) return { ok: false, error: t('payout.theAmountMustBe') };
+  if (v < DISCARD_THRESHOLD) return { ok: false, error: t('payout.theSmallestPaymentIs', { amount: formatDoge(DISCARD_THRESHOLD) }) };
+  if (v > MAX_MONEY) return { ok: false, error: t('payout.thatAmountIsToo') };
   return { ok: true, koinu: v };
 }
 
 export function checkPayoutNote(note: string): string | undefined {
-  if (note.length > NOTE_MAX) return `The note is longer than ${NOTE_MAX} characters.`;
-  if (CONTROL.test(note) || HIDDEN.test(note)) return 'The note has hidden or control characters. Type it again.';
+  if (note.length > NOTE_MAX) return t('payout.theNoteIsLonger', { NOTE_MAX });
+  if (CONTROL.test(note) || HIDDEN.test(note)) return t('payout.theNoteHasHidden');
   return undefined;
 }
 
@@ -343,10 +344,10 @@ export function checkPayout(rows: readonly PayoutRow[], ctx: PayoutCheckContext)
   });
   const duplicates = [...count.entries()].filter(([, c]) => c > 1).map(([addr]) => addr);
   const problems: string[] = [];
-  if (rows.length === 0) problems.push('Add at least one payment.');
-  if (rows.length > PAYOUT_MAX_ROWS) problems.push(`There are ${rows.length} rows. Pay at most ${PAYOUT_MAX_ROWS} people at a time: remove some rows and pay them in a second batch.`);
-  if (ctx.spendable !== undefined && total > ctx.spendable) problems.push(`The payments add up to ${formatDoge(total, { minDecimals: 2 })} DOGE, but you can spend ${formatDoge(ctx.spendable, { minDecimals: 2 })} DOGE (before the fee). Coins still waiting for a confirmation cannot be spent yet.`);
-  if (ctx.spendable === undefined) problems.push('The balance is not loaded yet.');
+  if (rows.length === 0) problems.push(t('payout.addAtLeastOne'));
+  if (rows.length > PAYOUT_MAX_ROWS) problems.push(t('payout.thereAreRowsPay', { count: rows.length, PAYOUT_MAX_ROWS }));
+  if (ctx.spendable !== undefined && total > ctx.spendable) problems.push(t('payout.thePaymentsAddUp', { amount: formatDoge(total, { minDecimals: 2 }), amount2: formatDoge(ctx.spendable, { minDecimals: 2 }) }));
+  if (ctx.spendable === undefined) problems.push(t('payout.theBalanceIsNot'));
   const needsDuplicateTick = duplicates.length > 0;
   const ready = invalid === 0 && problems.length === 0 && (!needsDuplicateTick || ctx.duplicatesConfirmed === true);
   return { rows: checked, invalid, duplicates, ownCount, total, problems, ready, needsDuplicateTick };

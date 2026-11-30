@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { App, type AppEnv } from '../src/ui/app.js';
-import { HARDWARE_STATUS_NOTE } from '../src/ui/views/hardware.js';
+import { hardwareStatusNote } from '../src/ui/views/hardware.js';
 import { defaultSettings, withEndpoints } from '../src/lib/settings.js';
 import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
@@ -74,7 +74,7 @@ describe('Hardware wallet (beta) settings', () => {
     expect(screen()).toBe('welcome');
     (document.getElementById('welcome-hardware') as HTMLButtonElement).click();
     expect(screen()).toBe('hardware');
-    expect(text()).toContain(HARDWARE_STATUS_NOTE);
+    expect(text()).toContain(hardwareStatusNote());
     expect((document.getElementById('hw-on') as HTMLInputElement).checked).toBe(false);
     expect(document.getElementById('hw-connect')).toBeNull();
     expect(text()).not.toMatch(/Run device check/);

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /**
  * Passphrase guidance. This is a rough, honest estimate, not a guarantee: it cannot know whether a
  * passphrase is a quote, a name or reused elsewhere. The hard rules are a minimum length of 12
@@ -27,12 +28,12 @@ export function assessPassphrase(input: string): PassphraseAssessment {
   const chars = [...p];
   const tips: string[] = [];
   if (chars.length < MIN_PASSPHRASE_LENGTH) {
-    return { ok: false, strength: 'too-short', bits: 0, tips: [`Use at least ${MIN_PASSPHRASE_LENGTH} characters. Five or more random words work well.`] };
+    return { ok: false, strength: 'too-short', bits: 0, tips: [t('pass.useAtLeastCharacters', { MIN_PASSPHRASE_LENGTH })] };
   }
   const lower = p.toLowerCase();
   const unique = new Set(chars).size;
   if (COMMON.has(lower.replace(/\s+/g, '')) || unique <= 3) {
-    return { ok: false, strength: 'weak', bits: 10, tips: ['This password is too easy to guess. Pick something nobody could guess.'] };
+    return { ok: false, strength: 'weak', bits: 10, tips: [t('pass.thisPasswordIsToo')] };
   }
   let pool = 0;
   if (/[a-z]/.test(p)) pool += 26;
@@ -48,8 +49,8 @@ export function assessPassphrase(input: string): PassphraseAssessment {
   }
   const bits = Math.round(Math.log2(Math.max(pool, 2)) * Math.min(effective, unique * 2));
   const strength: Strength = bits >= 80 ? 'strong' : bits >= 55 ? 'fair' : 'weak';
-  if (strength !== 'strong') tips.push('Longer is better: add another random word or a few random characters.');
-  if (/^[a-z ]+$/.test(p) && p.split(' ').filter(Boolean).length < 5) tips.push('If you use words, use five or more random ones.');
-  tips.push('Do not reuse a password from another site. Anyone who gets this browser profile can try to guess it offline.');
+  if (strength !== 'strong') tips.push(t('pass.longerIsBetterAdd'));
+  if (/^[a-z ]+$/.test(p) && p.split(' ').filter(Boolean).length < 5) tips.push(t('pass.ifYouUseWords'));
+  tips.push(t('pass.doNotReuseA'));
   return { ok: strength !== 'weak', strength, bits, tips };
 }

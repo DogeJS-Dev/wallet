@@ -18,6 +18,7 @@
  */
 
 import { MAX_HASH_CHARS, MAX_HEADER_CHARS, MAX_JSON_CHARS, MAX_PROOF_CHARS, REQUEST_TIMEOUT_MS } from './policy.js';
+import { t } from '../i18n.js';
 
 export type SourceErrorKind = 'network' | 'http' | 'oversized' | 'malformed';
 
@@ -67,12 +68,12 @@ export async function readCapped(res: Response, max: number, server: string): Pr
   const declared = Number(res.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > max) {
     await res.body?.cancel().catch(() => undefined);
-    throw new SourceError('oversized', server, `${server} sent a response larger than ${max} characters; it was not downloaded.`);
+    throw new SourceError('oversized', server, t('checksrc.sentAResponseLarger3', { server, max }));
   }
   if (!res.body || typeof res.body.getReader !== 'function') {
-    const t = await res.text();
-    if (t.length > max) throw new SourceError('oversized', server, `${server} sent a response larger than ${max} characters.`);
-    return t;
+    const tq = await res.text();
+    if (tq.length > max) throw new SourceError('oversized', server, t('checksrc.sentAResponseLarger', { server, max }));
+    return tq;
   }
   const reader = res.body.getReader();
   const dec = new TextDecoder('utf-8', { fatal: false });
@@ -83,11 +84,11 @@ export async function readCapped(res: Response, max: number, server: string): Pr
     out += dec.decode(value, { stream: true });
     if (out.length > max) {
       await reader.cancel().catch(() => undefined);
-      throw new SourceError('oversized', server, `${server} sent a response larger than ${max} characters; the download was stopped.`);
+      throw new SourceError('oversized', server, t('checksrc.sentAResponseLarger2', { server, max }));
     }
   }
   out += dec.decode();
-  if (out.length > max) throw new SourceError('oversized', server, `${server} sent a response larger than ${max} characters.`);
+  if (out.length > max) throw new SourceError('oversized', server, t('checksrc.sentAResponseLarger', { server, max }));
   return out;
 }
 
@@ -114,8 +115,8 @@ export class EsploraProofSource implements ProofSource {
       try {
         res = await this.#fetch(this.#base + path, { signal: ctl.signal, method: 'GET', credentials: 'omit', cache: 'no-store', redirect: 'error', headers: { accept: 'text/plain, application/json' } });
       } catch {
-        if (signal?.aborted) throw new SourceError('network', this.label, 'Stopped.');
-        throw new SourceError('network', this.label, `Could not reach ${this.label}.`);
+        if (signal?.aborted) throw new SourceError('network', this.label, t('checksrc.stopped'));
+        throw new SourceError('network', this.label, t('checksrc.couldNotReach', { label: this.label }));
       }
       if (res.status === 404) {
         await res.body?.cancel().catch(() => undefined);
@@ -123,13 +124,13 @@ export class EsploraProofSource implements ProofSource {
       }
       if (res.status !== 200) {
         await res.body?.cancel().catch(() => undefined);
-        throw new SourceError('http', this.label, `${this.label} answered HTTP ${res.status}.`);
+        throw new SourceError('http', this.label, t('checksrc.answeredHttp', { label: this.label, status: res.status }));
       }
       try {
         return await readCapped(res, max, this.label);
       } catch (e) {
         if (e instanceof SourceError) throw e;
-        throw new SourceError('network', this.label, `The answer from ${this.label} was cut off.`);
+        throw new SourceError('network', this.label, t('checksrc.theAnswerFromWas', { label: this.label }));
       }
     } finally {
       clearTimeout(timer);
@@ -139,41 +140,41 @@ export class EsploraProofSource implements ProofSource {
 
   async merkleBlockProof(txid: string, signal?: AbortSignal): Promise<string | null> {
     checkHash(txid);
-    const t = await this.#get(`/tx/${txid}/merkleblock-proof`, MAX_PROOF_CHARS, signal);
-    if (t === null) return null;
-    const hex = t.trim().toLowerCase();
-    if (!HEX.test(hex) || hex.length < 160) throw new SourceError('malformed', this.label, `${this.label} sent a merkle proof that is not hex.`);
+    const tq = await this.#get(`/tx/${txid}/merkleblock-proof`, MAX_PROOF_CHARS, signal);
+    if (tq === null) return null;
+    const hex = tq.trim().toLowerCase();
+    if (!HEX.test(hex) || hex.length < 160) throw new SourceError('malformed', this.label, t('checksrc.sentAMerkleProof3', { label: this.label }));
     return hex;
   }
 
   async merkleProof(txid: string, signal?: AbortSignal): Promise<ElectrumProof | null> {
     checkHash(txid);
-    const t = await this.#get(`/tx/${txid}/merkle-proof`, MAX_JSON_CHARS, signal);
-    if (t === null) return null;
+    const tq = await this.#get(`/tx/${txid}/merkle-proof`, MAX_JSON_CHARS, signal);
+    if (tq === null) return null;
     let j: unknown;
     try {
-      j = JSON.parse(t);
+      j = JSON.parse(tq);
     } catch {
-      throw new SourceError('malformed', this.label, `${this.label} sent a merkle proof that is not JSON.`);
+      throw new SourceError('malformed', this.label, t('checksrc.sentAMerkleProof2', { label: this.label }));
     }
     return parseElectrumProof(j, this.label);
   }
 
   async blockHashAt(height: number, signal?: AbortSignal): Promise<string | null> {
     if (!Number.isSafeInteger(height) || height < 0) throw new RangeError('bad height');
-    const t = await this.#get(`/block-height/${height}`, MAX_HASH_CHARS, signal);
-    if (t === null) return null;
-    const h = t.trim().toLowerCase();
-    if (!HEX64.test(h)) throw new SourceError('malformed', this.label, `${this.label} sent a block hash that is not 64 hex characters.`);
+    const tq = await this.#get(`/block-height/${height}`, MAX_HASH_CHARS, signal);
+    if (tq === null) return null;
+    const h = tq.trim().toLowerCase();
+    if (!HEX64.test(h)) throw new SourceError('malformed', this.label, t('checksrc.sentABlockHash', { label: this.label }));
     return h;
   }
 
   async blockHeader(hash: string, signal?: AbortSignal): Promise<string | null> {
     checkHash(hash);
-    const t = await this.#get(`/block/${hash}/header`, MAX_HEADER_CHARS, signal);
-    if (t === null) return null;
-    const hex = t.trim().toLowerCase();
-    if (!HEX.test(hex) || hex.length < 160) throw new SourceError('malformed', this.label, `${this.label} sent a block header that is not hex.`);
+    const tq = await this.#get(`/block/${hash}/header`, MAX_HEADER_CHARS, signal);
+    if (tq === null) return null;
+    const hex = tq.trim().toLowerCase();
+    if (!HEX.test(hex) || hex.length < 160) throw new SourceError('malformed', this.label, t('checksrc.sentABlockHeader', { label: this.label }));
     return hex;
   }
 }
@@ -185,7 +186,7 @@ function checkHash(h: string): void {
 /** Strict reader of `{ block_height, merkle, pos }`: exactly these keys, sane ranges. */
 export function parseElectrumProof(j: unknown, server = 'server'): ElectrumProof {
   const bad = (): never => {
-    throw new SourceError('malformed', server, `${server} sent a merkle proof in an unexpected form.`);
+    throw new SourceError('malformed', server, t('checksrc.sentAMerkleProof', { server }));
   };
   if (!j || typeof j !== 'object' || Array.isArray(j)) return bad();
   const o = j as Record<string, unknown>;
@@ -209,7 +210,7 @@ export class MultiProofSource implements ProofSource {
   constructor(list: readonly ProofSource[]) {
     if (list.length === 0) throw new RangeError('no servers');
     this.#list = list;
-    this.label = list.length === 1 ? list[0]!.label : 'your servers';
+    this.label = list.length === 1 ? list[0]!.label : t('checksrc.yourServers');
   }
   async #first<T>(fn: (s: ProofSource) => Promise<T | null>): Promise<T | null> {
     let err: unknown;

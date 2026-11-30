@@ -5,6 +5,7 @@
  * sixth digit (no submit button) and clears itself.
  */
 import { h, icon } from './dom.js';
+import { t } from '../lib/i18n.js';
 
 export interface PinPad {
   el: HTMLElement;
@@ -40,14 +41,14 @@ export function pinPad(opts: { label: string; onComplete: (pin: string) => void;
     keys.push(b);
     return b;
   };
-  const del = h('button', { type: 'button', class: 'pin-key del', 'aria-label': 'Delete last digit', onclick: () => back() }, icon('backspace')) as HTMLButtonElement;
+  const del = h('button', { type: 'button', class: 'pin-key del', 'aria-label': t('keypad.deleteLastDigit'), onclick: () => back() }, icon('backspace')) as HTMLButtonElement;
   keys.push(del);
   const grid = h('div', { class: 'pin-keys' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key), h('span', { class: 'pin-gap', 'aria-hidden': 'true' }), key('0'), del);
   const el = h('div', { class: 'pinpad', role: 'group', 'aria-label': opts.label }, h('div', { class: 'pin-top' }, dotRow, okMark), msg, count, grid);
 
   const draw = () => {
     dots.forEach((d, i) => d.classList.toggle('on', i < digits.length));
-    count.textContent = digits.length ? `${digits.length} of ${PIN_DIGITS} digits entered` : '';
+    count.textContent = digits.length ? t('keypad.ofDigitsEntered', { count: digits.length, PIN_DIGITS }) : '';
   };
   const press = (d: string) => {
     if (disabled || digits.length >= PIN_DIGITS) return;
@@ -68,8 +69,8 @@ export function pinPad(opts: { label: string; onComplete: (pin: string) => void;
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+    const tq = e.target as HTMLElement | null;
+    if (tq && (tq.tagName === 'INPUT' || tq.tagName === 'TEXTAREA' || tq.tagName === 'SELECT')) return;
     if (/^[0-9]$/.test(e.key)) {
       e.preventDefault();
       press(e.key);

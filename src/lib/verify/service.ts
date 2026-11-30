@@ -33,6 +33,7 @@ import {
 } from './policy.js';
 import type { Verifier } from './protocol.js';
 import { SourceError, type ProofSource } from './source.js';
+import { t } from '../i18n.js';
 
 /** Why a check could not be completed (nothing concluded). */
 export type UnverifiedCode = 'withheld' | 'network' | 'malformed' | 'oversized' | 'auxpow-missing' | 'old-block' | 'session-limit' | 'worker';
@@ -239,7 +240,7 @@ export class VerificationService {
           result = await this.check(e);
         } catch (err) {
           if (err instanceof Stopped || this.#stopped) return;
-          result = { state: 'unverified', code: 'worker', reason: 'The check stopped unexpectedly.' };
+          result = { state: 'unverified', code: 'worker', reason: t('check.theCheckStoppedUnexpectedly') };
         }
         if (this.#stopped) return;
         // The entry may have changed while this ran; keep the result only if it still applies.
@@ -287,13 +288,13 @@ export class VerificationService {
       if (err instanceof Stopped) throw err;
       if (err instanceof SourceError) {
         if (this.#abort.signal.aborted) throw new Stopped();
-        if (err.kind === 'oversized') return { state: 'unverified', code: 'oversized', reason: `${err.message} The wallet never downloads more than its limits.`, details };
+        if (err.kind === 'oversized') return { state: 'unverified', code: 'oversized', reason: t('check.theWalletNeverDownloads', { message: err.message }), details };
         if (err.kind === 'malformed') return { state: 'unverified', code: 'malformed', reason: err.message, details };
         return { state: 'unverified', code: 'network', reason: err.message, details };
       }
       if (this.#abort.signal.aborted) throw new Stopped();
       const msg = err instanceof Error ? err.message : 'failed';
-      return { state: 'unverified', code: 'worker', reason: `The check could not run on this device (${msg}).`, details };
+      return { state: 'unverified', code: 'worker', reason: t('check.theCheckCouldNot', { msg }), details };
     }
   }
 
@@ -320,9 +321,9 @@ export class VerificationService {
       const last = this.#floorRef ?? lastCheckpoint(params);
       if (H > last.height) {
         const bits = await this.#checkpointBitsFor(last.height, last.hash, details, unverified, failed);
-        const t = targetOf(bits);
-        if (t === undefined) return failed('checkpoint', 'The checkpoint header the server sent has an invalid target.');
-        maxTarget = t * FLOOR_DIVISOR;
+        const tq = targetOf(bits);
+        if (tq === undefined) return failed('checkpoint', t('check.theCheckpointHeaderThe'));
+        maxTarget = tq * FLOOR_DIVISOR;
         if (maxTarget > params.powLimit) maxTarget = params.powLimit;
         details.floor = { height: last.height, hash: last.hash, divisor: Number(FLOOR_DIVISOR) };
       } else if (!cpAfter) {
@@ -335,7 +336,7 @@ export class VerificationService {
     details.merkle = 'ok';
     if (e.blockHash && inc.blockHash !== e.blockHash.toLowerCase()) {
       details.headerHash = 'failed';
-      return failed('header-hash', `The proof's block header hashes to ${inc.blockHash}, but the server listed this transaction in block ${e.blockHash}.`);
+      return failed('header-hash', t('check.theProofSBlock', { blockHash: inc.blockHash, blockHash2: e.blockHash }));
     }
     details.headerHash = 'ok';
     details.blockHash = inc.blockHash;
@@ -346,11 +347,11 @@ export class VerificationService {
     list[0] = inc.headerHex;
     if (window > 1) {
       const topHeight = H + window - 1;
-      if (this.counts.hashes >= this.limits.headerDownloads) return unverified('session-limit', 'This session has reached its download limit for checks. Lock and unlock to check more.');
+      if (this.counts.hashes >= this.limits.headerDownloads) return unverified('session-limit', t('check.thisSessionHasReached'));
       this.counts.hashes++;
       details.requests++;
       const top = await this.#source.blockHashAt(topHeight, signal);
-      if (top === null) return unverified('withheld', `The server did not give the block at height ${topHeight}, so the confirmations after this block could not be checked.`);
+      if (top === null) return unverified('withheld', t('check.theServerDidNot4', { topHeight }));
       let want = top;
       for (let k = window - 1; k >= 1; k--) {
         const hex = await this.#header(want, details, unverified);
@@ -358,17 +359,17 @@ export class VerificationService {
         try {
           lh = parseHeaderLoose(hex);
         } catch {
-          return unverified('malformed', `The server sent a block header that cannot be read (block ${want}).`);
+          return unverified('malformed', t('check.theServerSentA5', { want }));
         }
         if (lh.hash !== want) {
           this.#headers.delete(want);
-          return failed('header-hash', `The server sent a header for block ${want} that hashes to ${lh.hash}.`);
+          return failed('header-hash', t('check.theServerSentA4', { want, hash: lh.hash }));
         }
         list[k] = hex;
         want = hashHex(lh.header.prevHash);
       }
       if (want !== inc.blockHash) {
-        return failed('linkage', `The block after this transaction's block does not point back to it (it points to ${want}).`);
+        return failed('linkage', t('check.theBlockAfterThis', { want }));
       }
     }
     details.linked = window;
@@ -381,11 +382,11 @@ export class VerificationService {
         case 'linkage':
           return failed('linkage', res.reason);
         case 'bad-target':
-          return failed('bad-target', `${res.reason} A real block cannot have that.`);
+          return failed('bad-target', t('check.aRealBlockCannot', { reason: res.reason }));
         case 'pow':
-          return failed('pow', `${res.reason} The block does not carry the work it claims.`);
+          return failed('pow', t('check.theBlockDoesNot', { reason: res.reason }));
         case 'below-floor':
-          return failed('below-floor', `${res.reason} Real mainnet blocks need far more work.`);
+          return failed('below-floor', t('check.realMainnetBlocksNeed', { reason: res.reason }));
         case 'checkpoint':
           return failed('checkpoint', res.reason);
         case 'difficulty-rule':
@@ -404,11 +405,11 @@ export class VerificationService {
     if (res.powUnchecked > 0) {
       return unverified(
         'auxpow-missing',
-        `Proof of work could not be checked for ${res.powUnchecked} of ${window} block${window === 1 ? '' : 's'}: ${res.powUnchecked === 1 ? 'it is' : 'they are'} merged-mined and the server sent the headers without their AuxPoW data. The merkle proof and the links between blocks did check out.`,
+        t('check.proofOfWorkCould', { n: window, powUnchecked: res.powUnchecked, v: res.powUnchecked === 1 ? t('check.itIs') : t('check.theyAre') }),
       );
     }
     if (oldBlock) {
-      return unverified('old-block', 'This block is older than the newest checkpoint, and no checkpoint is close enough after it to anchor the check. The proof of work checked out, but its difficulty could not be bounded.');
+      return unverified('old-block', t('check.thisBlockIsOlder'));
     }
     return { state: 'verified', depth: window, details: { ...details } };
   }
@@ -421,7 +422,7 @@ export class VerificationService {
     failed: (code: FailedCode, reason: string) => never,
   ): Promise<InclusionResult & { ok: true }> {
     const signal = this.#abort.signal;
-    if (this.counts.proofs >= this.limits.proofDownloads) return unverified('session-limit', 'This session has reached its download limit for checks. Lock and unlock to check more.');
+    if (this.counts.proofs >= this.limits.proofDownloads) return unverified('session-limit', t('check.thisSessionHasReached'));
     this.counts.proofs++;
     details.requests++;
     const hex = await this.#source.merkleBlockProof(e.txid, signal);
@@ -432,17 +433,17 @@ export class VerificationService {
     } else {
       details.requests++;
       const ep = await this.#source.merkleProof(e.txid, signal);
-      if (ep === null) return unverified('withheld', 'The server did not send a merkle proof for this transaction.');
+      if (ep === null) return unverified('withheld', t('check.theServerDidNot3'));
       details.proofFormat = 'electrum';
       if (ep.blockHeight !== H) {
         details.merkle = 'failed';
-        return failed('height', `The server's proof puts this transaction at height ${ep.blockHeight}, but its history says ${H}.`);
+        return failed('height', t('check.theServerSProof', { blockHeight: ep.blockHeight, H }));
       }
       let hash = e.blockHash?.toLowerCase();
       if (!hash || !HEX64.test(hash)) {
         details.requests++;
         const h = await this.#source.blockHashAt(H, signal);
-        if (h === null) return unverified('withheld', `The server did not give the block at height ${H}.`);
+        if (h === null) return unverified('withheld', t('check.theServerDidNot2', { H }));
         hash = h;
       }
       const headerHex = await this.#header(hash, details, unverified);
@@ -450,15 +451,15 @@ export class VerificationService {
       if (inc.ok && inc.blockHash !== hash) {
         this.#headers.delete(hash);
         details.headerHash = 'failed';
-        return failed('header-hash', `The server sent a header for block ${hash} that hashes to ${inc.blockHash}.`);
+        return failed('header-hash', t('check.theServerSentA3', { hash, blockHash: inc.blockHash }));
       }
     }
     if (!inc.ok) {
       if (inc.code === 'mismatch') {
         details.merkle = 'failed';
-        return failed('merkle', `The merkle proof does not tie this transaction to the block: ${inc.reason}`);
+        return failed('merkle', t('check.theMerkleProofDoes', { reason: inc.reason }));
       }
-      return unverified('malformed', `The merkle proof could not be read: ${inc.reason}`);
+      return unverified('malformed', t('check.theMerkleProofCould', { reason: inc.reason }));
     }
     return inc;
   }
@@ -466,11 +467,11 @@ export class VerificationService {
   async #header(hash: string, details: VerifyDetails, unverified: (code: UnverifiedCode, reason: string) => never): Promise<string> {
     const hit = this.#headers.get(hash);
     if (hit) return hit;
-    if (this.counts.headers >= this.limits.headerDownloads) return unverified('session-limit', 'This session has reached its download limit for checks. Lock and unlock to check more.');
+    if (this.counts.headers >= this.limits.headerDownloads) return unverified('session-limit', t('check.thisSessionHasReached'));
     this.counts.headers++;
     details.requests++;
     const hex = await this.#source.blockHeader(hash, this.#abort.signal);
-    if (hex === null) return unverified('withheld', `The server did not send the header of block ${hash}.`);
+    if (hex === null) return unverified('withheld', t('check.theServerDidNot', { hash }));
     this.#headers.set(hash, hex);
     return hex;
   }
@@ -490,11 +491,11 @@ export class VerificationService {
       lh = parseHeaderLoose(hex);
     } catch {
       this.#headers.delete(hash);
-      return unverified('malformed', 'The server sent a checkpoint header that cannot be read.');
+      return unverified('malformed', t('check.theServerSentA2'));
     }
     if (lh.hash !== hash) {
       this.#headers.delete(hash);
-      return failed('checkpoint', `The server sent a header for checkpoint ${height} that hashes to ${lh.hash} instead of ${hash}.`);
+      return failed('checkpoint', t('check.theServerSentA', { height, hash: lh.hash, hash2: hash }));
     }
     this.#checkpointBits.set(height, lh.header.bits >>> 0);
     return lh.header.bits >>> 0;

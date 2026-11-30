@@ -18,8 +18,9 @@ import { focusStep as focusFirstStep, append, button, chip, clear, copyText, fie
 import { bigAmount, doge, sentTimeline, timeText } from './main.js';
 import { recentRecipients, shortAddress } from '../../lib/activity.js';
 import { fiatCents, fiatText, fiatToKoinu } from '../../lib/display.js';
+import { fmtDate, lazy, t } from '../../lib/i18n.js';
 
-const STEPS = ['Recipient', 'Amount', 'Review', 'Sending', 'Done'] as const;
+const STEPS = lazy(() => ([t('send.recipient'), t('home.amount'), t('paymany.review'), t('paymany.sending2'), t('start.done')] as const));
 
 interface FormState {
   recipient: string;
@@ -40,7 +41,7 @@ export function readPaymentCode(raw: string, network: Parameters<typeof checkRec
   let text = (raw ?? '').trim();
   if (/^web\+dogecoin:/i.test(text)) text = text.slice('web+'.length);
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(text);
-  if (scheme && scheme[1]!.toLowerCase() !== 'dogecoin') return { ok: false, reason: `This code is not a Dogecoin payment code (it starts with "${scheme[1]!.slice(0, 20).toLowerCase()}:"). Nothing was filled in.` };
+  if (scheme && scheme[1]!.toLowerCase() !== 'dogecoin') return { ok: false, reason: t('send.thisCodeIsNot', { toLowerCase: scheme[1]!.slice(0, 20).toLowerCase() }) };
   const p = parsePaymentText(text);
   if (!p.ok) return p;
   try {
@@ -75,11 +76,11 @@ export function sendView(ctx: ViewCtx): void {
     form = { recipient: c.address, amount: c.amount !== undefined ? formatDoge(c.amount) : '', sweep: false, subtractFee: false, ...(c.label ? { label: c.label } : {}), ...(c.message ? { message: c.message } : {}), ...(c.amount !== undefined ? { linkAmount: c.amount } : {}) };
     if (flow.state.step === 'error') flow.cancel();
     if (c.amount !== undefined) {
-      ctx.announce('Payment link read. Building the payment.');
+      ctx.announce(t('send.paymentLinkReadBuilding'));
       void flow.prepare({ recipient: form.recipient, amount: form.amount, sweep: false, subtractFee: false });
     } else {
       local = 'amount';
-      ctx.announce('Address read. Enter the amount.');
+      ctx.announce(t('send.addressReadEnterThe'));
       render(flow.state);
     }
     return undefined;
@@ -94,10 +95,10 @@ export function sendView(ctx: ViewCtx): void {
     if ((s.step === 'idle' || s.step === 'error') && blocked && blocked.code !== 'NOT_LOADED') {
       const card = stateCard(
         blocked.code === 'NO_ENDPOINT' ? 'info' : 'bad',
-        blocked.code === 'DISAGREEMENT' ? 'Your servers disagree' : blocked.code === 'NO_ENDPOINT' ? 'Connect a server first' : 'Sending is blocked',
+        blocked.code === 'DISAGREEMENT' ? t('home.yourServersDisagree') : blocked.code === 'NO_ENDPOINT' ? t('paymany.connectAServerFirst') : t('paymany.sendingIsBlocked'),
         blocked.message,
-        blocked.code === 'NO_ENDPOINT' ? button('Add a server', () => ctx.go('endpoint'), 'btn small primary') : button('Check again', () => void w.refresh(), 'btn small'),
-        button('Back to wallet', () => ctx.go('home'), 'btn small ghost'),
+        blocked.code === 'NO_ENDPOINT' ? button(t('paymany.addAServer'), () => ctx.go('endpoint'), 'btn small primary') : button(t('home.checkAgain'), () => void w.refresh(), 'btn small'),
+        button(t('paymany.backToWallet'), () => ctx.go('home'), 'btn small ghost'),
       );
       card.classList.add('problem');
       append(box, card);
@@ -113,7 +114,7 @@ export function sendView(ctx: ViewCtx): void {
         break;
       }
       case 'preparing':
-        append(box, steps(STEPS, 2), h('h2', { class: 'sr-only' }, 'Building the payment'), stateBox('loading', 'Checking your coins against their transactions and building the payment...'));
+        append(box, steps(STEPS, 2), h('h2', { class: 'sr-only' }, t('paymany.buildingThePayment')), stateBox('loading', t('send.checkingYourCoinsAgainst')));
         break;
       case 'review':
         append(box, reviewStep(s.review, s.deviceError));
@@ -122,7 +123,7 @@ export function sendView(ctx: ViewCtx): void {
         append(box, deviceStep(s.review, s.progress));
         break;
       case 'broadcasting':
-        append(box, steps(STEPS, 3), h('h2', {}, 'Sending...'), stateBox('loading', 'Signed and checked. Handing it to your server...'));
+        append(box, steps(STEPS, 3), h('h2', {}, t('paymany.sending')), stateBox('loading', t('send.signedAndCheckedHanding')));
         break;
       case 'sent':
         append(box, doneStep(s.txid, s.review, s.alreadyKnown));
@@ -131,19 +132,19 @@ export function sendView(ctx: ViewCtx): void {
         append(
           box,
           steps(STEPS, 3),
-          h('h2', {}, 'Not sure it was sent'),
+          h('h2', {}, t('paymany.notSureItWas')),
           note('warn', s.message),
-          h('p', { class: 'mono small' }, `txid ${s.txid}`),
-          h('div', { class: 'actions stack' }, button('Try again (same transaction)', () => void flow.retry(), 'btn primary big'), button('Back to wallet', () => ctx.go('home'))),
+          h('p', { class: 'mono small' }, t('paymany.txid', { txid: s.txid })),
+          h('div', { class: 'actions stack' }, button(t('home.tryAgainSameTransaction'), () => void flow.retry(), 'btn primary big'), button(t('paymany.backToWallet'), () => ctx.go('home'))),
         );
         break;
       case 'rejected':
         append(
           box,
           steps(STEPS, 3),
-          h('h2', {}, 'Refused by the network'),
-          note('danger', s.message, ' No coins moved. The coins are free to use again.'),
-          h('div', { class: 'actions stack' }, button('Back to wallet', () => ctx.go('home'), 'btn primary big')),
+          h('h2', {}, t('receipt.refusedByTheNetwork')),
+          note('danger', s.message, t('send.noCoinsMovedThe')),
+          h('div', { class: 'actions stack' }, button(t('paymany.backToWallet'), () => ctx.go('home'), 'btn primary big')),
         );
         break;
     }
@@ -152,8 +153,8 @@ export function sendView(ctx: ViewCtx): void {
 
   /* ---------------------------------------------------------------- step 1: recipient */
   const recipientStep = (error?: string): HTMLElement => {
-    const input = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'mono', inputmode: 'text', placeholder: 'Address or dogecoin: link' }) as HTMLInputElement;
-    const f = field('Recipient address', input, 'Paste an address or a dogecoin: payment link, or scan a QR code.');
+    const input = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'mono', inputmode: 'text', placeholder: t('send.addressOrDogecoinLink') }) as HTMLInputElement;
+    const f = field(t('send.recipientAddress'), input, t('send.pasteAnAddressOr'));
     input.value = recipientDraft ?? form.recipient;
     input.addEventListener('input', () => (recipientDraft = input.value));
     const linkBox = h('div', {});
@@ -164,8 +165,8 @@ export function sendView(ctx: ViewCtx): void {
           h(
             'div',
             { class: 'link-box' },
-            h('p', { class: 'small muted' }, 'From the payment link. Check that it matches what you expect.'),
-            rows([form.linkAmount !== undefined ? ['Asks for', doge(form.linkAmount)] : null, form.label ? ['Label', form.label] : null, form.message ? ['Message', form.message] : null]),
+            h('p', { class: 'small muted' }, t('send.fromThePaymentLink')),
+            rows([form.linkAmount !== undefined ? [t('send.asksFor'), doge(form.linkAmount)] : null, form.label ? [t('send.label'), form.label] : null, form.message ? [t('send.message'), form.message] : null]),
           ),
         );
       }
@@ -216,9 +217,9 @@ export function sendView(ctx: ViewCtx): void {
         try {
           accept(await ctx.env.readClipboard!());
         } catch {
-          toast('Paste was not allowed. Long-press the field and paste.', 'warn');
+          toast(t('send.pasteWasNotAllowed'), 'warn');
         }
-      } }, 'Paste'));
+      } }, t('send.paste')));
     }
     if (!tools.firstChild) tools.hidden = true;
     // 0.11.0: people this wallet paid before, from its own history (no address book is stored).
@@ -227,12 +228,12 @@ export function sendView(ctx: ViewCtx): void {
       ? h(
           'div',
           { class: 'recent', id: 'recent-recipients' },
-          h('p', { class: 'label' }, 'Paid before'),
+          h('p', { class: 'label' }, t('send.paidBefore')),
           h('ul', { class: 'recent-list' }, ...recent.map((r) =>
-            h('li', {}, h('button', { type: 'button', class: 'recent-row', 'aria-label': `Pay ${r.address} again`, onclick: () => {
+            h('li', {}, h('button', { type: 'button', class: 'recent-row', 'aria-label': t('send.payAgain', { address: r.address }), onclick: () => {
               accept(r.address);
               input.focus();
-            } }, h('span', { class: 'mono' }, shortAddress(r.address)), h('span', { class: 'small muted' }, `last ${doge(r.lastAmount)}${r.time ? ` · ${new Date(r.time * 1000).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ''}`))),
+            } }, h('span', { class: 'mono' }, shortAddress(r.address)), h('span', { class: 'small muted' }, t('send.last', { amount: doge(r.lastAmount), v: r.time ? ` · ${fmtDate(r.time * 1000)}` : '' })))),
           )),
         )
       : null;
@@ -241,7 +242,7 @@ export function sendView(ctx: ViewCtx): void {
     const Detector = ctx.env.barcodeDetector;
     let scanArea: HTMLElement;
     if (Detector) {
-      const scanBtn = h('button', { type: 'button', class: 'btn big scan-btn', id: 'scan-qr' }, icon('scan'), h('span', {}, 'Scan QR code')) as HTMLButtonElement;
+      const scanBtn = h('button', { type: 'button', class: 'btn big scan-btn', id: 'scan-qr' }, icon('scan'), h('span', {}, t('send.scanQrCode'))) as HTMLButtonElement;
       scanBtn.addEventListener('click', () => {
         stopScan?.();
         stopScan = openScanner(ctx, Detector, useCode, () => {
@@ -268,12 +269,12 @@ export function sendView(ctx: ViewCtx): void {
         },
       },
       steps(STEPS, 0),
-      h('h2', {}, 'Who gets the coins?'),
+      h('h2', {}, t('send.whoGetsTheCoins')),
       scanArea,
       h('div', { class: 'card' }, f.wrap, tools, linkBox, recentBox),
-      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, 'Next: amount'), button('Cancel', () => ctx.go('home'), 'btn ghost')),
+      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, t('send.nextAmount')), button(t('start.cancel'), () => ctx.go('home'), 'btn ghost')),
       // 0.9.0: the secondary way to "Pay many" (also in More).
-      w.canSign && !w.hardware ? h('p', { class: 'center pm-link' }, h('button', { type: 'button', class: 'linkish', id: 'to-paymany', onclick: () => ctx.go('paymany', { from: 'send' }) }, 'Paying several people? Pay many at once')) : null,
+      w.canSign && !w.hardware ? h('p', { class: 'center pm-link' }, h('button', { type: 'button', class: 'linkish', id: 'to-paymany', onclick: () => ctx.go('paymany', { from: 'send' }) }, t('send.payingSeveralPeoplePay'))) : null,
     );
   };
 
@@ -284,10 +285,10 @@ export function sendView(ctx: ViewCtx): void {
     const total = spendable.reduce((s, u) => s + u.value, 0n);
     const max = maxSendable(w.network, spendable, form.recipient);
     const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'amount-input', placeholder: '0.00' }) as HTMLInputElement;
-    const f = field('Amount (DOGE)', input, `At least ${formatDoge(MIN_SEND)} DOGE.`);
-    const maxBtn = h('button', { type: 'button', class: 'btn small max-btn', 'aria-pressed': String(form.sweep) }, 'Send all') as HTMLButtonElement;
+    const f = field(t('send.amountDoge'), input, t('send.atLeastDoge', { amount: formatDoge(MIN_SEND) }));
+    const maxBtn = h('button', { type: 'button', class: 'btn small max-btn', 'aria-pressed': String(form.sweep) }, t('send.sendAll')) as HTMLButtonElement;
     const sub = h('input', { type: 'checkbox', id: 'subtract-fee' }) as HTMLInputElement;
-    const subWrap = h('div', { class: 'check' }, sub, h('label', { for: 'subtract-fee' }, 'Take the fee from the amount (the recipient gets a little less)'));
+    const subWrap = h('div', { class: 'check' }, sub, h('label', { for: 'subtract-fee' }, t('send.takeTheFeeFrom')));
     const explain = h('p', { class: 'hint', 'aria-live': 'polite' });
     // 0.11.0: the value in the chosen currency, when one is chosen (display only; the payment is in DOGE).
     const fiatLine = h('p', { class: 'hint fiat-hint', id: 'amount-fiat' });
@@ -306,25 +307,25 @@ export function sendView(ctx: ViewCtx): void {
     };
     const drawFiat = () => {
       const q = ctx.app.fiatQuote();
-      let t: string | undefined;
+      let tq: string | undefined;
       if (fiatMode) {
         const k = converted();
-        t = k !== undefined ? `= ${doge(k)} is sent` : input.value.trim() ? `Type an amount in ${q?.currency ?? ''}, like 12.50.` : undefined;
+        tq = k !== undefined ? `= ${doge(k)} is sent` : input.value.trim() ? t('send.typeAnAmountIn2', { v: q?.currency ?? '' }) : undefined;
       } else {
         try {
-          t = q && input.value.trim() ? `about ${fiatText(parseAmountInput(input.value), q)}` : undefined;
+          tq = q && input.value.trim() ? t('paymany.about', { amount: fiatText(parseAmountInput(input.value), q) }) : undefined;
         } catch {
-          t = undefined;
+          tq = undefined;
         }
       }
-      fiatLine.textContent = t ?? '';
-      fiatLine.hidden = !t;
+      fiatLine.textContent = tq ?? '';
+      fiatLine.hidden = !tq;
       unitBox.hidden = !q || form.sweep;
       if (q) curBtn.textContent = q.currency;
     };
     const dogeBtn = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'true', id: 'unit-doge' }, 'DOGE') as HTMLButtonElement;
     const curBtn = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'false', id: 'unit-fiat' }, ctx.app.fiat ?? '') as HTMLButtonElement;
-    const unitBox = h('div', { class: 'segs unit-segs', role: 'group', 'aria-label': 'Type the amount in', hidden: true }, dogeBtn, curBtn);
+    const unitBox = h('div', { class: 'segs unit-segs', role: 'group', 'aria-label': t('send.typeTheAmountIn'), hidden: true }, dogeBtn, curBtn);
     const setMode = (on: boolean) => {
       if (on === fiatMode) return;
       const before = dogeValue();
@@ -332,7 +333,7 @@ export function sendView(ctx: ViewCtx): void {
       dogeBtn.setAttribute('aria-pressed', String(!on));
       curBtn.setAttribute('aria-pressed', String(on));
       const lab = f.wrap.querySelector('label');
-      if (lab) lab.textContent = on ? `Amount (${ctx.app.fiat})` : 'Amount (DOGE)';
+      if (lab) lab.textContent = on ? t('send.amount', { fiat: ctx.app.fiat }) : t('send.amountDoge');
       // Carry the value across: DOGE -> its value in the currency, or the converted DOGE back.
       const q = ctx.app.fiatQuote();
       if (on && q && before.trim()) {
@@ -353,33 +354,33 @@ export function sendView(ctx: ViewCtx): void {
     sub.checked = form.subtractFee;
     const sync = () => {
       maxBtn.setAttribute('aria-pressed', String(form.sweep));
-      maxBtn.textContent = form.sweep ? 'Sending all' : 'Send all';
+      maxBtn.textContent = form.sweep ? t('send.sendingAll') : t('send.sendAll');
       input.readOnly = form.sweep;
       sub.disabled = form.sweep;
       subWrap.classList.toggle('disabled', form.sweep);
       if (form.sweep) {
         input.value = max ? formatDoge(max.amount) : '';
         explain.textContent = max
-          ? `Sends everything you can spend: ${doge(max.amount)} after the ${doge(max.fee)} fee. Nothing comes back as change. The exact numbers are on the next screen.`
-          : 'There is not enough to send after the fee.';
+          ? t('send.sendsEverythingYouCan', { amount: doge(max.amount), amount2: doge(max.fee) })
+          : t('send.thereIsNotEnough');
       } else {
-        explain.textContent = form.subtractFee ? 'The recipient gets the amount minus the network fee.' : 'The network fee is added on top. The exact fee is on the next screen.';
+        explain.textContent = form.subtractFee ? t('send.theRecipientGetsThe') : t('send.theNetworkFeeIs');
       }
     };
     const validate = (final: boolean): boolean => {
       if (form.sweep) {
-        setFieldError(f, max ? undefined : 'There is not enough to send after the fee.');
+        setFieldError(f, max ? undefined : t('send.thereIsNotEnough'));
         return !!max;
       }
       if (!input.value.trim()) {
-        if (final) setFieldError(f, 'Enter an amount.');
+        if (final) setFieldError(f, t('payout.enterAnAmount'));
         return false;
       }
       try {
-        if (fiatMode && converted() === undefined) throw new WalletError('INVALID_AMOUNT', `Type an amount in ${ctx.app.fiat}, like 12.50.`);
+        if (fiatMode && converted() === undefined) throw new WalletError('INVALID_AMOUNT', t('send.typeAnAmountIn', { fiat: ctx.app.fiat }));
         const v = parseAmountInput(dogeValue());
-        if (v > total) throw new WalletError('INSUFFICIENT_FUNDS', `You can spend at most ${doge(total)}${form.subtractFee ? '' : ' before the fee'}.`);
-        if (!form.subtractFee && max && v > max.amount && v <= total) throw new WalletError('INSUFFICIENT_FUNDS', `With the fee on top, the most you can send is about ${doge(max.amount)}. Use Send all, or take the fee from the amount.`);
+        if (v > total) throw new WalletError('INSUFFICIENT_FUNDS', t('send.youCanSpendAt', { amount: doge(total), v: form.subtractFee ? '' : t('sending.beforeTheFee') }));
+        if (!form.subtractFee && max && v > max.amount && v <= total) throw new WalletError('INSUFFICIENT_FUNDS', t('send.withTheFeeOn', { amount: doge(max.amount) }));
         setFieldError(f, undefined);
         return true;
       } catch (e) {
@@ -424,23 +425,23 @@ export function sendView(ctx: ViewCtx): void {
         },
       },
       steps(STEPS, 1),
-      h('h2', {}, 'How much?'),
+      h('h2', {}, t('send.howMuch')),
       h(
         'div',
         { class: 'card' },
-        h('p', { class: 'label' }, 'To'),
+        h('p', { class: 'label' }, t('home.to')),
         h('div', { class: 'to-line' }, h('p', { class: 'mono' }, form.recipient), h('button', { type: 'button', class: 'linkish', onclick: () => {
           local = 'recipient';
           render(flow.state);
-        } }, 'Change')),
-        h('p', { class: 'avail' }, snap.updatedAt ? `Available: ${doge(total)}` : 'The balance is not loaded yet.'),
+        } }, t('send.change'))),
+        h('p', { class: 'avail' }, snap.updatedAt ? t('send.available', { amount: doge(total) }) : t('payout.theBalanceIsNot')),
         unitBox,
         f.wrap,
         fiatLine,
         subWrap,
         explain,
       ),
-      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, 'Review payment'), button('Back', () => {
+      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, t('send.reviewPayment')), button(t('ledger.back'), () => {
         local = 'recipient';
         render(flow.state);
       }, 'btn ghost')),
@@ -454,37 +455,37 @@ export function sendView(ctx: ViewCtx): void {
     return h(
       'div',
       { class: 'card device-screens', id: 'device-screens' },
-      h('p', { class: 'label' }, 'Your Ledger should show'),
-      rows([...d.outputs.map((o, i) => [`Output ${i + 1}`, h('span', {}, h('span', { class: 'strong' }, o.amount), h('br', {}), h('span', { class: 'mono small' }, o.address)), 'wide'] as const), ['Fees', d.fee]]),
-      r.changeAddress ? h('p', { class: 'small muted' }, 'Your change is not shown: the Ledger checks that it goes back to its own key.') : null,
-      r.network.name !== 'mainnet' ? h('p', { class: 'small muted' }, 'On testnet your Ledger shows addresses in their mainnet form (starting with D or A/9). Same key, same coins.') : null,
+      h('p', { class: 'label' }, t('send.yourLedgerShouldShow')),
+      rows([...d.outputs.map((o, i) => [t('ledger.output', { v: i + 1 }), h('span', {}, h('span', { class: 'strong' }, o.amount), h('br', {}), h('span', { class: 'mono small' }, o.address)), 'wide'] as const), [t('ledger.fees'), d.fee]]),
+      r.changeAddress ? h('p', { class: 'small muted' }, t('send.yourChangeIsNot')) : null,
+      r.network.name !== 'mainnet' ? h('p', { class: 'small muted' }, t('send.onTestnetYourLedger')) : null,
     );
   };
 
   const deviceStep = (r: Review, p: DeviceProgress): HTMLElement => {
-    const of = p.index !== undefined && p.total !== undefined ? ` ${p.index + 1} of ${p.total}` : '';
+    const of = p.index !== undefined && p.total !== undefined ? t('send.of', { v: p.index + 1, total: p.total }) : '';
     const text =
       p.kind === 'connect'
-        ? 'Connecting to your Ledger. If the browser asks, choose your Ledger in its list.'
+        ? t('send.connectingToYourLedger')
         : p.kind === 'app'
-          ? 'Checking the Dogecoin app on your Ledger...'
+          ? t('ledger.checkingTheDogecoinApp')
           : p.kind === 'trusted-input'
-            ? `Sending coin${of} to your Ledger, so it can check its amount...`
+            ? t('send.sendingCoinToYour', { of })
             : p.kind === 'public-key'
-              ? `Checking the key of coin${of} on your Ledger...`
+              ? t('send.checkingTheKeyOf', { of })
               : p.kind === 'review'
-                ? 'Check the payment on your Ledger. If every line matches, approve it there.'
+                ? t('send.checkThePaymentOn')
                 : p.kind === 'signing'
-                  ? `Signing coin${of} on your Ledger...`
-                  : 'Checking the signatures on this device...';
+                  ? t('send.signingCoinOnYour', { of })
+                  : t('send.checkingTheSignaturesOn');
     return h(
       'div',
       { class: 'device-sign' },
       steps(STEPS, 3),
-      h('h2', {}, p.kind === 'review' ? 'Confirm on your Ledger' : 'Signing on your Ledger'),
+      h('h2', {}, p.kind === 'review' ? t('send.confirmOnYourLedger') : t('send.signingOnYourLedger')),
       stateBox('loading', text),
       p.kind === 'review' || p.kind === 'connect' || p.kind === 'app' || p.kind === 'trusted-input' || p.kind === 'public-key' ? deviceList(r) : null,
-      h('p', { class: 'help-line' }, 'If anything on the Ledger differs from this screen, reject it on the Ledger. Nothing is sent until the signed payment passes the checks here.'),
+      h('p', { class: 'help-line' }, t('send.ifAnythingOnThe')),
     );
   };
 
@@ -492,12 +493,12 @@ export function sendView(ctx: ViewCtx): void {
     const ack = h('input', { type: 'checkbox', id: 'ack' }) as HTMLInputElement;
     const watchOnly = w.watchOnly;
     const hardware = w.hardware;
-    const go = button(watchOnly ? 'Save unsigned transaction file' : hardware ? 'Confirm on your Ledger' : 'Confirm and send', () => {
+    const go = button(watchOnly ? t('send.saveUnsignedTransactionFile') : hardware ? t('send.confirmOnYourLedger') : t('send.confirmAndSend'), () => {
       if (!ack.checked) return;
       go.disabled = true;
       if (watchOnly) {
         const f = w.unsignedFileFor(r);
-        toast(saveFile(f.name, f.text) ? `Saved ${f.name}. Sign it on the device with your keys.` : 'The file could not be saved.');
+        toast(saveFile(f.name, f.text) ? t('send.savedSignItOn', { name: f.name }) : t('home.theFileCouldNot'));
         go.disabled = false;
         return;
       }
@@ -510,55 +511,55 @@ export function sendView(ctx: ViewCtx): void {
       const hint = feeHint(est, r.feeRate);
       if (hint) hintBox.textContent = hint.text;
     });
-    const modeText = r.mode === 'sweep' ? 'Send max: every confirmed coin, no change.' : r.mode === 'subtract-fee' ? 'The fee is taken from the amount.' : 'The fee is added on top of the amount.';
+    const modeText = r.mode === 'sweep' ? t('send.sendMaxEveryConfirmed') : r.mode === 'subtract-fee' ? t('send.theFeeIsTaken') : t('send.theFeeIsAdded');
     return h(
       'div',
       { class: 'review' },
       steps(STEPS, 2),
-      h('h2', {}, 'Check every line'),
-      deviceError ? stateCard('bad', 'Not signed', deviceError) : null,
+      h('h2', {}, t('send.checkEveryLine')),
+      deviceError ? stateCard('bad', t('send.notSigned'), deviceError) : null,
       h(
         'div',
         { class: 'card sheet' },
-        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, 'The recipient gets'), bigAmount(r.recipientGets), h('p', { class: 'mono small to' }, r.recipient), r.toSelf ? chip('One of your own addresses', 'info') : null),
+        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, t('send.theRecipientGets')), bigAmount(r.recipientGets), h('p', { class: 'mono small to' }, r.recipient), r.toSelf ? chip(t('send.oneOfYourOwn2'), 'info') : null),
         reviewSentence(r, ctx.app.fiatQuote()),
         rows([
-          ['Recipient gets', doge(r.recipientGets)],
-          ['Network fee', doge(r.fee)],
-          ['Change back to you', r.changeAddress ? doge(r.change) : 'none'],
-          ['Leaves your wallet', doge(r.total), 'strong total'],
+          [t('send.recipientGets'), doge(r.recipientGets)],
+          [t('home.networkFee'), doge(r.fee)],
+          [t('paymany.changeBackToYou'), r.changeAddress ? doge(r.change) : 'none'],
+          [t('paymany.leavesYourWallet'), doge(r.total), 'strong total'],
         ]),
         hintBox,
         h(
           'details',
           { class: 'mini' },
-          h('summary', {}, 'Details'),
+          h('summary', {}, t('home.details')),
           rows([
-            r.changeAddress ? ['Change address (yours)', h('span', { class: 'mono' }, r.changeAddress), 'wide'] : null,
-            ['How', modeText, 'wide'],
-            ['Fee rate', `${formatDoge(r.feeRate)} DOGE per 1000 bytes (Dogecoin Core's recommended rate)`, 'wide'],
-            ['Coins spent', `${r.inputCount} (${doge(r.inputTotal)}), about ${r.estimatedSize} bytes`],
-            ['Network', r.network.name],
+            r.changeAddress ? [t('paymany.changeAddressYours'), h('span', { class: 'mono' }, r.changeAddress), 'wide'] : null,
+            [t('send.how'), modeText, 'wide'],
+            [t('paymany.feeRate'), t('paymany.dogePer1000Bytes', { amount: formatDoge(r.feeRate) }), 'wide'],
+            [t('paymany.coinsSpent'), t('paymany.aboutBytes', { inputCount: r.inputCount, amount: doge(r.inputTotal), estimatedSize: r.estimatedSize })],
+            [t('ledger.network2'), r.network.name],
           ]),
         ),
-        r.mode === 'subtract-fee' && r.requested !== r.recipientGets ? h('p', { class: 'small muted' }, `You entered ${doge(r.requested)}; the fee comes out of it.`) : null,
+        r.mode === 'subtract-fee' && r.requested !== r.recipientGets ? h('p', { class: 'small muted' }, t('send.youEnteredTheFee', { amount: doge(r.requested) })) : null,
       ),
       form.label || form.message
-        ? h('div', { class: 'link-box' }, h('p', { class: 'small muted' }, 'From the payment link. Check that it matches what you expect.'), rows([form.label ? ['Label', form.label] : null, form.message ? ['Message', form.message] : null]))
+        ? h('div', { class: 'link-box' }, h('p', { class: 'small muted' }, t('send.fromThePaymentLink')), rows([form.label ? [t('send.label'), form.label] : null, form.message ? [t('send.message'), form.message] : null]))
         : null,
-      r.changeTopUp > 0n ? h('p', { class: 'help-line' }, `${doge(r.changeTopUp)} more was taken from the payment so that your change is not below 0.01 DOGE (it would be lost as dust).`) : null,
-      r.discardedChange > 0n ? h('p', { class: 'help-line' }, `${doge(r.discardedChange)} of leftover change is under 0.01 DOGE and is included in the fee above.`) : null,
-      r.toSelf ? h('p', { class: 'help-line' }, 'This address belongs to this wallet. You only pay the fee.') : null,
+      r.changeTopUp > 0n ? h('p', { class: 'help-line' }, t('send.moreWasTakenFrom', { amount: doge(r.changeTopUp) })) : null,
+      r.discardedChange > 0n ? h('p', { class: 'help-line' }, t('paymany.ofLeftoverChangeIs', { amount: doge(r.discardedChange) })) : null,
+      r.toSelf ? h('p', { class: 'help-line' }, t('payreq.thisAddressBelongsTo')) : null,
       h(
         'div',
         { class: `check-result ${r.feeCheck.ok ? 'ok' : 'bad'}` },
         icon(r.feeCheck.ok ? 'check' : 'warn'),
-        h('p', {}, h('strong', {}, r.feeCheck.ok ? 'Second fee check passed. ' : 'Second fee check failed. '), r.feeCheck.ok ? `The fee was worked out again from the payment itself: ${doge(r.feeCheck.fee)}, under the ${doge(r.feeCheck.maxFee)} limit. Checked once more before signing.` : `Worked out again from the payment itself: ${doge(r.feeCheck.fee)}, over the ${doge(r.feeCheck.maxFee)} limit.`),
+        h('p', {}, h('strong', {}, r.feeCheck.ok ? t('send.secondFeeCheckPassed') : t('send.secondFeeCheckFailed')), r.feeCheck.ok ? t('send.theFeeWasWorked', { amount: doge(r.feeCheck.fee), amount2: doge(r.feeCheck.maxFee) }) : t('send.workedOutAgainFrom', { amount: doge(r.feeCheck.fee), amount2: doge(r.feeCheck.maxFee) })),
       ),
-      watchOnly ? h('p', { class: 'help-line' }, 'This device cannot sign. Save the unsigned file and open it in the wallet that has your keys (Transaction file).') : null,
+      watchOnly ? h('p', { class: 'help-line' }, t('send.thisDeviceCannotSign')) : null,
       hardware ? deviceList(r) : null,
-      h('div', { class: 'check big' }, ack, h('label', { for: 'ack' }, watchOnly ? 'The address and amounts are right.' : 'The address and amounts are right. I understand this cannot be undone.')),
-      h('div', { class: 'actions stack' }, go, button('Back', () => {
+      h('div', { class: 'check big' }, ack, h('label', { for: 'ack' }, watchOnly ? t('send.theAddressAndAmounts2') : t('send.theAddressAndAmounts'))),
+      h('div', { class: 'actions stack' }, go, button(t('ledger.back'), () => {
         local = 'amount';
         flow.cancel();
       }, 'btn ghost')),
@@ -569,11 +570,11 @@ export function sendView(ctx: ViewCtx): void {
   const doneStep = (txid: string, r: Review | undefined, alreadyKnown: boolean): HTMLElement => {
     const track = h('div', { class: 'track', role: 'status', 'aria-live': 'polite' });
     const update = () => {
-      const t = w.snapshot.tracking[txid];
+      const tq = w.snapshot.tracking[txid];
       clear(track);
       // 0.12.0: the four steps (signed, accepted, in a block, settled) instead of one chip.
       append(track, sentTimeline(w.snapshot, txid));
-      if (t?.lastChecked || t?.error) append(track, h('p', { class: 'muted small tl-checked' }, t.lastChecked ? `Checked ${timeText(t.lastChecked)}.` : '', t.error ? ` ${t.error}` : ''));
+      if (tq?.lastChecked || tq?.error) append(track, h('p', { class: 'muted small tl-checked' }, tq.lastChecked ? t('send.checked', { time: timeText(tq.lastChecked) }) : '', tq.error ? ` ${tq.error}` : ''));
     };
     update();
     ctx.onLeave(w.subscribe(update));
@@ -585,24 +586,24 @@ export function sendView(ctx: ViewCtx): void {
         'div',
         { class: 'card done-card' },
         h('div', { class: 'done-mark', 'aria-hidden': 'true' }, icon('check', 'ic big')),
-        h('h2', {}, 'Sent'),
+        h('h2', {}, t('home.sent')),
         r ? bigAmount(r.recipientGets) : null,
-        r ? h('p', { class: 'mono small muted to' }, `to ${r.recipient}`) : null,
+        r ? h('p', { class: 'mono small muted to' }, t('send.to', { recipient: r.recipient })) : null,
         track,
-        h('p', { class: 'small muted' }, alreadyKnown ? 'The network already had this transaction. It was not sent twice.' : 'Your server accepted the transaction. It is followed until it has 6 confirmations.'),
+        h('p', { class: 'small muted' }, alreadyKnown ? t('paymany.theNetworkAlreadyHad') : t('paymany.yourServerAcceptedThe')),
       ),
-      h('div', { class: 'card' }, h('p', { class: 'label' }, 'Transaction id'), h('p', { class: 'mono txid' }, txid)),
+      h('div', { class: 'card' }, h('p', { class: 'label' }, t('home.transactionId')), h('p', { class: 'mono txid' }, txid)),
       h(
         'div',
         { class: 'actions stack' },
-        button('Back to wallet', () => ctx.go('home'), 'btn primary big'),
-        h('button', { type: 'button', class: 'btn', onclick: async () => toast((await copyText(txid)) ? 'Transaction id copied.' : 'Copy failed: select it and copy.') }, icon('copy'), ' Copy transaction id'),
-        button('View details', () => ctx.go('tx', { txid }), 'btn ghost'),
+        button(t('paymany.backToWallet'), () => ctx.go('home'), 'btn primary big'),
+        h('button', { type: 'button', class: 'btn', onclick: async () => toast((await copyText(txid)) ? t('home.transactionIdCopied') : t('home.copyFailedSelectIt')) }, icon('copy'), t('paymany.copyTransactionId')),
+        button(t('send.viewDetails'), () => ctx.go('tx', { txid }), 'btn ghost'),
       ),
     );
   };
 
-  append(ctx.main, screenHeader(w.watchOnly ? 'Prepare a payment' : 'Send', undefined, { label: 'Home', onClick: () => ctx.go('home') }), box);
+  append(ctx.main, screenHeader(w.watchOnly ? t('send.prepareAPayment') : t('home.send'), undefined, { label: t('home.home'), onClick: () => ctx.go('home') }), box);
   const resume = typeof ctx.params.resume === 'string' ? ctx.params.resume : undefined;
   if (resume) {
     try {
@@ -637,13 +638,13 @@ export function sendView(ctx: ViewCtx): void {
  * leaves the wallet. Same numbers as the rows (they come from the same review).
  */
 export function reviewSentence(r: Review, quote?: Parameters<typeof fiatText>[1]): HTMLElement {
-  const to = r.toSelf ? 'one of your own addresses' : shortAddress(r.recipient);
+  const to = r.toSelf ? t('send.oneOfYourOwn') : shortAddress(r.recipient);
   const fiat = fiatText(r.total, quote);
-  const what = r.mode === 'sweep' ? `everything you can spend, ${doge(r.recipientGets)},` : doge(r.recipientGets);
+  const what = r.mode === 'sweep' ? t('send.everythingYouCanSpend', { amount: doge(r.recipientGets) }) : doge(r.recipientGets);
   return h(
     'p',
     { class: 'review-sentence', id: 'review-sentence' },
-    `You are sending ${what} to ${to}. The network fee is ${doge(r.fee)}${r.mode === 'subtract-fee' ? ', taken from the amount' : ''}, so ${doge(r.total)}${fiat ? ` (about ${fiat})` : ''} leaves your wallet.`,
+    t('send.youAreSendingTo', { what, to, amount: doge(r.fee), v: r.mode === 'subtract-fee' ? t('send.takenFromTheAmount') : '', amount2: doge(r.total), v2: fiat ? t('send.about', { fiat }) : '' }),
   );
 }
 
@@ -653,8 +654,8 @@ export function reviewSentence(r: Review, quote?: Parameters<typeof fiatText>[1]
  * view when the camera cannot be opened.
  */
 function linkField(ctx: ViewCtx, use: (text: string) => string | undefined, id: string): HTMLElement {
-  const input = h('input', { type: 'text', id, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'mono', inputmode: 'url', placeholder: 'dogecoin:...' }) as HTMLInputElement;
-  const f = field('Paste the payment link', input, 'A dogecoin: link from a shop or a friend. Its address, amount and label are filled in for you.');
+  const input = h('input', { type: 'text', id, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', class: 'mono', inputmode: 'url', placeholder: 'dogecoin:...' }) as HTMLInputElement; // i18n-ignore (a payment-link example)
+  const f = field(t('send.pasteThePaymentLink'), input, t('send.aDogecoinLinkFrom'));
   const tryIt = (text: string) => {
     if (!text.trim()) return;
     const err = use(text);
@@ -676,9 +677,9 @@ function linkField(ctx: ViewCtx, use: (text: string) => string | undefined, id: 
       input.value = await ctx.env.readClipboard();
       tryIt(input.value);
     } catch {
-      toast('Paste was not allowed. Long-press the field and paste.', 'warn');
+      toast(t('send.pasteWasNotAllowed'), 'warn');
     }
-  } }, input.value ? 'Use' : 'Paste'));
+  } }, input.value ? t('send.use') : t('send.paste')));
   f.wrap.insertBefore(row, f.error);
   return h('div', { class: 'card link-card' }, f.wrap);
 }
@@ -697,21 +698,21 @@ function openScanner(ctx: ViewCtx, Detector: BarcodeDetectorCtor, use: (text: st
   let detector: InstanceType<BarcodeDetectorCtor> | undefined;
   const video = h('video', { class: 'scan-video', playsinline: true, muted: true, autoplay: true, 'aria-hidden': 'true' }) as HTMLVideoElement;
   video.muted = true;
-  const statusLine = h('p', { class: 'scan-status', role: 'status', 'aria-live': 'polite' }, 'Opening the camera...');
-  const torchBtn = h('button', { type: 'button', class: 'btn scan-torch', 'aria-pressed': 'false', hidden: true }, icon('sun'), h('span', {}, 'Light')) as HTMLButtonElement;
-  const cancel = h('button', { type: 'button', class: 'btn scan-cancel' }, 'Cancel') as HTMLButtonElement;
+  const statusLine = h('p', { class: 'scan-status', role: 'status', 'aria-live': 'polite' }, t('send.openingTheCamera'));
+  const torchBtn = h('button', { type: 'button', class: 'btn scan-torch', 'aria-pressed': 'false', hidden: true }, icon('sun'), h('span', {}, t('send.light'))) as HTMLButtonElement;
+  const cancel = h('button', { type: 'button', class: 'btn scan-cancel' }, t('start.cancel')) as HTMLButtonElement;
   const fallback = h('div', { class: 'scan-fallback', hidden: true });
   const view = h(
     'div',
     { class: 'scan-view', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'scan-h' },
     h('div', { class: 'scan-stage' }, video, h('div', { class: 'scan-frame', 'aria-hidden': 'true' }, h('i', { class: 'c tl' }), h('i', { class: 'c tr' }), h('i', { class: 'c bl' }), h('i', { class: 'c br' }))),
-    h('div', { class: 'scan-panel' }, h('h2', { id: 'scan-h' }, 'Scan a payment code'), statusLine, fallback, h('div', { class: 'scan-actions' }, torchBtn, cancel)),
+    h('div', { class: 'scan-panel' }, h('h2', { id: 'scan-h' }, t('send.scanAPaymentCode')), statusLine, fallback, h('div', { class: 'scan-actions' }, torchBtn, cancel)),
   );
   const stop = () => {
     if (stopped) return;
     stopped = true;
     clearTimeout(timer);
-    for (const t of stream?.getTracks() ?? []) t.stop();
+    for (const tq of stream?.getTracks() ?? []) tq.stop();
     stream = undefined;
     video.srcObject = null;
     view.remove();
@@ -761,22 +762,22 @@ function openScanner(ctx: ViewCtx, Detector: BarcodeDetectorCtor, use: (text: st
         const f = file.files?.[0];
         file.value = '';
         if (!f) return;
-        statusLine.textContent = 'Reading the photo...';
+        statusLine.textContent = t('send.readingThePhoto');
         try {
           const bmp = await createImageBitmap(f);
           const codes = await detector!.detect(bmp);
           bmp.close?.();
           const text = codes[0]?.rawValue;
-          if (!text) statusLine.textContent = 'No QR code was found in that photo. Try a sharper, closer photo.';
+          if (!text) statusLine.textContent = t('send.noQrCodeWas');
           else found(text);
         } catch {
-          statusLine.textContent = 'That photo could not be read. Try another one, or paste the payment link.';
+          statusLine.textContent = t('send.thatPhotoCouldNot');
         }
       });
-      fallback.append(h('label', { for: 'scan-photo', class: 'btn primary big scan-photo' }, icon('file'), h('span', {}, 'Choose a photo of the code')), file);
+      fallback.append(h('label', { for: 'scan-photo', class: 'btn primary big scan-photo' }, icon('file'), h('span', {}, t('send.chooseAPhotoOf'))), file);
     }
-    fallback.append(linkField(ctx, (t) => {
-      const err = use(t);
+    fallback.append(linkField(ctx, (tq) => {
+      const err = use(tq);
       if (err === undefined) stop();
       return err;
     }, 'scan-link'));
@@ -818,17 +819,17 @@ function openScanner(ctx: ViewCtx, Detector: BarcodeDetectorCtor, use: (text: st
     detector = undefined;
   }
   if (!detector) {
-    showFallback('This browser cannot read QR codes.');
+    showFallback(t('send.thisBrowserCannotRead'));
     return stop;
   }
   if (!ctx.env.getCamera) {
-    showFallback('No camera is available here.');
+    showFallback(t('send.noCameraIsAvailable'));
     return stop;
   }
   void ctx.env.getCamera().then(
     async (s) => {
       if (stopped) {
-        for (const t of s.getTracks()) t.stop();
+        for (const tq of s.getTracks()) tq.stop();
         return;
       }
       stream = s;
@@ -841,13 +842,13 @@ function openScanner(ctx: ViewCtx, Detector: BarcodeDetectorCtor, use: (text: st
       } catch {
         /* autoplay of a muted camera stream is allowed; detection still runs on frames */
       }
-      statusLine.textContent = 'Point the camera at the QR code.';
+      statusLine.textContent = t('send.pointTheCameraAt');
       void tick();
     },
     (e: unknown) => {
       if (stopped) return;
       const name = (e as { name?: string } | null)?.name;
-      showFallback(name === 'NotAllowedError' ? 'Camera access was not allowed.' : 'The camera could not be opened.');
+      showFallback(name === 'NotAllowedError' ? t('send.cameraAccessWasNot') : t('send.theCameraCouldNot'));
     },
   );
   return stop;

@@ -19,6 +19,7 @@ import type { Transaction as BackendTx, TxStatus } from '@dogejs/backends';
 import { scriptToAddress, type Network, type Transaction as CoreTx } from '@dogejs/core';
 import { fromHex, toHex } from './bytes.js';
 import { outpointKey } from './utxos.js';
+import { t } from './i18n.js';
 
 /** Inputs (outpoints) and outputs (value, script hex) of one transaction. */
 export interface TxShape {
@@ -54,7 +55,7 @@ function addressOf(scriptHex: string, network: Network): string {
   try {
     return scriptToAddress(fromHex(scriptHex), network);
   } catch {
-    return '(non-standard output)';
+    return t('history.nonStandardOutput');
   }
 }
 

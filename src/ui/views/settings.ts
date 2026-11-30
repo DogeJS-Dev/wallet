@@ -1,6 +1,6 @@
 /** More / Settings (a grouped list with detail pages), mainnet switch, watch-only export, remove, and About. */
 
-import { isPublicUrl, pausedText, PUBLIC_SERVICE_NAME } from '../../lib/public-service.js';
+import { isPublicUrl, pausedText, publicServiceName } from '../../lib/public-service.js';
 import type { BudgetStatus } from '@dogejs/backends';
 import { AUTO_LOCK_CHOICES, MAINNET_CONFIRM_PHRASE, enableMainnet, useTestnet } from '../../lib/settings.js';
 import { KDF_ITERATIONS, PIN_KDF_ITERATIONS } from '../../lib/vault.js';
@@ -14,19 +14,23 @@ import { qrSvg } from './receive.js';
 import { FIAT_CURRENCIES, RATE_ORIGIN, RATE_SOURCE, readFiat } from '../../lib/display.js';
 import { deviceFactsRows } from './storage.js';
 import { protection } from '../../lib/durability.js';
+import { chosenLocale, languageInfo, fmtNum, lazy, t, tEn } from '../../lib/i18n.js';
 
-export const WIPE_PHRASE = 'delete this wallet';
+/** The words typed to delete the wallet: in the chosen language; the English words are always accepted too. */
+export const wipePhrase = (): string => t('more.deleteThisWallet');
+const normPhrase = (x: string): string => x.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+export const isWipePhrase = (typed: string): boolean => [wipePhrase(), tEn('more.deleteThisWallet')].some((w) => normPhrase(typed) === normPhrase(w));
 
 function healthChip(e: EndpointHealth): HTMLElement {
   switch (e.state) {
     case 'ok':
-      return chip(e.lastOk ? `OK, checked ${timeText(e.lastOk)}` : 'OK', 'ok');
+      return chip(e.lastOk ? t('more.okChecked', { time: timeText(e.lastOk) }) : 'OK', 'ok');
     case 'error':
-      return chip(`Failing${e.lastOk ? `, last OK ${timeText(e.lastOk)}` : ''}`, 'wait');
+      return chip(t('more.failing', { v: e.lastOk ? t('more.lastOk', { time: timeText(e.lastOk) }) : '' }), 'wait');
     case 'wrong-network':
-      return chip(`Wrong network${e.network ? `: ${e.network}` : ''}`, 'bad');
+      return chip(t('more.wrongNetwork', { v: e.network ? `: ${e.network}` : '' }), 'bad');
     default:
-      return chip('Not checked yet', 'info');
+      return chip(t('more.notCheckedYet'), 'info');
   }
 }
 
@@ -35,7 +39,7 @@ function section(id: string, title: string, ...children: (Node | null)[]): HTMLE
 }
 
 type SectionId = 'network' | 'servers' | 'verify' | 'lock' | 'security' | 'display' | 'device';
-const SECTION_TITLES: Record<SectionId, string> = { network: 'Network', servers: 'Servers', verify: 'Confirmation checks', lock: 'PIN and password', security: 'Auto-lock', display: 'Display', device: 'This device' };
+const SECTION_TITLES: Record<SectionId, string> = lazy(() => ({ network: t('ledger.network2'), servers: t('home.servers'), verify: t('more.confirmationChecks'), lock: t('more.pinAndPassword'), security: t('more.autoLock'), display: t('more.display'), device: t('more.thisDevice') }));
 
 export function settingsView(ctx: ViewCtx): void {
   const w = ctx.wallet;
@@ -46,50 +50,52 @@ export function settingsView(ctx: ViewCtx): void {
   const open = (section: SectionId) => () => ctx.go('settings', { section });
   append(
     ctx.main,
-    screenHeader('More'),
+    screenHeader(t('app.more')),
     // 0.7.0: first, with a dot, until the backup is done.
     w.canSign && w.backupPending
-      ? listGroup(null, listRow('Back up your wallet', () => ctx.go('backup'), { icon: 'shield', value: h('span', { class: 'row-dot', 'aria-label': 'Not done yet' }), id: 'row-backup' }))
+      ? listGroup(null, listRow(t('home.backUpYourWallet'), () => ctx.go('backup'), { icon: 'shield', value: h('span', { class: 'row-dot', 'aria-label': t('more.notDoneYet') }), id: 'row-backup' }))
       : null,
     listGroup(
-      'Tools',
+      t('more.tools'),
       // 0.9.0: batch payouts (one transaction). Shown on a Ledger too: the screen says why it is not available there.
-      w.watchOnly && !w.hardware ? null : listRow('Pay many', () => ctx.go('paymany'), { icon: 'people', id: 'row-paymany' }),
-      w.canSign ? listRow('Sign a message', () => ctx.go('sign'), { icon: 'sign' }) : null,
-      listRow('Transaction file', () => ctx.go('txfile'), { icon: 'file' }),
-      w.hardware && w.accountPath !== `m/44'/${w.network.bip44CoinType}'/0'` ? null : listRow('Watch-only export', () => ctx.go('xpub'), { icon: 'eye' }),
+      w.watchOnly && !w.hardware ? null : listRow(t('paymany.payMany'), () => ctx.go('paymany'), { icon: 'people', id: 'row-paymany' }),
+      w.canSign ? listRow(t('more.signAMessage'), () => ctx.go('sign'), { icon: 'sign' }) : null,
+      listRow(t('more.transactionFile'), () => ctx.go('txfile'), { icon: 'file' }),
+      w.hardware && w.accountPath !== `m/44'/${w.network.bip44CoinType}'/0'` ? null : listRow(t('more.watchOnlyExport'), () => ctx.go('xpub'), { icon: 'eye' }),
     ),
     listGroup(
-      'Settings',
-      listRow('Network', open('network'), { icon: 'globe', value: s.network === 'mainnet' ? 'Mainnet' : 'Testnet' }),
-      listRow('Servers', open('servers'), { icon: 'server', value: n === 0 ? 'None' : n === 1 ? '1 server' : `${n} servers`, id: 'row-servers' }),
-      listRow('Confirmation checks', open('verify'), { icon: 'badge', value: w.freeService ? 'Not available' : w.verificationAvailable && s.verifyConfirmations ? 'On' : 'Off' }),
-      w.canSign ? listRow('PIN and password', open('lock'), { icon: 'key', value: w.lockMethod === 'pin' ? 'PIN' : 'Password', id: 'row-lock' }) : null,
-      w.canSign ? listRow('Auto-lock', open('security'), { icon: 'lock', value: `${s.autoLockMinutes} min` }) : null,
-      listRow('Display', open('display'), { icon: 'eye', value: ctx.app.fiat ?? (ctx.app.hideBalance ? 'Hidden' : ''), id: 'row-display' }),
-      listRow('This device', open('device'), { icon: 'phone', value: protection(ctx.app.device()) === 'protected' ? 'Protected' : protection(ctx.app.device()) === 'not-protected' ? 'Not protected' : '', id: 'row-device' }),
-      listRow('Hardware wallet (beta)', () => ctx.go('hardware'), { icon: 'usb', value: s.hardwareWallet ? 'On' : 'Off', id: 'row-hardware' }),
+      t('more.settings'),
+      listRow(t('ledger.network2'), open('network'), { icon: 'globe', value: s.network === 'mainnet' ? t('app.mainnet') : t('app.testnet') }),
+      listRow(t('home.servers'), open('servers'), { icon: 'server', value: n === 0 ? t('more.none') : t('more.servers', { n }), id: 'row-servers' }),
+      listRow(t('more.confirmationChecks'), open('verify'), { icon: 'badge', value: w.freeService ? t('more.notAvailable') : w.verificationAvailable && s.verifyConfirmations ? t('more.on') : t('more.off') }),
+      w.canSign ? listRow(t('more.pinAndPassword'), open('lock'), { icon: 'key', value: w.lockMethod === 'pin' ? t('more.pin') : t('home.password'), id: 'row-lock' }) : null,
+      w.canSign ? listRow(t('more.autoLock'), open('security'), { icon: 'lock', value: t('more.min', { autoLockMinutes: s.autoLockMinutes }) }) : null,
+      // 0.13.0: Language, shown in its own name.
+      listRow(t('lang.title'), () => ctx.go('language', { from: 'settings' }), { icon: 'globe', value: h('span', { lang: chosenLocale(), dir: languageInfo(chosenLocale())?.rtl ? 'rtl' : 'ltr' }, languageInfo(chosenLocale())?.name ?? 'English'), id: 'row-language' }), // i18n-ignore (a language's own name)
+      listRow(t('more.display'), open('display'), { icon: 'eye', value: ctx.app.fiat ?? (ctx.app.hideBalance ? t('more.hidden') : ''), id: 'row-display' }),
+      listRow(t('more.thisDevice'), open('device'), { icon: 'phone', value: protection(ctx.app.device()) === 'protected' ? t('more.protected') : protection(ctx.app.device()) === 'not-protected' ? t('more.notProtected') : '', id: 'row-device' }),
+      listRow(t('ledger.hardwareWalletBeta'), () => ctx.go('hardware'), { icon: 'usb', value: s.hardwareWallet ? t('more.on') : t('more.off'), id: 'row-hardware' }),
     ),
-    listGroup(null, listRow('About this wallet', () => ctx.go('about'), { icon: 'info' })),
-    listGroup(null, listRow(w.hardware ? 'Remove the Ledger account' : w.watchOnly ? 'Remove watch-only wallet' : 'Remove this wallet', () => ctx.go('wipe'), { icon: 'trash', danger: true })),
+    listGroup(null, listRow(t('home.aboutThisWallet'), () => ctx.go('about'), { icon: 'info' })),
+    listGroup(null, listRow(w.hardware ? t('ledger.removeTheLedgerAccount') : w.watchOnly ? t('more.removeWatchOnlyWallet') : t('more.removeThisWallet'), () => ctx.go('wipe'), { icon: 'trash', danger: true })),
   );
 }
 
 function settingsSection(ctx: ViewCtx, id: SectionId): void {
   const w = ctx.wallet;
   const s = w.settings;
-  const back = { label: 'More', onClick: () => ctx.go('settings') };
+  const back = { label: t('app.more'), onClick: () => ctx.go('settings') };
   const body: (Node | null)[] = [];
   if (id === 'network') {
     body.push(
-      h('p', {}, s.network === 'mainnet' ? 'This wallet uses the main Dogecoin network.' : 'This wallet uses the Dogecoin test network. Test coins are free, so it is the place to try things out.'),
-      h('p', { class: 'small muted' }, "Each network has its own account, servers and history. Mainnet uses the account m/44'/3'/0'."),
+      h('p', {}, s.network === 'mainnet' ? t('more.thisWalletUsesThe2') : t('more.thisWalletUsesThe')),
+      h('p', { class: 'small muted' }, t('more.eachNetworkHasIts')),
       h(
         'div',
         { class: 'actions' },
         s.network === 'testnet'
-          ? button('Switch to mainnet', () => ctx.go('mainnet'), 'btn')
-          : button('Switch back to testnet', async () => {
+          ? button(t('start.switchToMainnet'), () => ctx.go('mainnet'), 'btn')
+          : button(t('more.switchBackToTestnet'), async () => {
               await w.saveSettings(useTestnet(w.settings));
               ctx.env.reload();
             }, 'btn'),
@@ -100,10 +106,10 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
     const serverList = h('ul', { class: 'server-list' });
     const drawServers = () => {
       clear(serverList);
-      const eps: EndpointHealth[] = w.snapshot.endpoints.length ? w.snapshot.endpoints : s.endpoints[s.network].map((url, i) => ({ url, label: `Server ${i + 1}`, state: 'unknown' as const }));
+      const eps: EndpointHealth[] = w.snapshot.endpoints.length ? w.snapshot.endpoints : s.endpoints[s.network].map((url, i) => ({ url, label: t('more.server', { v: i + 1 }), state: 'unknown' as const }));
       for (const e of eps) {
         const free = isPublicUrl(e.url);
-        serverList.append(h('li', {}, h('span', { class: `srv-dot ${e.state}`, 'aria-hidden': 'true' }), h('div', { class: 'srv-main' }, free ? h('span', { class: 'srv-name' }, PUBLIC_SERVICE_NAME) : null, h('span', { class: 'mono small srv-url' }, e.url), healthChip(e), e.lastError ? h('p', { class: 'small muted' }, e.lastError) : null)));
+        serverList.append(h('li', {}, h('span', { class: `srv-dot ${e.state}`, 'aria-hidden': 'true' }), h('div', { class: 'srv-main' }, free ? h('span', { class: 'srv-name' }, publicServiceName()) : null, h('span', { class: 'mono small srv-url' }, e.url), healthChip(e), e.lastError ? h('p', { class: 'small muted' }, e.lastError) : null)));
       }
       // 0.10.0: the free service's hourly allowance, quietly.
       const b = w.publicBudget();
@@ -113,59 +119,59 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
     drawServers();
     ctx.onLeave(w.subscribe(drawServers));
     body.push(
-      n ? serverList : h('p', {}, 'No server yet. The wallet needs one to show balances and send.'),
-      n > 1 ? h('p', { class: 'small muted' }, s.quorum[s.network] >= 2 ? `${s.quorum[s.network]} of ${n} must agree on your addresses, coins and history. If they disagree, sending stops until they agree.` : 'Agreement is off: the first server that answers is used.') : null,
-      h('p', { class: 'small muted' }, 'Each server is checked to be on this network before it is used.'),
-      w.freeService ? h('p', { class: 'small muted' }, 'The service sees the addresses you look up. Confirmations are as it reports them: it sends no block headers to check.') : null,
+      n ? serverList : h('p', {}, t('more.noServerYetThe')),
+      n > 1 ? h('p', { class: 'small muted' }, s.quorum[s.network] >= 2 ? t('more.ofMustAgreeOn', { v: s.quorum[s.network], num: n }) : t('more.agreementIsOffThe')) : null,
+      h('p', { class: 'small muted' }, t('more.eachServerIsChecked')),
+      w.freeService ? h('p', { class: 'small muted' }, t('more.theServiceSeesThe')) : null,
       budgetLine,
-      h('div', { class: 'actions' }, button(n ? 'Change servers' : 'Add a server', () => ctx.go('endpoint'), 'btn')),
+      h('div', { class: 'actions' }, button(n ? t('home.changeServers') : t('paymany.addAServer'), () => ctx.go('endpoint'), 'btn')),
     );
   } else if (id === 'verify') {
     const verifyBox = h('input', { type: 'checkbox', id: 'verify-on' }) as HTMLInputElement;
     verifyBox.checked = s.verifyConfirmations;
     body.push(
-      h('p', {}, 'When your server reports a confirmation, this device checks the proof itself: the merkle proof, the block header and the proof of work of the next blocks.'),
+      h('p', {}, t('more.whenYourServerReports')),
       w.freeService
-        ? h('p', { class: 'small', id: 'verify-free' }, 'Not available with the free public service: it sends no block headers, so confirmations show as reported by the server.')
+        ? h('p', { class: 'small', id: 'verify-free' }, t('more.notAvailableWithThe'))
         : w.verificationAvailable
-          ? h('div', { class: 'check' }, verifyBox, h('label', { for: 'verify-on' }, 'Check confirmations on this device'))
-          : h('p', { class: 'small' }, 'This browser cannot run the check (no Web Worker support).'),
-      h('p', { class: 'small muted' }, `Rules: ${RULES_LABEL[rulesFor(s.network)]}. A few block headers are downloaded per payment, within fixed limits.`),
+          ? h('div', { class: 'check' }, verifyBox, h('label', { for: 'verify-on' }, t('more.checkConfirmationsOnThis')))
+          : h('p', { class: 'small' }, t('more.thisBrowserCannotRun')),
+      h('p', { class: 'small muted' }, t('more.rulesAFewBlock', { v: RULES_LABEL[rulesFor(s.network)] })),
       h(
         'div',
         { class: 'actions' },
         w.verificationAvailable && !w.freeService
-          ? button('Save', async () => {
+          ? button(t('more.save'), async () => {
               await w.saveSettings({ ...w.settings, verifyConfirmations: verifyBox.checked });
-              toast(verifyBox.checked ? 'Confirmation checks are on.' : 'Confirmation checks are off. Confirmations are as your server reports them.');
+              toast(verifyBox.checked ? t('more.confirmationChecksAreOn') : t('more.confirmationChecksAreOff'));
               if (verifyBox.checked && w.unlocked) void w.refresh();
             }, 'btn primary')
           : null,
-        h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('verify') }, 'How it works'),
+        h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('verify') }, t('more.howItWorks')),
       ),
     );
   } else if (id === 'lock') {
     const pin = w.lockMethod === 'pin';
     body.push(
-      h('p', {}, pin ? 'The wallet opens with a 6-digit PIN on this device.' : 'The wallet opens with a password on this device.'),
+      h('p', {}, pin ? t('more.theWalletOpensWith2') : t('more.theWalletOpensWith')),
       h(
         'div',
         { class: 'actions' },
-        pin ? button('Change PIN', () => ctx.go('lock', { action: 'change-pin' }), 'btn') : button('Switch to a PIN', () => ctx.go('lock', { action: 'to-pin' }), 'btn'),
-        pin ? button('Switch to a password', () => ctx.go('lock', { action: 'to-password' }), 'btn') : button('Change password', () => ctx.go('lock', { action: 'change-password' }), 'btn'),
+        pin ? button(t('lock.changePin'), () => ctx.go('lock', { action: 'change-pin' }), 'btn') : button(t('lock.switchToAPin'), () => ctx.go('lock', { action: 'to-pin' }), 'btn'),
+        pin ? button(t('lock.switchToAPassword'), () => ctx.go('lock', { action: 'to-password' }), 'btn') : button(t('lock.changePassword'), () => ctx.go('lock', { action: 'change-password' }), 'btn'),
       ),
       h('p', { class: 'small muted' }, pin
-        ? 'A PIN keeps other people who use this device out. For stronger protection, use a password. After 5 wrong PINs the wallet waits before the next try: 1 minute, then 5 minutes, 30 minutes and 2 hours. Nothing is erased.'
-        : 'A long password protects the wallet even if someone copies this browser\'s data. A PIN is quicker to type.'),
+        ? t('more.aPinKeepsOther')
+        : t('more.aLongPasswordProtects')),
     );
   } else if (id === 'display') {
     // 0.11.0: "Hide balance" and the optional value in a currency (off until chosen).
     const hideBox = h('input', { type: 'checkbox', id: 'hide-bal-set' }) as HTMLInputElement;
     hideBox.checked = ctx.app.hideBalance;
     const curSel = h('select', { id: 'fiat-sel' }) as HTMLSelectElement;
-    curSel.append(h('option', { value: '' }, 'Off'), ...FIAT_CURRENCIES.map((c) => h('option', { value: c }, c)));
+    curSel.append(h('option', { value: '' }, t('more.off')), ...FIAT_CURRENCIES.map((c) => h('option', { value: c }, c)));
     curSel.value = ctx.app.fiat ?? '';
-    const curField = field('Show the value in', curSel, `Off by default. When on, the rate comes from ${RATE_SOURCE}, asked at most once a minute; it sees your IP address, never your addresses. Payments are always in DOGE.`);
+    const curField = field(t('more.showTheValueIn'), curSel, t('more.offByDefaultWhen', { RATE_SOURCE }));
     const bigBox = h('input', { type: 'checkbox', id: 'text-large-set' }) as HTMLInputElement;
     bigBox.checked = ctx.app.textLarge;
     const conBox = h('input', { type: 'checkbox', id: 'contrast-set' }) as HTMLInputElement;
@@ -179,59 +185,59 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
     conBox.addEventListener('change', preview);
     ctx.onLeave(() => ctx.app.applyDisplay());
     body.push(
-      h('div', { class: 'check' }, hideBox, h('label', { for: 'hide-bal-set' }, 'Hide the balance on Home (tap the eye to show it)')),
+      h('div', { class: 'check' }, hideBox, h('label', { for: 'hide-bal-set' }, t('more.hideTheBalanceOn'))),
       curField.wrap,
-      h('div', { class: 'check' }, bigBox, h('label', { for: 'text-large-set' }, 'Larger text')),
-      h('div', { class: 'check' }, conBox, h('label', { for: 'contrast-set' }, 'Stronger contrast (darker text and borders)')),
-      h('div', { class: 'actions' }, button('Save', async () => {
+      h('div', { class: 'check' }, bigBox, h('label', { for: 'text-large-set' }, t('more.largerText'))),
+      h('div', { class: 'check' }, conBox, h('label', { for: 'contrast-set' }, t('more.strongerContrastDarkerText'))),
+      h('div', { class: 'actions' }, button(t('more.save'), async () => {
         await ctx.app.setDisplayOptions({ textLarge: bigBox.checked, contrastMore: conBox.checked });
         await ctx.app.setHideBalance(hideBox.checked);
         const cur = readFiat(curSel.value);
         await ctx.app.setFiat(cur);
         // The page's connection list was fixed at start; adding the rate source needs a reload.
         if (cur && !ctx.env.canConnect([RATE_ORIGIN])) {
-          toast('Saved. The app reloads to allow the rate source. Unlock again afterwards.');
+          toast(t('more.savedTheAppReloads'));
           ctx.env.reload();
           return;
         }
-        toast('Display saved.');
+        toast(t('more.displaySaved'));
         ctx.go('settings');
       }, 'btn primary')),
-      h('p', { class: 'small muted' }, "The app follows your system's light or dark setting, text size and contrast setting."),
+      h('p', { class: 'small muted' }, t('more.theAppFollowsYour')),
     );
   } else if (id === 'security') {
     const lockSel = h('select', {}) as HTMLSelectElement;
-    for (const m of AUTO_LOCK_CHOICES) lockSel.append(h('option', { value: String(m) }, `${m} minute${m === 1 ? '' : 's'}`));
+    for (const m of AUTO_LOCK_CHOICES) lockSel.append(h('option', { value: String(m) }, t('more.minutes', { n: m })));
     lockSel.value = String(s.autoLockMinutes);
-    const lockField = field('Lock after no activity for', lockSel);
+    const lockField = field(t('more.lockAfterNoActivity'), lockSel);
     const hide = h('input', { type: 'checkbox', id: 'lock-hide' }) as HTMLInputElement;
     hide.checked = s.lockOnHide;
     body.push(
-      h('p', {}, 'Locking clears the keys from memory. To open the wallet again you enter your PIN or password; your balance and history stay.'),
+      h('p', {}, t('more.lockingClearsTheKeys')),
       lockField.wrap,
-      h('div', { class: 'check' }, hide, h('label', { for: 'lock-hide' }, 'Lock as soon as the app is hidden (tab switched, phone locked)')),
-      h('p', { class: 'small muted' }, 'Shorter is safer if others use this device. Locking when hidden is recommended on a phone: someone who picks it up finds the wallet locked.'),
-      h('div', { class: 'actions' }, button('Save', async () => {
+      h('div', { class: 'check' }, hide, h('label', { for: 'lock-hide' }, t('more.lockAsSoonAs'))),
+      h('p', { class: 'small muted' }, t('more.shorterIsSaferIf')),
+      h('div', { class: 'actions' }, button(t('more.save'), async () => {
         await w.saveSettings({ ...w.settings, autoLockMinutes: Number(lockSel.value), lockOnHide: hide.checked });
         ctx.app.reconfigureAutoLock();
-        toast('Auto-lock saved.');
+        toast(t('more.autoLockSaved'));
       }, 'btn primary')),
     );
   } else {
     // 0.12.0: where the wallet is kept and whether the browser promised to keep it, in plain words.
     const factsBox = h('div', {}, deviceFactsRows(ctx));
-    const again = button('Ask the browser to keep it', async () => {
+    const again = button(t('more.askTheBrowserTo'), async () => {
       again.disabled = true;
       await ctx.app.checkStorage();
       factsBox.replaceChildren(deviceFactsRows(ctx));
       again.disabled = false;
-      toast(ctx.app.storagePersisted ? 'The browser will keep the wallet\'s data.' : 'The browser did not promise to keep it. Keep your recovery phrase safe.', ctx.app.storagePersisted ? 'ok' : 'warn');
+      toast(ctx.app.storagePersisted ? t('more.theBrowserWillKeep') : t('more.theBrowserDidNot'), ctx.app.storagePersisted ? 'ok' : 'warn');
     }, 'btn small');
     again.id = 'storage-ask';
     body.push(
       factsBox,
-      h('div', { class: 'actions' }, ctx.app.storagePersisted ? null : again, h('button', { type: 'button', class: 'linkish', id: 'storage-explain', onclick: () => ctx.go('storage') }, 'Where is my wallet kept?')),
-      h('p', { class: 'small muted' }, 'Your recovery phrase is the backup that does not depend on this device.'),
+      h('div', { class: 'actions' }, ctx.app.storagePersisted ? null : again, h('button', { type: 'button', class: 'linkish', id: 'storage-explain', onclick: () => ctx.go('storage') }, t('start.whereIsMyWallet'))),
+      h('p', { class: 'small muted' }, t('more.yourRecoveryPhraseIs2')),
     );
   }
   append(ctx.main, screenHeader(SECTION_TITLES[id], undefined, back), section(id, SECTION_TITLES[id], ...body));
@@ -240,13 +246,13 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
 
 export function mainnetView(ctx: ViewCtx): void {
   const w = ctx.wallet;
-  const input = field(`Type ${MAINNET_CONFIRM_PHRASE}`, h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' }) as HTMLInputElement);
+  const input = field(t('more.type2', { MAINNET_CONFIRM_PHRASE }), h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' }) as HTMLInputElement);
   const backTo = () => (w.unlocked ? ctx.go('settings', { section: 'network' }) : ctx.go(w.hasVault ? 'unlock' : 'watch'));
   append(
     ctx.main,
-    screenHeader('Switch to mainnet', undefined, { label: 'Back', onClick: backTo }),
-    h('p', { class: 'lead' }, `You are switching to the main Dogecoin network. Coins here have real value. Type ${MAINNET_CONFIRM_PHRASE} to continue.`),
-    h('p', { class: 'help-line' }, "Mainnet has its own account (m/44'/3'/0'), servers and history. The wallet locks and reloads, and you can switch back at any time."),
+    screenHeader(t('start.switchToMainnet'), undefined, { label: t('ledger.back'), onClick: backTo }),
+    h('p', { class: 'lead' }, t('more.youAreSwitchingTo', { MAINNET_CONFIRM_PHRASE })),
+    h('p', { class: 'help-line' }, t('more.mainnetHasItsOwn')),
     h(
       'form',
       {
@@ -261,7 +267,7 @@ export function mainnetView(ctx: ViewCtx): void {
         },
       },
       input.wrap,
-      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, 'Switch to mainnet')),
+      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, t('start.switchToMainnet'))),
     ),
   );
 }
@@ -272,51 +278,51 @@ export function xpubView(ctx: ViewCtx): void {
   if (w.receiveBlocked) {
     append(
       ctx.main,
-      screenHeader('Watch-only export', undefined, { label: 'More', onClick: () => ctx.go('settings') }),
-      h('div', { class: 'card' }, h('h2', {}, 'Back up first'), h('p', {}, 'On mainnet, this wallet shares its addresses only after the recovery phrase is backed up.'), h('div', { class: 'actions' }, button('Back up now', () => ctx.go('backup'), 'btn primary'))),
+      screenHeader(t('more.watchOnlyExport'), undefined, { label: t('app.more'), onClick: () => ctx.go('settings') }),
+      h('div', { class: 'card' }, h('h2', {}, t('receive.backUpFirst')), h('p', {}, t('more.onMainnetThisWallet')), h('div', { class: 'actions' }, button(t('home.backUpNow'), () => ctx.go('backup'), 'btn primary'))),
     );
     return;
   }
   const xpub = w.xpub();
   append(
     ctx.main,
-    screenHeader('Watch-only export', undefined, { label: 'More', onClick: () => ctx.go('settings') }),
-    h('p', { class: 'lead' }, 'Share the public part of this account with another device or program. It can then show your balance and prepare payments, but not spend.'),
+    screenHeader(t('more.watchOnlyExport'), undefined, { label: t('app.more'), onClick: () => ctx.go('settings') }),
+    h('p', { class: 'lead' }, t('more.shareThePublicPart')),
     h(
       'div',
       { class: 'card' },
-      h('h2', {}, 'Watch-only file'),
-      h('p', { class: 'small muted' }, 'For another copy of this wallet ("Set up watch-only from a file") or DogeJS tools. It holds the account public key, the network and the address counters, with a checksum.'),
+      h('h2', {}, t('start.watchOnlyFile')),
+      h('p', { class: 'small muted' }, t('more.forAnotherCopyOf')),
       h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn primary', onclick: () => {
         const name = `dogejs-watch-only-${w.settings.network}.json`;
-        toast(saveFile(name, w.exportWatchOnly()) ? `Saved ${name}.` : 'The file could not be saved.');
-      } }, icon('file'), ' Save watch-only file')),
+        toast(saveFile(name, w.exportWatchOnly()) ? t('home.saved', { name }) : t('home.theFileCouldNot'));
+      } }, icon('file'), t('more.saveWatchOnlyFile'))),
     ),
     h(
       'div',
       { class: 'card' },
-      h('h2', {}, 'Account xpub'),
-      h('p', { class: 'small muted' }, `Path ${w.account.path}, P2PKH addresses, receive chain 0 and change chain 1, gap limit ${GAP_LIMIT}.`),
-      h('div', { class: 'qr-box' }, qrSvg(xpub, 'QR code of the account xpub')),
+      h('h2', {}, t('more.accountXpub')),
+      h('p', { class: 'small muted' }, t('more.pathP2pkhAddressesReceive', { path: w.account.path, GAP_LIMIT })),
+      h('div', { class: 'qr-box' }, qrSvg(xpub, t('more.qrCodeOfThe'))),
       h('p', { class: 'mono xpub' }, xpub),
-      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: async () => toast((await copyText(xpub)) ? 'xpub copied.' : 'Copy failed.') }, icon('copy'), ' Copy xpub')),
+      h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', onclick: async () => toast((await copyText(xpub)) ? t('more.xpubCopied') : t('home.copyFailed')) }, icon('copy'), t('more.copyXpub'))),
     ),
-    h('p', { class: 'help-line' }, 'Anyone with this key can see all your addresses, balance and history. Share it only with devices and software you trust.'),
+    h('p', { class: 'help-line' }, t('more.anyoneWithThisKey')),
   );
 }
 
 export function wipeView(ctx: ViewCtx): void {
   const w = ctx.wallet;
-  const input = field(`Type: ${WIPE_PHRASE}`, h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement);
+  const input = field(t('more.type', { phrase: wipePhrase() }), h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement);
   append(
     ctx.main,
-    screenHeader(w.hasVault ? 'Remove this wallet' : w.hasLedger ? 'Remove the Ledger account' : 'Remove the watch-only wallet', undefined, { label: 'Back', onClick: () => ctx.go(w.unlocked ? 'settings' : 'unlock') }),
-    h('p', { class: 'lead' }, 'This removes the wallet, its settings and pending payments from this browser. Nothing changes on the network.'),
-    w.hasLedger ? h('p', { class: 'help-line' }, 'Your keys stay on your Ledger. You can connect it again later.') : null,
-    w.hasVault ? h('p', { class: 'help-line' }, 'Your recovery phrase is the only way to restore the wallet afterwards. Have the paper with your words at hand.') : null,
+    screenHeader(w.hasVault ? t('more.removeThisWallet') : w.hasLedger ? t('ledger.removeTheLedgerAccount') : t('more.removeTheWatchOnly'), undefined, { label: t('ledger.back'), onClick: () => ctx.go(w.unlocked ? 'settings' : 'unlock') }),
+    h('p', { class: 'lead' }, t('more.thisRemovesTheWallet')),
+    w.hasLedger ? h('p', { class: 'help-line' }, t('more.yourKeysStayOn')) : null,
+    w.hasVault ? h('p', { class: 'help-line' }, t('more.yourRecoveryPhraseIs')) : null,
     // 0.7.0: a wallet whose phrase was never written down cannot be restored after removal.
     w.backupPending && w.canSign
-      ? h('div', { class: 'note danger', role: 'note' }, h('strong', {}, 'This wallet is not backed up. '), 'Its recovery phrase exists only on this device. If it holds coins, removing it loses them. ', button('Back up first', () => ctx.go('backup'), 'btn small'))
+      ? h('div', { class: 'note danger', role: 'note' }, h('strong', {}, t('more.thisWalletIsNot')), t('more.itsRecoveryPhraseExists'), button(t('receive.backUpFirst'), () => ctx.go('backup'), 'btn small'))
       : null,
     h(
       'form',
@@ -325,51 +331,51 @@ export function wipeView(ctx: ViewCtx): void {
         class: 'card',
         onsubmit: async (e: Event) => {
           e.preventDefault();
-          if (input.control.value.trim().toLowerCase() !== WIPE_PHRASE) return setFieldError(input, `Type exactly: ${WIPE_PHRASE}`);
+          if (!isWipePhrase(input.control.value)) return setFieldError(input, t('more.typeExactly', { phrase: wipePhrase() }));
           await w.wipe();
           ctx.env.reload();
         },
       },
       input.wrap,
-      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn danger big' }, 'Remove wallet')),
+      h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn danger big' }, t('more.removeWallet'))),
     ),
   );
 }
 
 export function aboutView(ctx: ViewCtx): void {
-  const sec = (title: string, ...items: (string | HTMLElement)[]) => h('section', { class: 'card' }, h('h2', {}, title), ...items.map((t) => (typeof t === 'string' ? h('p', {}, t) : t)));
+  const sec = (title: string, ...items: (string | HTMLElement)[]) => h('section', { class: 'card' }, h('h2', {}, title), ...items.map((tq) => (typeof tq === 'string' ? h('p', {}, tq) : tq)));
   append(
     ctx.main,
-    screenHeader('About this wallet', undefined, { label: 'Back', onClick: () => ctx.go(ctx.wallet.unlocked ? 'settings' : ctx.wallet.hasVault || ctx.wallet.hasWatchOnly ? 'unlock' : 'welcome') }),
-    TEST_RULES ? h('p', { class: 'test-build' }, `TEST BUILD: built with --test-rules ${TEST_RULES} for automated tests. Testnet headers are checked against regtest rules.`) : null,
+    screenHeader(t('home.aboutThisWallet'), undefined, { label: t('ledger.back'), onClick: () => ctx.go(ctx.wallet.unlocked ? 'settings' : ctx.wallet.hasVault || ctx.wallet.hasWatchOnly ? 'unlock' : 'welcome') }),
+    TEST_RULES ? h('p', { class: 'test-build' }, t('more.testBuildBuiltWith', { TEST_RULES })) : null,
     sec(
-      'Your keys',
-      "Your 24-word recovery phrase is made on this device from the browser's secure random number generator. Until you back it up, it is kept inside the encrypted vault; after the backup check, only the encrypted seed is stored.",
+      t('more.yourKeys'),
+      t('more.your24WordRecovery'),
       ctx.wallet.lockMethod === 'pin'
-        ? `The seed is encrypted with AES-256-GCM. The key comes from your 6-digit PIN through PBKDF2-SHA-256 with ${PIN_KDF_ITERATIONS.toLocaleString('en-US')} iterations and a random salt, so each guess takes about two seconds on a computer. After 5 wrong PINs the app makes you wait. A PIN has a million possible values: someone who copies this browser's data can try them all on their own hardware, so a password protects better.`
-        : `The seed is encrypted with AES-256-GCM. The key comes from your password through PBKDF2-SHA-256 with ${KDF_ITERATIONS.toLocaleString('en-US')} iterations and a random salt, so each guess at the password is slow.`,
-      'While the wallet is unlocked, the account key is held in memory. Locking clears it, and the wallet locks itself after a few idle minutes.',
-      'Nothing secret is sent anywhere, logged, put in a link or copied to the clipboard. The recovery phrase goes into a file or onto a printer only when you choose "Save a copy" or "Print" on the phrase screen. There is no analytics.',
+        ? t('more.theSeedIsEncrypted2', { iterations: fmtNum(PIN_KDF_ITERATIONS) })
+        : t('more.theSeedIsEncrypted', { iterations: fmtNum(KDF_ITERATIONS) }),
+      t('more.whileTheWalletIs'),
+      t('more.nothingSecretIsSent'),
     ),
     sec(
-      'Your servers',
-      'Balances and history come from the servers you choose. Before a server is used, it must report the same network as the wallet (its genesis block must match).',
-      'Community servers run by volunteers are offered when you connect a server. Each is checked when the screen opens and is used only if you tap "Use this server". A server can see your addresses; it cannot move your coins.',
-      'With two or more servers, they must agree on your addresses, coins and history. If they do not, sending is blocked until they agree.',
-      'Payments are built, checked and signed on this device. Every coin spent is checked against its full previous transaction, and the fee is checked twice, the second time right before signing.',
-      'Confirmation checks: for a confirmed payment, this device checks the merkle proof, the block header and the proof of work of the next few blocks.',
-      h('p', {}, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('verify') }, 'How confirmation checks work')),
+      t('more.yourServers'),
+      t('more.balancesAndHistoryCome'),
+      t('more.communityServersRunBy'),
+      t('more.withTwoOrMore'),
+      t('more.paymentsAreBuiltChecked'),
+      t('more.confirmationChecksForA'),
+      h('p', {}, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('verify') }, t('more.howConfirmationChecksWork'))),
     ),
     sec(
-      'Updates',
-      "The app runs under a strict Content Security Policy (no inline or third-party scripts; network access limited to your servers) and loads its own files with integrity hashes.",
-      'A service worker keeps the installed version. An update installs only when you accept it, after the app shows the new version and its build hash.',
-      'You can compare the build hash below with the published build-info.json, or run a copy you downloaded and checked from your own computer.',
+      t('more.updates'),
+      t('more.theAppRunsUnder'),
+      t('more.aServiceWorkerKeeps'),
+      t('more.youCanCompareThe'),
     ),
     sec(
-      'This build',
-      h('p', { class: 'mono' }, `Version ${ctx.env.version}`),
-      h('p', { class: 'mono build-hash' }, `Build ${ctx.env.buildHash}`),
+      t('more.thisBuild'),
+      h('p', { class: 'mono' }, t('more.version', { version: ctx.env.version })),
+      h('p', { class: 'mono build-hash' }, t('more.build', { buildHash: ctx.env.buildHash })),
     ),
   );
 }
@@ -379,5 +385,5 @@ export function budgetText(b: BudgetStatus, now = Date.now()): string {
   if (b.nextAt > now + 2000) return pausedText(b.nextAt);
   const hour = b.windows.find((x) => x.label === 'hour');
   // 0.12.0: the allowance stays out of sight until it runs low (a quarter left).
-  return hour && hour.remaining * 4 <= hour.max ? `${hour.remaining} of ${hour.max} free requests left this hour. Refreshes may pause soon.` : '';
+  return hour && hour.remaining * 4 <= hour.max ? t('more.ofFreeRequestsLeft', { remaining: hour.remaining, max: hour.max }) : '';
 }

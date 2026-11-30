@@ -7,6 +7,7 @@
 
 import { signMessage, verifyMessage } from '@dogejs/core';
 import { wipe } from './bytes.js';
+import { t } from './i18n.js';
 
 export const MAX_MESSAGE_LENGTH = 4000;
 
@@ -41,13 +42,13 @@ export function previewMessage(message: string): MessagePreview {
   if (message.length > MAX_MESSAGE_LENGTH) throw new RangeError(`The text is longer than ${MAX_MESSAGE_LENGTH} characters.`);
   const warnings: string[] = [];
   const visible = revealInvisible(message);
-  if (visible !== message) warnings.push('The text contains invisible or control characters (shown as \\u{...}). Be careful: what you see elsewhere may not be what you sign.');
-  if (message !== message.trim()) warnings.push('The text starts or ends with spaces or line breaks. They are part of what you sign.');
+  if (visible !== message) warnings.push(t('msg.theTextContainsInvisible'));
+  if (message !== message.trim()) warnings.push(t('msg.theTextStartsOr'));
   if (/\b(transfer|send|pay|withdraw|authori[sz]e|approve|owe|agree)\b/i.test(message)) {
-    warnings.push('The text mentions payments or agreements. A signature proves you approved this text. Only sign it if you mean it.');
+    warnings.push(t('msg.theTextMentionsPayments'));
   }
   if (!/(nonce|challenge|sign in|login|log in|verify|domain|issued)/i.test(message)) {
-    warnings.push('This does not look like a usual sign-in challenge. Only sign text you fully understand and expected to sign.');
+    warnings.push(t('msg.thisDoesNotLook'));
   }
   return { message, visible, lines: message.split('\n').length, bytes: new TextEncoder().encode(message).length, warnings };
 }

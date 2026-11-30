@@ -2,6 +2,7 @@
 
 import { formatDoge, parseDoge } from '@dogejs/core';
 import qrcode from 'qrcode-generator';
+import { t } from './i18n.js';
 
 /** `dogecoin:ADDRESS` with an optional `amount` (canonical DOGE decimal). */
 export function paymentUri(address: string, amountKoinu?: bigint, message?: string): string {
@@ -19,27 +20,27 @@ export const REQUEST_NOTE_MAX = 60;
 /** 0.12.0: the text shared with a payment request ("Please pay 25 DOGE for Lunch: dogecoin:…"). */
 export function requestShareText(uri: string, amountKoinu?: bigint, note?: string): string {
   const n = note ? cleanParam(note).slice(0, REQUEST_NOTE_MAX) : '';
-  const what = amountKoinu !== undefined && amountKoinu > 0n ? `Please pay ${formatDoge(amountKoinu)} DOGE` : 'Please pay me in Dogecoin';
-  return `${what}${n ? ` for ${n}` : ''}: ${uri}`;
+  const what = amountKoinu !== undefined && amountKoinu > 0n ? t('uri.pleasePayDoge', { amount: formatDoge(amountKoinu) }) : t('uri.pleasePayMeIn');
+  return `${what}${n ? t('uri.for', { num: n }) : ''}: ${uri}`;
 }
 
 /** Parses an optional amount field for the receive screen. Empty means "no amount". */
 export function parseOptionalAmount(text: string): { ok: true; koinu?: bigint } | { ok: false; reason: string } {
-  const t = (text ?? '').trim();
-  if (t === '') return { ok: true };
-  if (!/^\d+(\.\d{1,8})?$/.test(t)) return { ok: false, reason: 'Use a number of DOGE with at most 8 decimal places, like 25 or 0.5.' };
+  const tq = (text ?? '').trim();
+  if (tq === '') return { ok: true };
+  if (!/^\d+(\.\d{1,8})?$/.test(tq)) return { ok: false, reason: t('uri.useANumberOf') };
   try {
-    const v = parseDoge(t);
-    return v > 0n ? { ok: true, koinu: v } : { ok: false, reason: 'The amount must be more than zero.' };
+    const v = parseDoge(tq);
+    return v > 0n ? { ok: true, koinu: v } : { ok: false, reason: t('payout.theAmountMustBe') };
   } catch {
-    return { ok: false, reason: 'That amount is not valid.' };
+    return { ok: false, reason: t('sending.thatAmountIsNot') };
   }
 }
 
 /** QR code as a boolean matrix (error correction M). */
 export function qrMatrix(text: string): boolean[][] {
   const qr = qrcode(0, 'M');
-  qr.addData(text, 'Byte');
+  qr.addData(text, 'Byte'); // i18n-ignore
   qr.make();
   const n = qr.getModuleCount();
   const rows: boolean[][] = [];
@@ -82,14 +83,14 @@ export interface ParsedPaymentText {
 const MAX_LINK = 2000;
 
 function cleanParam(v: string): string {
-  let t = '';
+  let tq = '';
   for (const ch of v) {
     const cp = ch.codePointAt(0)!;
     // Drop control, format and bidi characters: a link must not be able to reorder what is shown.
-    t += cp < 0x20 || (cp >= 0x7f && cp < 0xa0) || (cp >= 0x200b && cp <= 0x200f) || (cp >= 0x202a && cp <= 0x202e) || (cp >= 0x2066 && cp <= 0x2069) || cp === 0xfeff ? ' ' : ch;
+    tq += cp < 0x20 || (cp >= 0x7f && cp < 0xa0) || (cp >= 0x200b && cp <= 0x200f) || (cp >= 0x202a && cp <= 0x202e) || (cp >= 0x2066 && cp <= 0x2069) || cp === 0xfeff ? ' ' : ch;
   }
-  t = t.replace(/\s+/g, ' ').trim();
-  return t.length > 120 ? `${t.slice(0, 119)}…` : t;
+  tq = tq.replace(/\s+/g, ' ').trim();
+  return tq.length > 120 ? `${tq.slice(0, 119)}…` : tq;
 }
 
 /**
@@ -101,16 +102,16 @@ function cleanParam(v: string): string {
  */
 export function parsePaymentText(input: string): { ok: true; value: ParsedPaymentText } | { ok: false; reason: string } {
   const text = (input ?? '').trim();
-  if (text.length === 0) return { ok: false, reason: 'Enter or paste the recipient address.' };
-  if (text.length > MAX_LINK) return { ok: false, reason: 'That text is too long to be an address or payment link.' };
+  if (text.length === 0) return { ok: false, reason: t('uri.enterOrPasteThe') };
+  if (text.length > MAX_LINK) return { ok: false, reason: t('uri.thatTextIsToo') };
   if (!/^dogecoin:/i.test(text)) {
-    if (/\s/.test(text)) return { ok: false, reason: 'An address has no spaces. Check what you pasted.' };
+    if (/\s/.test(text)) return { ok: false, reason: t('uri.anAddressHasNo') };
     return { ok: true, value: { address: text } };
   }
   const body = text.slice('dogecoin:'.length).replace(/^\/\//, '');
   const q = body.indexOf('?');
   const address = (q < 0 ? body : body.slice(0, q)).trim();
-  if (!address) return { ok: false, reason: 'This payment link has no address.' };
+  if (!address) return { ok: false, reason: t('uri.thisPaymentLinkHas') };
   const out: ParsedPaymentText = { address };
   if (q >= 0) {
     const seen = new Set<string>();
@@ -123,13 +124,13 @@ export function parsePaymentText(input: string): { ok: true; value: ParsedPaymen
         key = decodeURIComponent(eq < 0 ? part : part.slice(0, eq)).toLowerCase();
         value = eq < 0 ? '' : decodeURIComponent(part.slice(eq + 1).replace(/\+/g, ' '));
       } catch {
-        return { ok: false, reason: 'This payment link is not encoded correctly.' };
+        return { ok: false, reason: t('uri.thisPaymentLinkIs') };
       }
-      if (seen.has(key)) return { ok: false, reason: `This payment link repeats "${cleanParam(key)}".` };
+      if (seen.has(key)) return { ok: false, reason: t('uri.thisPaymentLinkRepeats', { cleanParam: cleanParam(key) }) };
       seen.add(key);
       if (key === 'amount') {
         const a = parseOptionalAmount(value);
-        if (!a.ok || a.koinu === undefined) return { ok: false, reason: 'The amount in this payment link is not a valid DOGE amount.' };
+        if (!a.ok || a.koinu === undefined) return { ok: false, reason: t('uri.theAmountInThis') };
         out.amount = a.koinu;
       } else if (key === 'label') {
         const l = cleanParam(value);
@@ -138,7 +139,7 @@ export function parsePaymentText(input: string): { ok: true; value: ParsedPaymen
         const m = cleanParam(value);
         if (m) out.message = m;
       } else if (key.startsWith('req-')) {
-        return { ok: false, reason: `This payment link needs a feature this wallet does not have ("${cleanParam(key)}"). It was not used.` };
+        return { ok: false, reason: t('uri.thisPaymentLinkNeeds', { cleanParam: cleanParam(key) }) };
       }
       // Other parameters are optional by BIP21 and ignored.
     }

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /**
  * 0.12.0: where the wallet's data lives on this device, and how safe it is from being cleared. Pure
  * rules, no browser calls (the UI passes what the browser reports).
@@ -55,16 +56,16 @@ export function backupUrgent(d: DeviceFacts, opts: { mainnet: boolean; backupPen
 /** One plain line for More, This device. */
 export function protectionText(d: DeviceFacts): string {
   const p = protection(d);
-  if (p === 'protected') return 'Protected: the browser keeps this data until you remove it yourself.';
-  if (d.apple && !d.standalone) return 'Not protected: Safari can delete it after seven days without a visit, or when space runs low. Install the app and keep your recovery phrase safe.';
-  if (p === 'not-protected') return 'Not protected: the browser may clear it when the device runs low on space. Your recovery phrase restores the wallet.';
-  return 'This browser does not say whether it keeps this data. Your recovery phrase restores the wallet.';
+  if (p === 'protected') return t('durable.protectedTheBrowserKeeps');
+  if (d.apple && !d.standalone) return t('durable.notProtectedSafariCan');
+  if (p === 'not-protected') return t('durable.notProtectedTheBrowser');
+  return t('durable.thisBrowserDoesNot');
 }
 
 /** Where the data is, in words. */
 export function placeText(d: DeviceFacts, storageKind: string): string {
-  const where = d.standalone ? 'the installed app\'s own storage on this device' : 'this browser\'s storage for this site';
-  return `Encrypted, in ${where} (${storageKind}).`;
+  const where = d.standalone ? t('durable.theInstalledAppS') : t('durable.thisBrowserSStorage');
+  return t('durable.encryptedIn', { where, storageKind });
 }
 
 /** ui: key for "Continue in the browser" on the install-first card (no personal data). */

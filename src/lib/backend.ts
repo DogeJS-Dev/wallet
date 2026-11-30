@@ -16,6 +16,7 @@
 import { EsploraBackend, FallbackBackend, type AgreementMethod, type ChainBackend } from '@dogejs/backends';
 import type { WalletNetwork } from './settings.js';
 import { isPublicUrl, publicBackend } from './public-service.js';
+import { t } from './i18n.js';
 
 /** Makes the backend for ONE endpoint URL. */
 export type EndpointFactory = (url: string, index: number) => ChainBackend;
@@ -25,7 +26,7 @@ export type BackendFactory = (urls: readonly string[], quorum: number) => ChainB
 
 export const AGREEMENT_METHODS: readonly AgreementMethod[] = ['getAddressUtxos', 'getTransaction', 'getTipHeight', 'getAddressTransactions', 'getUtxo'];
 
-export const endpointLabel = (i: number): string => `server ${i + 1}`;
+export const endpointLabel = (i: number): string => t('backend.server', { v: i + 1 });
 
 /** 0.10.0: the free public service's URL gets the BlockCypher + Blockchair backend (one per page); any other URL an EsploraBackend. */
 export const defaultEndpointFactory: EndpointFactory = (url, i) => (isPublicUrl(url) ? publicBackend() : new EsploraBackend({ baseUrl: url, name: endpointLabel(i), timeoutMs: 20_000 }));

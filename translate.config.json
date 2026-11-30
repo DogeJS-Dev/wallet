@@ -1,0 +1,8 @@
+{
+  "name": "DogeJS Wallet",
+  "source": "src/strings/en.json",
+  "notes": "src/strings/en.notes.json",
+  "guide": "src/strings/translation-guide.json",
+  "languages": "src/strings/languages.json",
+  "out": "locales"
+}

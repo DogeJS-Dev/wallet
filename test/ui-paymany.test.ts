@@ -19,7 +19,7 @@ import { App, type AppEnv } from '../src/ui/app.js';
 import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet, withEndpoints } from '../src/lib/settings.js';
-import { PRIVACY_SENTENCE } from '../src/ui/views/paymany.js';
+import { privacySentence } from '../src/ui/views/paymany.js';
 import { FakeChain } from './fake-chain.js';
 import { PHRASE, externalAddress, mainnetAddress } from './helpers.js';
 
@@ -149,7 +149,7 @@ describe('Pay many: paste -> review -> pay', () => {
       expect(tr.textContent).toContain(r.note);
       expect(tr.querySelector('.amt')!.textContent).toBe(r.amount);
     });
-    expect(text()).toContain(PRIVACY_SENTENCE);
+    expect(text()).toContain(privacySentence());
     expect(text()).toMatch(/Network fee0\.00362 DOGE/);
     expect(text()).toMatch(/0\.01 DOGE per 1000 bytes/);
     expect(text()).toMatch(/Leaves your wallet16\.25362 DOGE/);

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /**
  * Plain-language fee speed hint. The wallet always pays its own fixed rate (0.01 DOGE per 1000
  * bytes, Dogecoin Core's recommended minimum). A hint is shown ONLY when the user's server
@@ -26,7 +27,7 @@ export function feeHint(estimates: FeeEstimatesLike | undefined, rate: bigint): 
   if (!estimates) return undefined;
   const entries = Object.entries(estimates.koinuPerKb)
     .map(([k, v]) => [Number(k), v] as const)
-    .filter(([t, v]) => Number.isInteger(t) && t >= 1 && t <= 1008 && typeof v === 'bigint' && v > 0n)
+    .filter(([tq, v]) => Number.isInteger(tq) && tq >= 1 && tq <= 1008 && typeof v === 'bigint' && v > 0n)
     .sort((a, b) => a[0] - b[0]);
   if (entries.length === 0) return undefined;
   // The fastest target this rate meets, according to the server.
@@ -35,10 +36,10 @@ export function feeHint(estimates: FeeEstimatesLike | undefined, rate: bigint): 
     const [target, estimate] = met;
     const text =
       target <= 1
-        ? 'Your server estimates this fee is enough for the next block (blocks come about once a minute).'
-        : `Your server estimates this fee is enough to confirm within about ${target} blocks (about ${target} minutes).`;
+        ? t('fees.yourServerEstimatesThis2')
+        : t('fees.yourServerEstimatesThis', { target });
     return { text, target, estimate };
   }
   const [target, estimate] = entries[entries.length - 1]!;
-  return { text: `Your server estimates a higher fee than this for the next ${target} blocks, so this payment may take longer to confirm.`, target, estimate };
+  return { text: t('fees.yourServerEstimatesA', { target }), target, estimate };
 }

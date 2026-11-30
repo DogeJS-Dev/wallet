@@ -1,3 +1,4 @@
+import { lazy, t } from './i18n.js';
 /**
  * 0.6.0: the one request another site may send this wallet: "sign me in" with a DogeJS sign-in
  * challenge. Pure and DOM-free. The protocol and the reasons for every rule are in
@@ -76,18 +77,18 @@ export type RequestCheck =
   | { ok: true; request: SigninRequest }
   | { ok: false; code: RefusalCode; text: string; id?: string; host?: string; origin: string; tellSite: boolean };
 
-const TEXT: Record<RefusalCode, string> = {
-  malformed: 'This is not a valid sign-in request. The wallet only signs DogeJS sign-in challenges.',
-  too_large: 'This request is too long.',
-  insecure_origin: 'The site is not served over a secure connection (https).',
-  domain_mismatch: 'The request names a different site than the one that sent it. It may be a phishing attempt.',
-  uri_mismatch: 'The request points to a page on a different site than the one that sent it.',
-  wrong_network: 'The request is for a different network than this wallet uses.',
-  expired: 'This request has expired. Go back to the site and try again.',
-  not_yet_valid: 'This request is not valid yet. Check the date and time on this device.',
-  no_expiry: 'This request never expires. The wallet only signs requests that expire.',
-  expiry_too_far: 'This request stays valid for too long (more than a day).',
-};
+const TEXT: Record<RefusalCode, string> = lazy(() => ({
+  malformed: t('signinreq.thisIsNotA'),
+  too_large: t('payreqlib.thisRequestIsToo'),
+  insecure_origin: t('payreqlib.theSiteIsNot'),
+  domain_mismatch: t('signinreq.theRequestNamesA'),
+  uri_mismatch: t('signinreq.theRequestPointsTo'),
+  wrong_network: t('signinreq.theRequestIsFor'),
+  expired: t('signinreq.thisRequestHasExpired'),
+  not_yet_valid: t('signinreq.thisRequestIsNot'),
+  no_expiry: t('signinreq.thisRequestNeverExpires'),
+  expiry_too_far: t('signinreq.thisRequestStaysValid'),
+}));
 
 export function refusalText(code: RefusalCode): string {
   return TEXT[code];
@@ -198,10 +199,10 @@ export function parseTime(s: unknown): number {
     ms = Number(s.slice(20, 23));
   }
   if (two(s, 0) < 0 || two(s, 2) < 0 || mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 || mi < 0 || mi > 59 || se < 0 || se > 59 || y < 1970) return NaN;
-  const t = Date.UTC(y, mo - 1, d, h, mi, se, ms);
-  const back = new Date(t);
+  const tq = Date.UTC(y, mo - 1, d, h, mi, se, ms);
+  const back = new Date(tq);
   if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) return NaN;
-  return t;
+  return tq;
 }
 
 /** Reads the requesting origin. Only https, or plain http on this computer (localhost), is accepted. */
@@ -339,17 +340,17 @@ export function timeCheck(f: ChallengeFields, now: number): RefusalCode | undefi
   return undefined;
 }
 
-const HEADER_SUFFIX = ' wants you to sign in with your Dogecoin address:';
+const HEADER_SUFFIX = ' wants you to sign in with your Dogecoin address:'; // i18n-ignore
 
 /** The standard challenge text (format version 1 of @dogejs/signin) for `address`. */
 export function challengeText(f: ChallengeFields, address: string): string {
   const lines: string[] = [`${f.domain}${HEADER_SUFFIX}`, address, ''];
   if (f.statement !== undefined) lines.push(f.statement, '');
   else lines.push('');
-  lines.push(`URI: ${f.uri}`, 'Version: 1', `Network: ${f.network}`, `Nonce: ${f.nonce}`, `Issued At: ${f.issuedAt}`, `Expiration Time: ${f.expirationTime}`);
-  if (f.notBefore !== undefined) lines.push(`Not Before: ${f.notBefore}`);
-  if (f.requestId !== undefined) lines.push(`Request ID: ${f.requestId}`);
-  if (f.resources !== undefined) lines.push('Resources:', ...f.resources.map((r) => `- ${r}`));
+  lines.push(`URI: ${f.uri}`, 'Version: 1', `Network: ${f.network}`, `Nonce: ${f.nonce}`, `Issued At: ${f.issuedAt}`, `Expiration Time: ${f.expirationTime}`); // i18n-ignore
+  if (f.notBefore !== undefined) lines.push(`Not Before: ${f.notBefore}`); // i18n-ignore
+  if (f.requestId !== undefined) lines.push(`Request ID: ${f.requestId}`); // i18n-ignore
+  if (f.resources !== undefined) lines.push('Resources:', ...f.resources.map((r) => `- ${r}`)); // i18n-ignore
   return lines.join('\n');
 }
 
@@ -374,16 +375,16 @@ export function parseChallengeText(text: string): ChallengeFields & { address: s
     if (optional) return undefined;
     throw new Error(`missing ${key}`);
   };
-  const uri = take('URI') as string;
-  if (take('Version') !== '1') throw new Error('version');
-  const network = take('Network') as SigninNetwork;
-  const nonce = take('Nonce') as string;
-  const issuedAt = take('Issued At') as string;
-  const expirationTime = take('Expiration Time') as string;
-  const notBefore = take('Not Before', true);
-  const requestId = take('Request ID', true);
+  const uri = take('URI') as string; // i18n-ignore
+  if (take('Version') !== '1') throw new Error('version'); // i18n-ignore
+  const network = take('Network') as SigninNetwork; // i18n-ignore
+  const nonce = take('Nonce') as string; // i18n-ignore
+  const issuedAt = take('Issued At') as string; // i18n-ignore
+  const expirationTime = take('Expiration Time') as string; // i18n-ignore
+  const notBefore = take('Not Before', true); // i18n-ignore
+  const requestId = take('Request ID', true); // i18n-ignore
   let resources: string[] | undefined;
-  if (lines[i] === 'Resources:') {
+  if (lines[i] === 'Resources:') { // i18n-ignore
     i++;
     resources = [];
     while (i < lines.length && (lines[i] as string).startsWith('- ')) resources.push((lines[i++] as string).slice(2));

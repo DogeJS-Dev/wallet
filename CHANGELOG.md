@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.13.0
+
+Languages. Unchanged: cryptography, the vault and every storage format, the request protocols (the text a site
+asks you to sign stays English, it is part of the protocol), every safety check, the KDF costs, the build-time
+CSP (byte-identical), SRI, the service-worker pinning and update model, the verification worker
+(`verify-worker-bc4ef4794f39.js`, byte-identical).
+
+- **String table**: every visible string moved to `src/strings/en.json` (about 1,520 keys, by a one-time
+  codemod adapted from the Shop's, then checked by hand) with translator notes (`en.notes.json`), a translation
+  guide (protected terms, glossary, safety-critical keys) and the language list (`languages.json`: English and
+  the owner's 99 languages, native names, right-to-left flags). New `src/lib/i18n.ts`: `t()` with named
+  placeholders, CLDR plurals, English fallback per key, FSI/PDI isolation of inserted values in right-to-left
+  languages, `Intl` dates and counts with Latin digits (counts without a thousands separator outside English).
+  New `test/strings.test.ts` and `test/scan-strings.mjs` (adapted from the Shop) fail on hard-coded text,
+  unknown or unused keys and keys without a note.
+- Text-dependent logic made language-independent: the activity row's short state, the community-server card,
+  the typed delete words (translated; the English words are always accepted), English plural hacks in
+  sentences ("minute(s)", "Word(s) … is/are") replaced by plural entries, English fragments inside sentences
+  ("receive"/"change", "pending", "online", "tomorrow") moved to the table.
+- **More, Language** (searchable, native names, English first), a small language button on the first and lock
+  screens, first choice from `navigator.languages`, the choice kept as `ui:language` (absent: as before),
+  switching in place without a reload, "Translated by machine. English is the original." with a link,
+  "English" button on the safety screens.
+- **Build**: `locales/<code>.json` that pass the check (`scripts/i18n-check.mjs`) with at least 95% of the keys
+  are built as `locales/<code>-<hash>.json`; their SHA-256 map is compiled into the app; listed in SHA256SUMS,
+  build-info.json and the build hash. TEST builds only: `--test-locales DIR`, `--test-locales-unchecked DIR`.
+- **Service worker**: translation files are cached on first use after a SHA-256 check (not downloaded at
+  install); an update brings the languages already used along.
+- **CSS**: logical properties (start/end) for right to left, mirrored arrows, keypad and data left to right,
+  long words wrap, tall scripts get more line height, the header badge may shorten with an ellipsis; fixed
+  two things that only showed in right to left (an over-constrained hit area, the skip link's position).
+- **Scripts**: `scripts/translate.mjs` (Claude API; key only from `ANTHROPIC_API_KEY`; batches of keys with
+  notes; strict JSON through structured outputs; every string checked; failed keys retried; independent review
+  of the safety-critical strings into `locales/review/<code>.json`; incremental by source hash; resumable;
+  `--dry-run`, `--check`, `--batch`, `--apply-reviews`), `scripts/pseudo-locales.mjs`. Owner guide:
+  `docs/TRANSLATING.md`.
+- **Tests**: 427 -> 459 unit/jsdom tests (new: `strings`, `i18n`, `i18n-hostile`, `translate` against a fake
+  API); new `e2e/i18n_e2e.py` (218 checks); `e2e/run.py` (418 checks) upgrades from the built 0.12.0 and waits
+  for Send's own redraw before typing (a timing race of the test, seen twice this round).
+
 ## 0.12.0
 
 Durability and everyday-use round. Unchanged: cryptography, the vault and every existing storage format,

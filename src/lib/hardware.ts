@@ -20,6 +20,7 @@ import { AccountView, coreNetwork } from './account.js';
 import { WalletError } from './errors.js';
 import { postSignCheck, preSignCheck, type DeviceProgress, type Review, type SignedTx } from './send.js';
 import type { WalletNetwork } from './settings.js';
+import { t } from './i18n.js';
 
 export const LEDGER_ACCOUNT_FORMAT = 'dogejs-ledger-account';
 export const LEDGER_ACCOUNT_VERSION = 1;
@@ -39,7 +40,7 @@ export interface LedgerAccountInfo {
 
 export function serializeLedgerAccount(info: LedgerAccountInfo): string {
   const node = HDNode.fromExtendedKey(info.xpub, coreNetwork(info.network));
-  if (node.isPrivate) throw new WalletError('INTERNAL', 'Refusing to store a private key.');
+  if (node.isPrivate) throw new WalletError('INTERNAL', t('ledgerrec.refusingToStoreA'));
   const body = {
     format: LEDGER_ACCOUNT_FORMAT,
     version: LEDGER_ACCOUNT_VERSION,
@@ -58,29 +59,29 @@ const fail = (reason: string): never => {
 };
 
 export function parseLedgerAccount(text: string): LedgerAccountInfo {
-  if (/\b[xt]prv[1-9A-HJ-NP-Za-km-z]{20,}|dgpv/.test(text)) fail('The Ledger account record holds a private key. It was not used.');
+  if (/\b[xt]prv[1-9A-HJ-NP-Za-km-z]{20,}|dgpv/.test(text)) fail(t('ledgerrec.theLedgerAccountRecord4'));
   let v: unknown;
   try {
     v = parseStrictJson(text, LIMITS);
   } catch {
-    fail('The Ledger account record cannot be read.');
+    fail(t('ledgerrec.theLedgerAccountRecord3'));
   }
-  if (!v || typeof v !== 'object' || Array.isArray(v)) fail('The Ledger account record cannot be read.');
+  if (!v || typeof v !== 'object' || Array.isArray(v)) fail(t('ledgerrec.theLedgerAccountRecord3'));
   const o = v as Record<string, unknown>;
-  if (o.format !== LEDGER_ACCOUNT_FORMAT || o.version !== LEDGER_ACCOUNT_VERSION) fail('Unknown Ledger account record.');
-  for (const k of Object.keys(o)) if (!(FIELDS as readonly string[]).includes(k)) fail('Unknown field in the Ledger account record.');
-  for (const k of FIELDS) if (!(k in o)) fail('The Ledger account record is incomplete.');
-  if (o.network !== 'testnet' && o.network !== 'mainnet') fail('Unknown network in the Ledger account record.');
-  if (o.path !== LEDGER_ACCOUNT_PATH) fail('Unknown account path in the Ledger account record.');
-  if (typeof o.xpub !== 'string' || typeof o.app !== 'string' || typeof o.checksum !== 'string') fail('A field of the Ledger account record has the wrong type.');
+  if (o.format !== LEDGER_ACCOUNT_FORMAT || o.version !== LEDGER_ACCOUNT_VERSION) fail(t('ledgerrec.unknownLedgerAccountRecord'));
+  for (const k of Object.keys(o)) if (!(FIELDS as readonly string[]).includes(k)) fail(t('ledgerrec.unknownFieldInThe'));
+  for (const k of FIELDS) if (!(k in o)) fail(t('ledgerrec.theLedgerAccountRecord2'));
+  if (o.network !== 'testnet' && o.network !== 'mainnet') fail(t('ledgerrec.unknownNetworkInThe'));
+  if (o.path !== LEDGER_ACCOUNT_PATH) fail(t('ledgerrec.unknownAccountPathIn'));
+  if (typeof o.xpub !== 'string' || typeof o.app !== 'string' || typeof o.checksum !== 'string') fail(t('ledgerrec.aFieldOfThe'));
   const idx = (x: unknown) => Number.isInteger(x) && (x as number) >= 0 && (x as number) < 100_000;
-  if (!idx(o.receiveIndex) || !idx(o.changeIndex)) fail('The address counters of the Ledger account are not valid.');
+  if (!idx(o.receiveIndex) || !idx(o.changeIndex)) fail(t('ledgerrec.theAddressCountersOf'));
   const { checksum, ...rest } = o;
-  if (jsonChecksum(rest) !== checksum) fail('The Ledger account record was changed or damaged.');
+  if (jsonChecksum(rest) !== checksum) fail(t('ledgerrec.theLedgerAccountRecord'));
   try {
     new AccountView(o.xpub as string, coreNetwork(o.network as WalletNetwork), LEDGER_ACCOUNT_PATH);
   } catch {
-    fail('The key in the Ledger account record is not an account-level public key for this network.');
+    fail(t('ledgerrec.theKeyInThe'));
   }
   return { network: o.network as WalletNetwork, xpub: o.xpub as string, path: LEDGER_ACCOUNT_PATH, app: o.app as string, receiveIndex: o.receiveIndex as number, changeIndex: o.changeIndex as number };
 }
@@ -97,8 +98,8 @@ export function deviceScreens(review: Review): { outputs: { amount: string; addr
 
 function deviceError(e: unknown): WalletError {
   if (e instanceof WalletError) return e;
-  if (e instanceof LedgerError) return new WalletError(e.code === 'USER_REJECTED' ? 'DEVICE_REJECTED' : 'DEVICE', `${e.message}${e.code === 'USER_REJECTED' ? '' : ' Nothing was sent.'}`, e);
-  return new WalletError('DEVICE', 'The Ledger could not sign the payment. Nothing was sent.', e);
+  if (e instanceof LedgerError) return new WalletError(e.code === 'USER_REJECTED' ? 'DEVICE_REJECTED' : 'DEVICE', `${e.message}${e.code === 'USER_REJECTED' ? '' : t('ledgerrec.nothingWasSent')}`, e);
+  return new WalletError('DEVICE', t('ledgerrec.theLedgerCouldNot'), e);
 }
 
 /**
@@ -109,13 +110,13 @@ function deviceError(e: unknown): WalletError {
 export async function signReviewOnDevice(review: Review, view: AccountView, device: DogecoinLedger, progress: (p: DeviceProgress) => void): Promise<SignedTx> {
   preSignCheck(review);
   if (review.changeAddress) {
-    if (review.changeKeyIndex === undefined || view.derive(1, review.changeKeyIndex).address !== review.changeAddress) throw new WalletError('INTERNAL', 'The change address is not this account\'s. Nothing was signed.');
+    if (review.changeKeyIndex === undefined || view.derive(1, review.changeKeyIndex).address !== review.changeAddress) throw new WalletError('INTERNAL', t('ledgerrec.theChangeAddressIs'));
   }
   const inputs = review.built.prevouts.map((p, i) => {
     const m = review.inputs[i];
-    if (!m || !p.prevTxHex) throw new WalletError('INTERNAL', 'A coin has no previous transaction. Nothing was signed.');
+    if (!m || !p.prevTxHex) throw new WalletError('INTERNAL', t('ledgerrec.aCoinHasNo'));
     const d = view.derive(m.chain, m.index);
-    if (!d.publicKey) throw new WalletError('INTERNAL', 'A key is missing. Nothing was signed.');
+    if (!d.publicKey) throw new WalletError('INTERNAL', t('ledgerrec.aKeyIsMissing'));
     return { prevTxHex: p.prevTxHex, path: d.path, publicKey: d.publicKey };
   });
   let signed: { hex: string };

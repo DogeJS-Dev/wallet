@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 /**
  * 6-digit PIN rules (0.5.0). A PIN has only 1,000,000 values, so the few that people pick most
  * often are refused outright: one digit repeated, runs up or down, repeated pairs or triples,
@@ -31,9 +32,9 @@ function isRun(d: number[]): boolean {
 
 /** Checks a PIN being chosen. The reason is a friendly sentence for the setup screen. */
 export function checkPin(pin: string): PinCheck {
-  if (!isPinShape(pin)) return { ok: false, reason: `Use exactly ${PIN_LENGTH} digits.` };
+  if (!isPinShape(pin)) return { ok: false, reason: t('pin.useExactlyDigits', { PIN_LENGTH }) };
   const d = [...pin].map(Number);
-  const easy = { ok: false as const, reason: 'That PIN is easy to guess. Try six digits without a pattern.' };
+  const easy = { ok: false as const, reason: t('pin.thatPinIsEasy') };
   if (new Set(d).size === 1) return easy; // 000000, 777777
   if (isRun(d)) return easy; // 123456, 654321, 890123
   if (pin.slice(0, 2).repeat(3) === pin) return easy; // 121212, 101010

@@ -15,6 +15,7 @@
  * clears it, which only helps someone who already has full access to the device's storage.
  */
 import type { KeyValueStore } from './storage.js';
+import { t } from './i18n.js';
 
 export const LIMITER_KEY = 'unlock-limiter';
 export const FREE_ATTEMPTS = 5;
@@ -94,7 +95,7 @@ export class AttemptLimiter {
 export class LimiterWait extends Error {
   readonly waitMs: number;
   constructor(waitMs: number) {
-    super(`Too many wrong PINs. Try again in ${waitText(waitMs)}.`);
+    super(t('limiter.tooManyWrongPins', { waitText: waitText(waitMs) }));
     this.name = 'LimiterWait';
     this.waitMs = waitMs;
   }

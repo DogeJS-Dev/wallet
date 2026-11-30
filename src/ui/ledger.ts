@@ -7,6 +7,7 @@
  */
 
 import { DogecoinLedger, LEDGER_VENDOR_ID, LedgerError, WebHidTransport, type ExchangeRecord, type HidLike } from '@dogejs/ledger';
+import { t } from '../lib/i18n.js';
 
 export class LedgerConnection {
   readonly hid: HidLike | undefined;
@@ -51,7 +52,7 @@ export class LedgerConnection {
 
   async #open(request: boolean): Promise<DogecoinLedger> {
     const hid = this.hid;
-    if (!hid) throw new LedgerError('NO_WEBHID', 'This browser cannot talk to a Ledger. Use Chrome or Edge on a computer.');
+    if (!hid) throw new LedgerError('NO_WEBHID', t('ledgerconn.thisBrowserCannotTalk'));
     let transport: WebHidTransport | undefined;
     try {
       const allowed = (await hid.getDevices()).find((d) => d.vendorId === LEDGER_VENDOR_ID);
@@ -60,7 +61,7 @@ export class LedgerConnection {
       transport = undefined;
     }
     if (!transport) {
-      if (!request) throw new LedgerError('NO_DEVICE', 'Connect your Ledger first.');
+      if (!request) throw new LedgerError('NO_DEVICE', t('wallet.connectYourLedgerFirst'));
       transport = await WebHidTransport.request(hid);
     }
     this.#transport = transport;
@@ -75,9 +76,9 @@ export class LedgerConnection {
   }
 
   async close(): Promise<void> {
-    const t = this.#transport;
+    const tq = this.#transport;
     this.#transport = undefined;
     this.#client = undefined;
-    await t?.close().catch(() => undefined);
+    await tq?.close().catch(() => undefined);
   }
 }

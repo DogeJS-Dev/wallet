@@ -18,6 +18,7 @@ import { VIEWS, type Screen } from './views/index.js';
 import { LedgerConnection } from './ledger.js';
 import { CONTRAST_KEY, FIAT_KEY, HIDE_BALANCE_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
 import { RateFeed, type FetchFn } from '../../shared/rate.js';
+import { availableLanguages, chosenLocale, dirOf, intlLocale, languageInfo, LANGUAGE_KEY, pickFromBrowser, retranslate, setLanguage, setShowEnglish, showingEnglish, t, type Fetcher } from '../lib/i18n.js';
 import type { HidLike } from '@dogejs/ledger';
 
 export interface InstallSupport {
@@ -84,6 +85,10 @@ export interface AppEnv {
    * after the person chose a currency in More, Display. Tests pass a fake or nothing.
    */
   fetchRate?: FetchFn;
+  /** 0.13.0: the browser's preferred languages (navigator.languages), for the first choice of language. */
+  languages?: readonly string[];
+  /** 0.13.0: fetch for this build's locale files (same origin). Tests pass a fake; default: fetch. */
+  fetchLocale?: Fetcher;
 }
 
 /** The parts of the browser's BarcodeDetector the app uses. */
@@ -115,11 +120,19 @@ export type View = (ctx: ViewCtx) => void;
 export const SEED_SCREENS: ReadonlySet<Screen> = new Set(['seed', 'quiz', 'restore']);
 
 /** Screens that show the bottom navigation, and the tab each one belongs to. */
-const TAB_OF: Partial<Record<Screen, string>> = { storage: 'settings', home: 'home', tx: 'home', verify: 'home', receive: 'receive', send: 'send', paymany: 'send', settings: 'settings', sign: 'settings', txfile: 'settings', xpub: 'settings', about: 'settings', lock: 'settings', endpoint: 'settings', mainnet: 'settings', wipe: 'settings', backup: 'settings', hardware: 'settings', ledgercheck: 'settings' };
+const TAB_OF: Partial<Record<Screen, string>> = { language: 'settings', storage: 'settings', home: 'home', tx: 'home', verify: 'home', receive: 'receive', send: 'send', paymany: 'send', settings: 'settings', sign: 'settings', txfile: 'settings', xpub: 'settings', about: 'settings', lock: 'settings', endpoint: 'settings', mainnet: 'settings', wipe: 'settings', backup: 'settings', hardware: 'settings', ledgercheck: 'settings' };
 const TAB_SCREENS: ReadonlySet<Screen> = new Set(Object.keys(TAB_OF) as Screen[]);
 
+/**
+ * 0.13.0: screens whose words matter most for safety (the recovery phrase, payments, the network switch,
+ * deleting the wallet, a site's request): with a translation in use they carry a small "Show in English".
+ */
+export const SAFETY_SCREENS: ReadonlySet<Screen> = new Set(['seed', 'quiz', 'backup', 'restore', 'mainnet', 'wipe', 'send', 'paymany', 'payreq', 'signin', 'sign', 'txfile']);
+/** 0.13.0: screens with the small language button (someone may not read English at all). */
+const LANGUAGE_BUTTON_SCREENS: ReadonlySet<Screen> = new Set(['welcome', 'unlock']);
+
 /** Screens reachable without an open wallet. */
-const OPEN_SCREENS: ReadonlySet<Screen> = new Set(['storage', 'welcome', 'start', 'restore', 'passphrase', 'pin', 'unlock', 'about', 'wipe', 'watch', 'mainnet', 'verify', 'signin', 'payreq', 'hardware', 'ledgercheck']);
+const OPEN_SCREENS: ReadonlySet<Screen> = new Set(['language', 'storage', 'welcome', 'start', 'restore', 'passphrase', 'pin', 'unlock', 'about', 'wipe', 'watch', 'mainnet', 'verify', 'signin', 'payreq', 'hardware', 'ledgercheck']);
 
 export class App {
   readonly wallet: Wallet;
@@ -176,7 +189,7 @@ export class App {
       timeoutMs: s.autoLockMinutes * 60_000,
       lockOnHide: s.lockOnHide,
       onLock: (reason) => {
-        this.lastLockReason = reason === 'idle' ? `Locked after ${this.wallet.settings.autoLockMinutes} minute(s) without activity.` : 'Locked because the app was hidden.';
+        this.lastLockReason = reason === 'idle' ? t('app.lockedAfterMinuteS', { autoLockMinutes: this.wallet.settings.autoLockMinutes }) : t('app.lockedBecauseTheApp');
         this.wallet.lock();
       },
     });
@@ -187,8 +200,8 @@ export class App {
     // 0.12.0: while typing on a touch screen the on-screen keyboard is up: the bottom tabs step aside so
     // they never cover the field or the button under it (CSS: body.typing).
     const typing = (e: Event) => {
-      const t = e.target as HTMLElement | null;
-      const on = e.type === 'focusin' && !!t && ((t.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file'].includes((t as HTMLInputElement).type)) || t.tagName === 'TEXTAREA');
+      const tq = e.target as HTMLElement | null;
+      const on = e.type === 'focusin' && !!tq && ((tq.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file'].includes((tq as HTMLInputElement).type)) || tq.tagName === 'TEXTAREA');
       doc.body.classList.toggle('typing', on);
     };
     doc.addEventListener('focusin', typing);
@@ -205,6 +218,7 @@ export class App {
   }
 
   async start(): Promise<void> {
+    await this.initLanguage();
     this.#installDismissed = (await this.env.uiStore?.get(INSTALL_DISMISSED_KEY)) === '1';
     this.hideBalance = (await this.env.uiStore?.get(HIDE_BALANCE_KEY)) === '1';
     this.fiat = readFiat(await this.env.uiStore?.get(FIAT_KEY));
@@ -322,7 +336,7 @@ export class App {
   confirmSend(confirm: () => Promise<unknown>, onBusy?: () => void): void {
     void this.sendExclusive(confirm).then((ran) => {
       if (ran) return;
-      toast('Another wallet window is sending a payment right now. Nothing was sent from here. Try again in a moment.', 'warn');
+      toast(t('app.anotherWalletWindowIs'), 'warn');
       onBusy?.();
     });
   }
@@ -335,7 +349,101 @@ export class App {
     if (!el) return;
     const show = this.otherWindows > 0 && !this.signin && !this.pay;
     el.hidden = !show;
-    el.textContent = show ? 'The wallet is also open in another tab or window. Use one at a time; a payment can only be sent from one window at once.' : '';
+    el.textContent = show ? t('app.theWalletIsAlso') : '';
+  }
+
+  /**
+   * 0.13.0: the language at start: the one chosen in More, Language, else the first of the browser's languages
+   * this build has a translation for, else English. Nothing is stored until someone chooses.
+   */
+  async initLanguage(): Promise<void> {
+    const saved = await this.env.uiStore?.get(LANGUAGE_KEY);
+    const have = availableLanguages().map((l) => l.code);
+    const code = saved && have.includes(saved) ? saved : pickFromBrowser(this.env.languages);
+    if (code !== 'en') await setLanguage(code, this.env.fetchLocale);
+    this.applyLanguage();
+  }
+
+  /** 0.13.0: lang and dir on the page, the shell's own words. */
+  applyLanguage(): void {
+    const root = this.doc.documentElement;
+    const code = chosenLocale();
+    root.lang = code === 'en' ? 'en' : intlLocale(code).replace(/-u-nu-latn$/, '');
+    root.dir = dirOf(code);
+    root.classList.toggle('tall-script', languageInfo(code)?.tall === true);
+    this.#renderShellTexts();
+  }
+
+  /**
+   * 0.13.0: More, Language (and the small button on the first and lock screens). Loads the language, keeps the
+   * choice, and re-draws in place: every text on screen is rewritten without rebuilding anything, so a payment
+   * being typed, reviewed or sent is never interrupted or reset. Resolves false when it could not be loaded.
+   */
+  async chooseLanguage(code: string): Promise<boolean> {
+    if (!(await setLanguage(code, this.env.fetchLocale))) return false;
+    await this.env.uiStore?.set(LANGUAGE_KEY, code);
+    this.applyLanguage();
+    retranslate(this.doc.body);
+    this.#renderChrome();
+    return true;
+  }
+
+  /** 0.13.0: the words of index.html's shell (tabs, skip link, labels), in the current language. */
+  #renderShellTexts(): void {
+    const d = this.doc;
+    const set = (sel: string, text: string) => {
+      const el = d.querySelector(sel);
+      if (el) el.textContent = text;
+    };
+    set('a.skip', t('shell.skip'));
+    set('#tab-home > span', t('home.home'));
+    set('#tab-receive > span', t('home.receive'));
+    set('#tab-send > span', t('home.send'));
+    set('#tab-more > span:not(.tab-dot)', t('app.more'));
+    set('#lock-btn .sr-only', t('app.lock'));
+    set('#watch-badge', t('shell.watchOnly'));
+    d.getElementById('tabbar')?.setAttribute('aria-label', t('shell.nav'));
+    d.getElementById('update')?.setAttribute('aria-label', t('shell.update'));
+  }
+
+  /** 0.13.0: the small language button for the first and lock screens. */
+  languageButton(): HTMLElement | null {
+    if (availableLanguages().length < 2) return null;
+    const info = languageInfo(chosenLocale());
+    const name = info?.name ?? 'English'; // i18n-ignore (a language's own name)
+    return h(
+      'div',
+      { class: 'lang-bar' },
+      h(
+        'button',
+        { type: 'button', class: 'lang-btn', id: 'lang-btn', 'aria-label': t('lang.button', { name }), onclick: () => this.go('language', { from: this.state.get().screen }) },
+        icon('globe'),
+        h('span', { lang: info?.code ?? 'en', dir: info?.rtl ? 'rtl' : 'ltr' }, name),
+      ),
+    );
+  }
+
+  /** 0.13.0: "Show in English" / "Show in <language>" on the safety screens (only while a translation is in use). */
+  englishToggle(): HTMLElement | null {
+    const info = languageInfo(chosenLocale());
+    if (!info || info.code === 'en') return null;
+    const btn = h('button', { type: 'button', class: 'linkish small lang-en', id: 'lang-en', 'aria-pressed': 'false' });
+    const label = () => {
+      const on = showingEnglish();
+      btn.replaceChildren(icon('globe'), h('span', on ? { lang: info.code, dir: info.rtl ? 'rtl' : 'ltr' } : { lang: 'en', dir: 'ltr' }, on ? info.name : 'English')); // i18n-ignore (a language's own name)
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? t('lang.showIn', { name: info.name }) : t('lang.showEnglish'));
+    };
+    btn.addEventListener('click', () => {
+      setShowEnglish(!showingEnglish());
+      const root = this.doc.documentElement;
+      root.lang = showingEnglish() ? 'en' : intlLocale(info.code).replace(/-u-nu-latn$/, '');
+      root.dir = showingEnglish() ? 'ltr' : dirOf(info.code);
+      retranslate(this.doc.body);
+      label();
+    });
+    label();
+    return h('p', { class: 'lang-en-wrap' }, btn);
   }
 
   /** 0.12.0: Display options (More, Display): larger text, stronger contrast. */
@@ -429,9 +537,9 @@ export class App {
     const s = this.wallet.settings;
     const badge = this.doc.getElementById('net-badge');
     if (badge) {
-      badge.textContent = s.network === 'mainnet' ? 'Mainnet' : 'Testnet';
+      badge.textContent = s.network === 'mainnet' ? t('app.mainnet') : t('app.testnet');
       badge.className = `net ${s.network}`;
-      badge.setAttribute('aria-label', s.network === 'mainnet' ? 'Network: Dogecoin mainnet' : 'Network: Dogecoin testnet');
+      badge.setAttribute('aria-label', s.network === 'mainnet' ? t('app.networkDogecoinMainnet') : t('app.networkDogecoinTestnet'));
       // 0.11.0: no network word on the first screens, before the person chose real or practice coins.
       const first = ['welcome', 'start', 'storage'].includes(this.state.get().screen) && !this.wallet.hasVault && !this.wallet.hasWatchOnly;
       badge.hidden = first;
@@ -441,7 +549,7 @@ export class App {
     const lock = this.doc.getElementById('lock-btn');
     if (lock) {
       lock.hidden = !this.wallet.canSign || !this.wallet.unlocked;
-      lock.title = 'Lock';
+      lock.title = t('app.lock');
     }
     this.#renderTabs();
     this.#renderHealth(this.wallet.snapshot);
@@ -466,7 +574,7 @@ export class App {
       const dot = this.wallet.canSign && this.wallet.backupPending;
       more.classList.toggle('has-dot', dot);
       const label = more.querySelector('span:not(.tab-dot)');
-      if (label) label.textContent = 'More';
+      if (label) label.textContent = t('app.more');
       let mark = more.querySelector('.tab-dot');
       if (dot && !mark) {
         mark = this.doc.createElement('span');
@@ -474,7 +582,7 @@ export class App {
         mark.setAttribute('aria-hidden', 'true');
         more.append(mark);
       } else if (!dot && mark) mark.remove();
-      if (dot) more.setAttribute('aria-label', 'More: back up your wallet');
+      if (dot) more.setAttribute('aria-label', t('app.moreBackUpYour'));
       else more.removeAttribute('aria-label');
     }
   }
@@ -493,41 +601,41 @@ export class App {
     el.hidden = false;
     if (n === 0) {
       el.className = 'health none';
-      if (text) text.textContent = 'No server';
-      el.title = 'No server connected';
-      el.setAttribute('aria-label', 'No server connected. Open server settings.');
+      if (text) text.textContent = t('app.noServer');
+      el.title = t('app.noServerConnected');
+      el.setAttribute('aria-label', t('app.noServerConnectedOpen'));
       return;
     }
     let kind = 'unknown';
-    let label = 'Servers not checked yet';
-    let short = 'Checking';
+    let label = t('app.serversNotCheckedYet');
+    let short = t('app.checking');
     const eps = snap.endpoints;
     const failing = eps.filter((e) => e.state === 'error').length;
     if (snap.problem?.kind === 'disagree') {
       kind = 'bad';
-      label = 'Servers disagree';
-      short = 'Disagree';
+      label = t('app.serversDisagree');
+      short = t('app.disagree');
     } else if (snap.problem?.kind === 'wrong-network' || eps.some((e) => e.state === 'wrong-network')) {
       kind = 'bad';
-      label = 'A server is on the wrong network';
-      short = 'Wrong network';
+      label = t('app.aServerIsOn');
+      short = t('app.wrongNetwork');
     } else if (failing > 0 && failing === eps.length) {
       kind = 'warn';
-      label = n === 1 ? 'Server unreachable' : 'Servers unreachable';
-      short = 'Offline';
+      label = n === 1 ? t('app.serverUnreachable') : t('app.serversUnreachable');
+      short = t('app.offline');
     } else if (failing > 0) {
       kind = 'warn';
-      label = `${failing} of ${eps.length} servers failing`;
-      short = `${failing} failing`;
+      label = t('app.ofServersFailing', { failing, count: eps.length });
+      short = t('app.failing', { failing });
     } else if (eps.length > 0 && eps.every((e) => e.state === 'ok')) {
       kind = 'ok';
-      label = n === 1 ? 'Server OK' : 'Servers OK';
+      label = n === 1 ? t('app.serverOk') : t('app.serversOk');
       short = label;
     }
     el.className = `health ${kind}`;
     if (text) text.textContent = short;
     el.title = label;
-    el.setAttribute('aria-label', `${label}. Open server settings.`);
+    el.setAttribute('aria-label', t('app.openServerSettings', { label }));
   }
 
   announce(text: string): void {
@@ -555,15 +663,15 @@ export class App {
     clear(box);
     const kind = this.state.get().screen === 'home' ? this.installHintKind() : 'none';
     if (kind === 'none') return;
-    const dismiss = button('Not now', () => void this.dismissInstallHint(), 'btn small ghost');
+    const dismiss = button(t('app.notNow'), () => void this.dismissInstallHint(), 'btn small ghost');
     if (kind === 'prompt') {
       box.append(
         h(
           'section',
-          { class: 'install card', 'aria-label': 'Install the app' },
-          h('p', { class: 'install-t' }, 'Install the app'),
-          h('p', { class: 'muted small' }, 'It opens from your home screen and works offline for unlocking, receiving and signing messages.'),
-          h('div', { class: 'actions' }, button('Install', async () => {
+          { class: 'install card', 'aria-label': t('app.installTheApp') },
+          h('p', { class: 'install-t' }, t('app.installTheApp')),
+          h('p', { class: 'muted small' }, t('app.itOpensFromYour')),
+          h('div', { class: 'actions' }, button(t('app.install'), async () => {
             await this.env.install!.prompt();
             await this.dismissInstallHint();
           }, 'btn primary small'), dismiss),
@@ -573,16 +681,22 @@ export class App {
       box.append(
         h(
           'section',
-          { class: 'install card', 'aria-label': 'Add to Home Screen' },
-          h('p', { class: 'install-t' }, 'Add it to your Home Screen'),
-          h('p', { class: 'muted small' }, 'In Safari, tap the Share button, then "Add to Home Screen".'),
-          h('div', { class: 'actions' }, button('Got it', () => void this.dismissInstallHint(), 'btn small')),
+          { class: 'install card', 'aria-label': t('app.addToHomeScreen') },
+          h('p', { class: 'install-t' }, t('app.addItToYour')),
+          h('p', { class: 'muted small' }, t('app.inSafariTapThe')),
+          h('div', { class: 'actions' }, button(t('app.gotIt'), () => void this.dismissInstallHint(), 'btn small')),
         ),
       );
     }
   }
 
   go(screen: Screen, params: Record<string, unknown> = {}): void {
+    // 0.13.0: "Show in English" lasts only while its screen is open.
+    if (showingEnglish()) {
+      setShowEnglish(false);
+      this.applyLanguage();
+      retranslate(this.doc.body);
+    }
     for (const fn of this.#leave.splice(0)) {
       try {
         fn();
@@ -607,10 +721,23 @@ export class App {
       main: this.#main,
       params,
       go: (s, p) => this.go(s, p),
-      announce: (t) => this.announce(t),
+      announce: (tq) => this.announce(tq),
       onLeave: (fn) => this.#leave.push(fn),
     };
     VIEWS[screen](ctx);
+    // 0.13.0: the language button (first and lock screens) and "Show in English" (safety screens).
+    if (LANGUAGE_BUTTON_SCREENS.has(screen)) {
+      const b = this.languageButton();
+      if (b) this.#main.prepend(b);
+    }
+    if (SAFETY_SCREENS.has(screen)) {
+      const tg = this.englishToggle();
+      const head = this.#main.querySelector('.screen-head');
+      if (tg) {
+        if (head) head.after(tg);
+        else this.#main.prepend(tg);
+      }
+    }
     this.#renderChrome();
     this.renderInstallHint();
     const h1 = this.#main.querySelector('h1');

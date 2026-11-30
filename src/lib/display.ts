@@ -8,6 +8,7 @@
  */
 
 import { FIAT_CURRENCIES, RATE_SOURCE, RATE_URL, isFiat, type FiatCurrency, type RateQuote } from '../../shared/rate.js';
+import { t } from './i18n.js';
 
 export { FIAT_CURRENCIES, RATE_SOURCE, RATE_URL, isFiat, type FiatCurrency, type RateQuote };
 
@@ -37,7 +38,7 @@ const SYMBOL: Record<FiatCurrency, string> = { USD: '$', CAD: 'CA$', EUR: '€',
 export function formatFiat(cents: bigint, cur: FiatCurrency): string {
   const neg = cents < 0n;
   const c = neg ? -cents : cents;
-  if (c === 0n) return `under ${SYMBOL[cur]}0.01`;
+  if (c === 0n) return t('display.under001', { v: SYMBOL[cur] });
   const whole = (c / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const frac = (c % 100n).toString().padStart(2, '0');
   return `${neg ? '-' : ''}${SYMBOL[cur]}${whole}.${frac}`;
@@ -60,9 +61,9 @@ export const CONTRAST_KEY = 'ui:contrast-more';
  * Undefined for anything that is not a positive amount with at most 2 decimals.
  */
 export function fiatToKoinu(text: string, priceE8: bigint): bigint | undefined {
-  const t = (text ?? '').trim().replace(/,/g, '');
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(t) || priceE8 <= 0n) return undefined;
-  const [w, f = ''] = t.split('.');
+  const tq = (text ?? '').trim().replace(/,/g, '');
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(tq) || priceE8 <= 0n) return undefined;
+  const [w, f = ''] = tq.split('.');
   const cents = BigInt(w!) * 100n + BigInt((f + '00').slice(0, 2));
   if (cents <= 0n) return undefined;
   // cents / 100 fiat / (priceE8 / 1e8) DOGE * 1e8 koinu = cents * 1e14 / priceE8

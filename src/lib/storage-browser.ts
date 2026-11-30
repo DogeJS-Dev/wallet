@@ -48,21 +48,21 @@ export class IndexedDbStore implements KeyValueStore {
   }
 
   async set(key: string, value: string): Promise<void> {
-    const t = this.#db.transaction(STORE, 'readwrite');
-    t.objectStore(STORE).put(value, key);
+    const tq = this.#db.transaction(STORE, 'readwrite');
+    tq.objectStore(STORE).put(value, key);
     await new Promise<void>((resolve, reject) => {
-      t.oncomplete = () => resolve();
-      t.onerror = () => reject(t.error ?? new Error('IndexedDB write failed'));
-      t.onabort = () => reject(t.error ?? new Error('IndexedDB write aborted'));
+      tq.oncomplete = () => resolve();
+      tq.onerror = () => reject(tq.error ?? new Error('IndexedDB write failed'));
+      tq.onabort = () => reject(tq.error ?? new Error('IndexedDB write aborted'));
     });
   }
 
   async delete(key: string): Promise<void> {
-    const t = this.#db.transaction(STORE, 'readwrite');
-    t.objectStore(STORE).delete(key);
+    const tq = this.#db.transaction(STORE, 'readwrite');
+    tq.objectStore(STORE).delete(key);
     await new Promise<void>((resolve, reject) => {
-      t.oncomplete = () => resolve();
-      t.onerror = () => reject(t.error ?? new Error('IndexedDB delete failed'));
+      tq.oncomplete = () => resolve();
+      tq.onerror = () => reject(tq.error ?? new Error('IndexedDB delete failed'));
     });
   }
 

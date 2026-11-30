@@ -18,6 +18,7 @@ import { secretPrompt } from './onboarding.js';
 import { bigAmount, doge } from './main.js';
 import { APPROVE_DELAY_MS } from './signin.js';
 import { fiatText } from '../../lib/display.js';
+import { t } from '../../lib/i18n.js';
 
 const CLOSE_AFTER_MS = 1600;
 
@@ -33,7 +34,7 @@ export function payreqView(ctx: ViewCtx): void {
   const siteGone = (): boolean => ctx.env.openerOpen?.() === false;
   const host = s.request?.host ?? s.refusal?.host ?? s.refusal?.origin ?? 'A site';
   const head = (title: string, sub: string): HTMLElement =>
-    h('div', { class: 'signin-head pay-head' }, h('p', { class: 'eyebrow' }, 'Payment request'), h('h1', { class: 'signin-site' }, title), h('p', { class: 'signin-wants' }, sub));
+    h('div', { class: 'signin-head pay-head' }, h('p', { class: 'eyebrow' }, t('payreq.paymentRequest')), h('h1', { class: 'signin-site' }, title), h('p', { class: 'signin-wants' }, sub));
   const box = h('div', { class: 'payreq' });
 
   const final = (kind: 'ok' | 'cancel' | 'bad', title: string, text: string, autoClose = true): void => {
@@ -47,25 +48,25 @@ export function payreqView(ctx: ViewCtx): void {
         h('div', { class: kind === 'ok' ? 'done-mark' : 'done-mark muted-mark', 'aria-hidden': 'true' }, icon(kind === 'ok' ? 'check' : kind === 'bad' ? 'warn' : 'back', 'ic big')),
         h('h1', { tabindex: '-1' }, title),
         h('p', { class: 'muted' }, text),
-        h('div', { class: 'actions stack' }, button('Close window', close, 'btn')),
+        h('div', { class: 'actions stack' }, button(t('payreq.closeWindow'), close, 'btn')),
       ),
     );
     (box.querySelector('h1') as HTMLElement).focus();
     ctx.announce(`${title}. ${text}`);
     if (autoClose) {
-      const t = setTimeout(close, CLOSE_AFTER_MS);
-      ctx.onLeave(() => clearTimeout(t));
+      const tq = setTimeout(close, CLOSE_AFTER_MS);
+      ctx.onLeave(() => clearTimeout(tq));
     }
   };
-  const closeBtn = (label = 'Close', cls = 'btn primary big'): HTMLButtonElement =>
+  const closeBtn = (label = t('payreq.close'), cls = 'btn primary big'): HTMLButtonElement =>
     button(label, () => {
       s.reject();
       close();
     }, cls);
-  const cancelBtn = (label = 'Cancel', cls = 'btn ghost big'): HTMLButtonElement =>
+  const cancelBtn = (label = t('start.cancel'), cls = 'btn ghost big'): HTMLButtonElement =>
     button(label, () => {
       s.reject();
-      final('cancel', 'Cancelled', 'Nothing was paid. You can close this window.');
+      final('cancel', t('payreq.cancelled'), t('payreq.nothingWasPaidYou'));
     }, cls);
   /** A plain message with the one fitting action, then Close/Cancel. */
   const stop = (title: string, sub: string, message: HTMLElement | string, ...actions: (HTMLElement | null)[]): void => {
@@ -78,25 +79,25 @@ export function payreqView(ctx: ViewCtx): void {
   };
 
   if (s.refusal) {
-    return stop(host, 'asked for a payment', h('div', {}, h('p', { class: 'check-result bad' }, icon('warn'), h('span', {}, h('strong', {}, 'Refused. '), s.refusal.text)), h('p', { class: 'muted small' }, 'Nothing was paid and nothing was shared.')), closeBtn());
+    return stop(host, t('payreq.askedForAPayment'), h('div', {}, h('p', { class: 'check-result bad' }, icon('warn'), h('span', {}, h('strong', {}, t('payreq.refused')), s.refusal.text)), h('p', { class: 'muted small' }, t('payreq.nothingWasPaidAnd'))), closeBtn());
   }
   if (s.busyElsewhere) {
-    return stop(host, 'requests a payment', 'Another payment request is open in another wallet window. Finish or close it first, then try again.', closeBtn());
+    return stop(host, t('payreq.requestsAPayment'), t('payreq.anotherPaymentRequestIs'), closeBtn());
   }
   const req = s.request;
   if (!req) return ctx.go('welcome');
   if (s.answered) {
-    if (s.outcome === 'paid') return final('ok', 'Payment sent', `You paid ${req.host}. You can close this window.`);
-    return final('cancel', 'Cancelled', 'Nothing was paid.');
+    if (s.outcome === 'paid') return final('ok', t('payreq.paymentSent'), t('payreq.youPaidYouCan', { host: req.host }));
+    return final('cancel', t('payreq.cancelled'), t('payreq.nothingWasPaid'));
   }
   if (!w.hasVault && !w.hasWatchOnly) {
-    return stop(req.host, 'requests a payment', 'There is no DogeJS Wallet on this device yet. Create one and add DOGE, then pay again from the site.', button('Create a wallet', () => ctx.go('welcome'), 'btn primary big'), cancelBtn());
+    return stop(req.host, t('payreq.requestsAPayment'), t('payreq.thereIsNoDogejs'), button(t('payreq.createAWallet'), () => ctx.go('welcome'), 'btn primary big'), cancelBtn());
   }
   if (!w.unlocked) return ctx.go('unlock');
-  if (w.hardware) return stop(req.host, 'requests a payment', 'This wallet signs with a Ledger. Paying a site from this window is not available with a Ledger yet. Use Send instead.', closeBtn());
-  if (!w.canSign) return stop(req.host, 'requests a payment', 'This is a watch-only wallet. It has no keys, so it cannot pay.', closeBtn());
+  if (w.hardware) return stop(req.host, t('payreq.requestsAPayment'), t('payreq.thisWalletSignsWith'), closeBtn());
+  if (!w.canSign) return stop(req.host, t('payreq.requestsAPayment'), t('payreq.thisIsAWatch'), closeBtn());
   if (w.settings.endpoints[w.settings.network].length === 0) {
-    return stop(req.host, 'requests a payment', 'No server is connected. The wallet needs a server to check your coins and send the payment.', button('Connect a server', () => ctx.go('endpoint', { from: 'payreq' }), 'btn primary big'), cancelBtn());
+    return stop(req.host, t('payreq.requestsAPayment'), t('payreq.noServerIsConnected'), button(t('home.connectAServer'), () => ctx.go('endpoint', { from: 'payreq' }), 'btn primary big'), cancelBtn());
   }
 
   // Load the balance, then build the payment through the normal send flow.
@@ -106,68 +107,68 @@ export function payreqView(ctx: ViewCtx): void {
     switch (st.step) {
       case 'idle':
       case 'preparing':
-        return loading('Building the payment and checking your coins...');
+        return loading(t('payreq.buildingThePaymentAnd'));
       case 'error':
         return failed(st.code, st.message);
       case 'review':
         return sheet(st.review);
       case 'broadcasting':
-        return loading('Signed and checked. Sending it through your server...');
+        return loading(t('payreq.signedAndCheckedSending'));
       case 'sent':
         s.paid(st.txid);
         // 0.12.0: the site's page was closed meanwhile: it was not told, so keep the window and the id.
         if (siteGone()) {
-          final('ok', 'Payment sent', `${doge(req.amount)} to ${req.host}. The site's page was closed, so it was not told. Keep this transaction id: ${st.txid}`, false);
+          final('ok', t('payreq.paymentSent'), t('payreq.toTheSiteS', { amount: doge(req.amount), host: req.host, txid: st.txid }), false);
           return;
         }
-        return final('ok', 'Payment sent', `${doge(req.amount)} to ${req.host}. Taking you back to the site.`);
+        return final('ok', t('payreq.paymentSent'), t('payreq.toTakingYouBack', { amount: doge(req.amount), host: req.host }));
       case 'unknown':
         ctx.main.replaceChildren(box);
         box.replaceChildren(
-          head(req.host, 'requests a payment'),
-          h('div', { class: 'card pay-stop' }, h('p', { class: 'check-result bad' }, icon('warn'), h('span', {}, h('strong', {}, 'Not sure it was sent. '), st.message)), h('p', { class: 'mono small' }, `txid ${st.txid}`)),
-          h('div', { class: 'actions stack' }, button('Try again (same transaction)', () => void flow?.retry(), 'btn primary big'), button('Close', () => {
-            s.fail('unclear');
+          head(req.host, t('payreq.requestsAPayment')),
+          h('div', { class: 'card pay-stop' }, h('p', { class: 'check-result bad' }, icon('warn'), h('span', {}, h('strong', {}, t('payreq.notSureItWas')), st.message)), h('p', { class: 'mono small' }, t('paymany.txid', { txid: st.txid }))),
+          h('div', { class: 'actions stack' }, button(t('home.tryAgainSameTransaction'), () => void flow?.retry(), 'btn primary big'), button(t('payreq.close'), () => {
+            s.fail('unclear'); // i18n-ignore (protocol code)
             close();
           }, 'btn ghost big')),
         );
         return;
       case 'rejected':
-        s.fail('failed');
-        return final('bad', 'Refused by the network', `${st.message} No coins moved.`, false);
+        s.fail('failed'); // i18n-ignore (protocol code)
+        return final('bad', t('receipt.refusedByTheNetwork'), t('payreq.noCoinsMoved', { message: st.message }), false);
     }
   };
   const loading = (text: string): void => {
     ctx.main.replaceChildren(box);
-    box.replaceChildren(head(req.host, 'requests a payment'), stateBox('loading', text), h('div', { class: 'actions stack' }, cancelBtn()));
+    box.replaceChildren(head(req.host, t('payreq.requestsAPayment')), stateBox('loading', text), h('div', { class: 'actions stack' }, cancelBtn()));
   };
   const failed = (code: string, message: string): void => {
     if (code === 'INSUFFICIENT_FUNDS') {
       const have = w.spendable().reduce((a, u) => a + u.value, 0n);
-      return stop(req.host, 'requests a payment', h('div', {}, h('p', {}, h('strong', {}, 'Not enough DOGE. '), `This payment needs ${doge(req.amount)} plus the network fee. You can spend ${doge(have)}.`), h('p', { class: 'small muted' }, 'Coins still waiting for a confirmation cannot be spent yet.')), closeBtn());
+      return stop(req.host, t('payreq.requestsAPayment'), h('div', {}, h('p', {}, h('strong', {}, t('payreq.notEnoughDoge')), t('payreq.thisPaymentNeedsPlus', { amount: doge(req.amount), amount2: doge(have) })), h('p', { class: 'small muted' }, t('payreq.coinsStillWaitingFor'))), closeBtn());
     }
-    if (code === 'DISAGREEMENT' || code === 'WRONG_NETWORK_ENDPOINT') return stop(req.host, 'requests a payment', message, button('Check again', () => void start(), 'btn primary big'), cancelBtn());
-    if (code === 'ENDPOINT') return stop(req.host, 'requests a payment', `Your server did not answer, so the payment could not be built. ${message}`, button('Try again', () => void start(), 'btn primary big'), cancelBtn());
-    return stop(req.host, 'requests a payment', message, cancelBtn('Close', 'btn primary big'));
+    if (code === 'DISAGREEMENT' || code === 'WRONG_NETWORK_ENDPOINT') return stop(req.host, t('payreq.requestsAPayment'), message, button(t('home.checkAgain'), () => void start(), 'btn primary big'), cancelBtn());
+    if (code === 'ENDPOINT') return stop(req.host, t('payreq.requestsAPayment'), t('payreq.yourServerDidNot', { message }), button(t('payreq.tryAgain'), () => void start(), 'btn primary big'), cancelBtn());
+    return stop(req.host, t('payreq.requestsAPayment'), message, cancelBtn(t('payreq.close'), 'btn primary big'));
   };
 
   const sheet = (r: Review): void => {
     // The built payment must be exactly what was requested (defence in depth: the flow built it from these values).
     if (r.recipient !== req.address || r.recipientGets !== req.amount || r.mode !== 'standard') {
       flow?.cancel();
-      return failed('INTERNAL', 'The payment could not be built exactly as requested, so it was not offered.');
+      return failed('INTERNAL', t('payreq.thePaymentCouldNot'));
     }
     const mainnet = w.settings.network === 'mainnet';
     const spendable = w.spendable().reduce((a, u) => a + u.value, 0n);
     const after = spendable > r.total ? spendable - r.total : 0n;
     const status = h('p', { class: 'form-status', role: 'status' });
-    const payBtn = button('Pay', () => {
+    const payBtn = button(t('payreq.pay'), () => {
       if (!r.feeCheck.ok) return;
       // 0.12.0: never pay a site whose page is gone (nobody is there to receive the answer).
       if (siteGone()) {
         flow?.cancel();
         s.reject();
-        final('cancel', 'The site was closed', 'The page that asked for this payment was closed, so nothing was paid. Go back to the site and start again.', false);
+        final('cancel', t('payreq.theSiteWasClosed'), t('payreq.thePageThatAsked'), false);
         return;
       }
       if (mainnet) return askSecret();
@@ -185,7 +186,7 @@ export function payreqView(ctx: ViewCtx): void {
     const actions = h('div', { class: 'actions stack' }, payBtn, cancel);
     // Mainnet: the PIN or password again, on this sheet, right before signing.
     const askSecret = (): void => {
-      const prompt = secretPrompt(ctx, w.lockMethod === 'pin' ? 'Enter your PIN to pay' : 'Enter your password to pay', 'Pay', async (secret) => {
+      const prompt = secretPrompt(ctx, w.lockMethod === 'pin' ? t('payreq.enterYourPinTo') : t('payreq.enterYourPasswordTo'), t('payreq.pay'), async (secret) => {
         await w.verifyLock(secret);
         if (flow) ctx.app.confirmSend(() => flow!.confirm());
         return true;
@@ -196,49 +197,49 @@ export function payreqView(ctx: ViewCtx): void {
     // 0.12.0: the value in the person's chosen currency (More, Display), when one is chosen. Display only.
     const fiatBox = h('p', { class: 'pay-fiat', id: 'pay-fiat', hidden: true });
     const drawFiat = () => {
-      const t = fiatText(r.total, ctx.app.fiatQuote());
-      fiatBox.textContent = t ? `about ${t} with the fee` : '';
-      fiatBox.hidden = !t;
+      const tq = fiatText(r.total, ctx.app.fiatQuote());
+      fiatBox.textContent = tq ? t('payreq.aboutWithTheFee', { t: tq }) : '';
+      fiatBox.hidden = !tq;
     };
     drawFiat();
     if (ctx.app.fiat) void ctx.app.refreshRate().then(drawFiat);
     const addr = h('p', { class: 'pay-addr mono', 'aria-label': r.recipient }, ...groupAddress(r.recipient).map((g) => h('span', { class: 'g' }, g)));
     ctx.main.replaceChildren(box);
     box.replaceChildren(
-      head(req.host, 'requests a payment'),
+      head(req.host, t('payreq.requestsAPayment')),
       h('p', { class: 'signin-origin mono small muted' }, req.origin),
       h(
         'div',
         { class: 'card sheet pay-sheet' },
-        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, 'Amount'), bigAmount(r.recipientGets, 'pay-amount'), fiatBox, req.label ? h('p', { class: 'pay-label' }, req.label) : null),
-        h('p', { class: 'label' }, 'To'),
+        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, t('home.amount')), bigAmount(r.recipientGets, 'pay-amount'), fiatBox, req.label ? h('p', { class: 'pay-label' }, req.label) : null),
+        h('p', { class: 'label' }, t('home.to')),
         addr,
-        r.toSelf ? h('p', { class: 'small muted' }, 'This address belongs to this wallet. You only pay the fee.') : null,
+        r.toSelf ? h('p', { class: 'small muted' }, t('payreq.thisAddressBelongsTo')) : null,
         rows([
-          ['Network fee', doge(r.fee)],
-          ['Total', doge(r.total), 'strong total'],
-          ['Balance after', doge(after)],
-          ['Network', mainnet ? 'Mainnet' : 'Testnet'],
+          [t('home.networkFee'), doge(r.fee)],
+          [t('payreq.total'), doge(r.total), 'strong total'],
+          [t('paymany.balanceAfter'), doge(after)],
+          [t('ledger.network2'), mainnet ? t('app.mainnet') : t('app.testnet')],
         ]),
         h(
           'div',
           { class: `check-result ${r.feeCheck.ok ? 'ok' : 'bad'}` },
           icon(r.feeCheck.ok ? 'check' : 'warn'),
-          h('p', {}, h('strong', {}, r.feeCheck.ok ? 'Fee checked. ' : 'Fee check failed. '), r.feeCheck.ok ? `Recomputed from the transaction: ${doge(r.feeCheck.fee)}.` : 'This payment cannot be sent.'),
+          h('p', {}, h('strong', {}, r.feeCheck.ok ? t('paymany.feeChecked') : t('paymany.feeCheckFailed')), r.feeCheck.ok ? t('payreq.recomputedFromTheTransaction', { amount: doge(r.feeCheck.fee) }) : t('paymany.thisPaymentCannotBe')),
         ),
       ),
-      h('p', { class: 'help-line center' }, 'Check the site and the amount. A payment cannot be undone.'),
+      h('p', { class: 'help-line center' }, t('payreq.checkTheSiteAnd')),
       status,
       actions,
     );
     const h1 = box.querySelector('h1') as HTMLElement;
     h1.setAttribute('tabindex', '-1');
     h1.focus();
-    ctx.announce(`${req.host} requests a payment of ${formatDoge(r.recipientGets)} DOGE. Total with fee ${formatDoge(r.total)} DOGE.`);
+    ctx.announce(t('payreq.requestsAPaymentOf', { host: req.host, amount: formatDoge(r.recipientGets), amount2: formatDoge(r.total) }));
   };
 
   const start = async (): Promise<void> => {
-    loading('Checking your balance with your server...');
+    loading(t('payreq.checkingYourBalanceWith'));
     try {
       await w.refresh();
     } catch {

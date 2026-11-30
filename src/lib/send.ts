@@ -55,6 +55,7 @@ import type { Chain } from './account.js';
 import { WalletError, cleanText, userMessage } from './errors.js';
 import type { Outbox } from './outbox.js';
 import { outpointKey, type WalletUtxo } from './utxos.js';
+import { t } from './i18n.js';
 
 export const DEFAULT_FEE_RATE = RECOMMENDED_FEE_RATE; // 0.01 DOGE per 1000 bytes
 export const MIN_SEND = DISCARD_THRESHOLD; // 0.01 DOGE
@@ -75,17 +76,17 @@ export interface Payment {
 /** Validates a recipient for `network`. Returns the trimmed address. */
 export function checkRecipient(input: string, network: Network): string {
   const address = (input ?? '').trim();
-  if (address.length === 0) throw new WalletError('INVALID_ADDRESS', 'Enter the recipient address.');
+  if (address.length === 0) throw new WalletError('INVALID_ADDRESS', t('sending.enterTheRecipientAddress'));
   try {
     decodeAddress(address, network);
     return address;
   } catch (e) {
     if (e instanceof DogeError && e.code === 'WRONG_NETWORK') {
       const nets = detectAddressNetworks(address).map((n) => n.name);
-      const which = nets.includes('mainnet') ? 'a mainnet' : nets.length ? `a ${nets[0]}` : 'another network';
-      throw new WalletError('WRONG_NETWORK_ADDRESS', `That is ${which} address, but this wallet is on ${network.name}. Coins sent across networks are lost, so it was refused.`);
+      const which = nets.includes('mainnet') ? 'a mainnet' : nets.length ? `a ${nets[0]}` : t('err.anotherNetwork');
+      throw new WalletError('WRONG_NETWORK_ADDRESS', t('sending.thatIsAddressBut', { which, name: network.name }));
     }
-    throw new WalletError('INVALID_ADDRESS', 'That is not a valid Dogecoin address. Check for typos.');
+    throw new WalletError('INVALID_ADDRESS', t('err.thatIsNotA'));
   }
 }
 
@@ -93,16 +94,16 @@ export function checkRecipient(input: string, network: Network): string {
 export function parseAmountInput(input: string): bigint {
   const text = (input ?? '').trim().replace(/\s+/g, '');
   if (!/^\d+(\.\d{1,8})?$/.test(text) && !/^\.\d{1,8}$/.test(text)) {
-    throw new WalletError('INVALID_AMOUNT', 'Enter an amount in DOGE, like 12.5 (at most 8 decimal places, use a dot).');
+    throw new WalletError('INVALID_AMOUNT', t('sending.enterAnAmountIn'));
   }
   let v: bigint;
   try {
     v = parseDoge(text.startsWith('.') ? `0${text}` : text);
   } catch {
-    throw new WalletError('INVALID_AMOUNT', 'That amount is not valid.');
+    throw new WalletError('INVALID_AMOUNT', t('sending.thatAmountIsNot'));
   }
-  if (v <= 0n) throw new WalletError('INVALID_AMOUNT', 'The amount must be more than zero.');
-  if (v < MIN_SEND) throw new WalletError('DUST', `The smallest payment is ${formatDoge(MIN_SEND)} DOGE. Smaller outputs are "dust" that nodes will not relay.`);
+  if (v <= 0n) throw new WalletError('INVALID_AMOUNT', t('payout.theAmountMustBe'));
+  if (v < MIN_SEND) throw new WalletError('DUST', t('sending.theSmallestPaymentIs', { amount: formatDoge(MIN_SEND) }));
   return v;
 }
 
@@ -186,24 +187,24 @@ function mapBuildError(e: unknown): never {
   if (e instanceof DogeError) {
     switch (e.code) {
       case 'INSUFFICIENT_FUNDS':
-        throw new WalletError('INSUFFICIENT_FUNDS', 'Not enough spendable coins for this amount and the fee. Unconfirmed coins cannot be spent yet.', e);
+        throw new WalletError('INSUFFICIENT_FUNDS', t('sending.notEnoughSpendableCoins'), e);
       case 'DUST_OUTPUT':
-        throw new WalletError('DUST', `After the fee, the payment would be below the ${formatDoge(MIN_SEND)} DOGE minimum.`, e);
+        throw new WalletError('DUST', t('sending.afterTheFeeThe', { amount: formatDoge(MIN_SEND) }), e);
       case 'FEE_TOO_HIGH':
-        throw new WalletError('FEE_GUARD', `Stopped by a fee safety check. ${cleanText(e.message, 400)}`, e);
+        throw new WalletError('FEE_GUARD', t('sending.stoppedByAFee', { reason: cleanText(e.message, 400) }), e);
       case 'UTXO_MISMATCH':
       case 'UTXO_UNVERIFIED':
-        throw new WalletError('UTXO_MISMATCH', 'The server described a coin that does not match its own transaction data. It may be faulty or dishonest. Nothing was signed or sent.', e);
+        throw new WalletError('UTXO_MISMATCH', t('sending.theServerDescribedA'), e);
       case 'WRONG_NETWORK':
-        throw new WalletError('WRONG_NETWORK_ADDRESS', 'That address belongs to a different network.', e);
+        throw new WalletError('WRONG_NETWORK_ADDRESS', t('err.thatAddressBelongsTo'), e);
       case 'NON_STANDARD':
-        throw new WalletError('TOO_LARGE', 'The payment would be larger than the network relays (too many coins or payments for one transaction). Pay fewer people at once. Nothing was sent.', e);
+        throw new WalletError('TOO_LARGE', t('sending.thePaymentWouldBe'), e);
       default:
-        throw new WalletError('INTERNAL', `The transaction could not be built (${e.code}). Nothing was sent.`, e);
+        throw new WalletError('INTERNAL', t('sending.theTransactionCouldNot2', { code: e.code }), e);
     }
   }
   if (e instanceof BackendError) throw new WalletError('ENDPOINT', userMessage(e), e);
-  throw new WalletError('INTERNAL', 'The transaction could not be built. Nothing was sent.', e);
+  throw new WalletError('INTERNAL', t('sending.theTransactionCouldNot'), e);
 }
 
 /** A P2PKH output script of the standard size (for estimates before the recipient is known). */
@@ -251,7 +252,7 @@ export function independentFeeCheck(built: BuiltTransaction, feeRate: bigint): F
 
 function feeCheckProblem(check: FeeCheckResult, expectedFee: bigint): string | undefined {
   if (!check.ok) return check.failures.map((f) => cleanText(f.message, 300)).join(' ');
-  if (check.fee !== expectedFee) return 'The fee recomputed from the transaction differs from the fee shown.';
+  if (check.fee !== expectedFee) return t('sending.theFeeRecomputedFrom');
   return undefined;
 }
 
@@ -264,10 +265,10 @@ export async function prepareSend(ctx: PrepareContext, req: SendRequest): Promis
   const mode: SendMode = sweep ? 'sweep' : subtract ? 'subtract-fee' : 'standard';
   const amountReq = sweep ? undefined : parseAmountInput(req.amount ?? '');
   const feeRate = ctx.feeRate ?? DEFAULT_FEE_RATE;
-  if (ctx.utxos.length === 0) throw new WalletError('INSUFFICIENT_FUNDS', 'There are no confirmed coins to spend yet.');
+  if (ctx.utxos.length === 0) throw new WalletError('INSUFFICIENT_FUNDS', t('sending.thereAreNoConfirmed'));
   const total = ctx.utxos.reduce((s, u) => s + u.value, 0n);
   if (amountReq !== undefined && amountReq > total) {
-    throw new WalletError('INSUFFICIENT_FUNDS', `You can spend at most ${formatDoge(total)} DOGE${subtract ? '' : ' before the fee'}. Unconfirmed coins cannot be spent yet.`);
+    throw new WalletError('INSUFFICIENT_FUNDS', t('sending.youCanSpendAt', { amount: formatDoge(total), v: subtract ? '' : t('sending.beforeTheFee') }));
   }
   try {
     // Fetch and authenticate the previous transaction of every candidate coin.
@@ -285,7 +286,7 @@ export async function prepareSend(ctx: PrepareContext, req: SendRequest): Promis
     if (sweep) {
       expectedSweepFee = sweepFee(ctx.network, recipient, ctx.utxos.length, feeRate);
       if (total - expectedSweepFee < MIN_SEND) {
-        throw new WalletError('INSUFFICIENT_FUNDS', `After the ${formatDoge(expectedSweepFee)} DOGE fee, less than ${formatDoge(MIN_SEND)} DOGE would be left to send.`);
+        throw new WalletError('INSUFFICIENT_FUNDS', t('sending.afterTheDogeFee', { amount: formatDoge(expectedSweepFee), amount2: formatDoge(MIN_SEND) }));
       }
       builder.sweepTo(recipient);
     } else {
@@ -295,26 +296,26 @@ export async function prepareSend(ctx: PrepareContext, req: SendRequest): Promis
     const built = builder.build();
     const recipientGets = built.tx.outputs[0]!.value;
     // Every mode is checked against what we asked for, not just trusted.
-    if (built.mode !== mode) throw new WalletError('INTERNAL', 'The transaction came out in another mode than asked. Nothing was sent.');
+    if (built.mode !== mode) throw new WalletError('INTERNAL', t('sending.theTransactionCameOut'));
     if (sweep) {
       if (built.changeIndex !== -1 || built.fee !== expectedSweepFee || built.tx.outputs.length !== 1 || recipientGets !== total - expectedSweepFee || built.inputTotal !== total) {
-        throw new WalletError('INTERNAL', 'The sweep did not come out exactly as computed. Nothing was sent.');
+        throw new WalletError('INTERNAL', t('sending.theSweepDidNot'));
       }
     } else if (subtract) {
       if (built.feeFromOutputs.length !== 1 || built.feeFromOutputs[0] !== 0 || recipientGets !== amountReq! - built.fee - built.changeTopUp || built.discardedChange !== 0n) {
-        throw new WalletError('INTERNAL', 'Taking the fee from the amount did not come out as computed. Nothing was sent.');
+        throw new WalletError('INTERNAL', t('sending.takingTheFeeFrom'));
       }
     } else if (recipientGets !== amountReq) {
-      throw new WalletError('INTERNAL', 'The payment amount did not come out as asked. Nothing was sent.');
+      throw new WalletError('INTERNAL', t('sending.thePaymentAmountDid'));
     }
-    if (recipientGets < MIN_SEND) throw new WalletError('DUST', `After the fee, the payment would be below the ${formatDoge(MIN_SEND)} DOGE minimum.`);
+    if (recipientGets < MIN_SEND) throw new WalletError('DUST', t('sending.afterTheFeeThe', { amount: formatDoge(MIN_SEND) }));
     const feeCheck = independentFeeCheck(built, feeRate);
     const problem = feeCheckProblem(feeCheck, built.fee);
-    if (problem) throw new WalletError('FEE_GUARD', `Stopped by the second fee check. ${problem} Nothing was signed or sent.`);
+    if (problem) throw new WalletError('FEE_GUARD', t('sending.stoppedByTheSecond4', { problem }));
     const byKey = new Map(ctx.utxos.map((u) => [outpointKey(u.txid, u.vout), u]));
     const inputs: InputMeta[] = built.prevouts.map((p) => {
       const u = byKey.get(outpointKey(p.txid, p.vout));
-      if (!u) throw new WalletError('INTERNAL', 'The builder chose a coin the wallet does not know.');
+      if (!u) throw new WalletError('INTERNAL', t('sending.theBuilderChoseA'));
       return { key: outpointKey(p.txid, p.vout), chain: u.chain, index: u.index };
     });
     const change = built.changeIndex >= 0 ? built.tx.outputs[built.changeIndex]!.value : 0n;
@@ -348,10 +349,10 @@ export async function prepareSend(ctx: PrepareContext, req: SendRequest): Promis
 
 /** Checks a batch request before anything is built. Returns the payments (copied, addresses trimmed). */
 export function checkPayments(req: SendRequest, network: Network): Payment[] {
-  if (req.sweep || req.subtractFee) throw new WalletError('INTERNAL', 'Pay many always adds the fee on top. Nothing was sent.');
+  if (req.sweep || req.subtractFee) throw new WalletError('INTERNAL', t('sending.payManyAlwaysAdds'));
   const list = req.payments ?? [];
-  if (list.length === 0) throw new WalletError('INVALID_AMOUNT', 'Add at least one payment.');
-  if (list.length > MAX_PAYMENTS) throw new WalletError('TOO_MANY', `Pay at most ${MAX_PAYMENTS} people at a time.`);
+  if (list.length === 0) throw new WalletError('INVALID_AMOUNT', t('payout.addAtLeastOne'));
+  if (list.length > MAX_PAYMENTS) throw new WalletError('TOO_MANY', t('sending.payAtMostPeople', { MAX_PAYMENTS }));
   const seen = new Set<string>();
   let dup = false;
   const out = list.map((p, i) => {
@@ -359,14 +360,14 @@ export function checkPayments(req: SendRequest, network: Network): Payment[] {
     try {
       address = checkRecipient(p.address, network);
     } catch (e) {
-      throw new WalletError((e as WalletError).code ?? 'INVALID_ADDRESS', `Payment ${i + 1}: ${userMessage(e)}`, e);
+      throw new WalletError((e as WalletError).code ?? 'INVALID_ADDRESS', t('sending.payment', { v: i + 1, reason: userMessage(e) }), e);
     }
-    if (typeof p.amount !== 'bigint' || p.amount < MIN_SEND || p.amount > MAX_MONEY) throw new WalletError('DUST', `Payment ${i + 1}: the amount must be at least ${formatDoge(MIN_SEND)} DOGE.`);
+    if (typeof p.amount !== 'bigint' || p.amount < MIN_SEND || p.amount > MAX_MONEY) throw new WalletError('DUST', t('sending.paymentTheAmountMust', { v: i + 1, amount: formatDoge(MIN_SEND) }));
     if (seen.has(address)) dup = true;
     seen.add(address);
     return { address, amount: p.amount };
   });
-  if (dup && req.duplicatesConfirmed !== true) throw new WalletError('DUPLICATE', 'Some addresses appear more than once. Confirm that this is intended.');
+  if (dup && req.duplicatesConfirmed !== true) throw new WalletError('DUPLICATE', t('sending.someAddressesAppearMore'));
   return out;
 }
 
@@ -375,10 +376,10 @@ async function prepareBatch(ctx: PrepareContext, req: SendRequest): Promise<Revi
   const payments = checkPayments(req, ctx.network);
   const feeRate = ctx.feeRate ?? DEFAULT_FEE_RATE;
   const sum = payments.reduce((s, p) => s + p.amount, 0n);
-  if (ctx.utxos.length === 0) throw new WalletError('INSUFFICIENT_FUNDS', 'There are no confirmed coins to spend yet.');
+  if (ctx.utxos.length === 0) throw new WalletError('INSUFFICIENT_FUNDS', t('sending.thereAreNoConfirmed'));
   const have = ctx.utxos.reduce((s, u) => s + u.value, 0n);
-  if (sum > have) throw new WalletError('INSUFFICIENT_FUNDS', `The payments add up to ${formatDoge(sum)} DOGE, but you can spend at most ${formatDoge(have)} DOGE before the fee. Unconfirmed coins cannot be spent yet.`);
-  if (ctx.changeAddress.chain !== 1) throw new WalletError('INTERNAL', 'The change address is not on the change chain. Nothing was built.');
+  if (sum > have) throw new WalletError('INSUFFICIENT_FUNDS', t('sending.thePaymentsAddUp', { amount: formatDoge(sum), amount2: formatDoge(have) }));
+  if (ctx.changeAddress.chain !== 1) throw new WalletError('INTERNAL', t('sending.theChangeAddressIs'));
   try {
     const raws = new Map<string, string>();
     for (const txid of new Set(ctx.utxos.map((u) => u.txid))) raws.set(txid, await ctx.getRawTx(txid));
@@ -391,23 +392,23 @@ async function prepareBatch(ctx: PrepareContext, req: SendRequest): Promise<Revi
     const n = payments.length;
     const outs = built.tx.outputs;
     if (built.mode !== 'standard' || built.feeFromOutputs.length !== 0 || (built.changeIndex !== -1 && built.changeIndex !== n) || outs.length !== n + (built.changeIndex === n ? 1 : 0)) {
-      throw new WalletError('INTERNAL', 'The payment did not come out as the list. Nothing was sent.');
+      throw new WalletError('INTERNAL', t('sending.thePaymentDidNot'));
     }
     payments.forEach((p, i) => {
-      if (!equalBytes(outs[i]!.script, addressToScript(p.address, ctx.network)) || outs[i]!.value !== p.amount) throw new WalletError('INTERNAL', `Payment ${i + 1} did not come out as listed. Nothing was sent.`);
+      if (!equalBytes(outs[i]!.script, addressToScript(p.address, ctx.network)) || outs[i]!.value !== p.amount) throw new WalletError('INTERNAL', t('sending.paymentDidNotCome', { v: i + 1 }));
     });
-    if (built.changeIndex === n && !equalBytes(outs[n]!.script, addressToScript(ctx.changeAddress.address, ctx.network))) throw new WalletError('INTERNAL', 'The change does not go back to this wallet. Nothing was sent.');
+    if (built.changeIndex === n && !equalBytes(outs[n]!.script, addressToScript(ctx.changeAddress.address, ctx.network))) throw new WalletError('INTERNAL', t('sending.theChangeDoesNot'));
     const feeCheck = independentFeeCheck(built, feeRate);
     const problem = feeCheckProblem(feeCheck, built.fee);
-    if (problem) throw new WalletError('FEE_GUARD', `Stopped by the second fee check. ${problem} Nothing was signed or sent.`);
+    if (problem) throw new WalletError('FEE_GUARD', t('sending.stoppedByTheSecond4', { problem }));
     const byKey = new Map(ctx.utxos.map((u) => [outpointKey(u.txid, u.vout), u]));
     const inputs: InputMeta[] = built.prevouts.map((p) => {
       const u = byKey.get(outpointKey(p.txid, p.vout));
-      if (!u) throw new WalletError('INTERNAL', 'The builder chose a coin the wallet does not know.');
+      if (!u) throw new WalletError('INTERNAL', t('sending.theBuilderChoseA'));
       return { key: outpointKey(p.txid, p.vout), chain: u.chain, index: u.index };
     });
     const change = built.changeIndex >= 0 ? outs[built.changeIndex]!.value : 0n;
-    if (built.inputTotal !== sum + built.fee + change) throw new WalletError('INTERNAL', 'The amounts do not add up. Nothing was sent.');
+    if (built.inputTotal !== sum + built.fee + change) throw new WalletError('INTERNAL', t('sending.theAmountsDoNot'));
     return {
       network: ctx.network,
       recipient: payments[0]!.address,
@@ -457,11 +458,11 @@ export function signReview(review: Review, getKey: (chain: Chain, index: number)
   try {
     const signed = signInputs(review.built.tx, review.built.prevouts, keys);
     const check = verifyTransaction(signed, review.built.prevouts);
-    if (!check.valid) throw new WalletError('INTERNAL', 'A signature did not verify. Nothing was sent.');
+    if (!check.valid) throw new WalletError('INTERNAL', t('sending.aSignatureDidNot'));
     hex = encodeTransactionHex(signed);
   } catch (e) {
     if (e instanceof WalletError) throw e;
-    throw new WalletError('INTERNAL', 'Signing failed. Nothing was sent.', e);
+    throw new WalletError('INTERNAL', t('sending.signingFailedNothingWas'), e);
   } finally {
     wipe(...keys);
   }
@@ -480,16 +481,16 @@ export function preSignCheck(review: Review): void {
   } catch (e) {
     // checkTransactionFee throws (does not report) when a previous transaction is missing or does not match.
     if (e instanceof DogeError && (e.code === 'UTXO_MISMATCH' || e.code === 'UTXO_UNVERIFIED')) {
-      throw new WalletError('UTXO_MISMATCH', 'Stopped by the second fee check before signing: a coin does not match its previous transaction. Nothing was signed or sent.', e);
+      throw new WalletError('UTXO_MISMATCH', t('sending.stoppedByTheSecond3'), e);
     }
-    throw new WalletError('FEE_GUARD', 'Stopped by the second fee check before signing. Nothing was signed or sent.', e);
+    throw new WalletError('FEE_GUARD', t('sending.stoppedByTheSecond2'), e);
   }
-  if (pre) throw new WalletError('FEE_GUARD', `Stopped by the second fee check before signing. ${pre} Nothing was signed or sent.`);
+  if (pre) throw new WalletError('FEE_GUARD', t('sending.stoppedByTheSecond', { pre }));
   if (review.payments) {
-    if (!outputsMatch(review.built.tx.outputs, review)) throw new WalletError('INTERNAL', 'The transaction does not match the reviewed list. Nothing was signed.');
+    if (!outputsMatch(review.built.tx.outputs, review)) throw new WalletError('INTERNAL', t('sending.theTransactionDoesNot2'));
     return;
   }
-  if (review.built.tx.outputs[0]?.value !== review.recipientGets) throw new WalletError('INTERNAL', 'The transaction does not match the review. Nothing was signed.');
+  if (review.built.tx.outputs[0]?.value !== review.recipientGets) throw new WalletError('INTERNAL', t('sending.theTransactionDoesNot'));
 }
 
 /**
@@ -521,12 +522,12 @@ export function postSignCheck(review: Review, hex: string): SignedTx {
   try {
     tx = decodeTransaction(hex);
   } catch (e) {
-    throw new WalletError('INTERNAL', 'The signed transaction cannot be read. Nothing was sent.', e);
+    throw new WalletError('INTERNAL', t('sending.theSignedTransactionCannot'), e);
   }
   if (tx.inputs.length !== review.built.tx.inputs.length || tx.inputs.some((i, k) => i.txid !== review.built.tx.inputs[k]!.txid || i.vout !== review.built.tx.inputs[k]!.vout || i.sequence !== review.built.tx.inputs[k]!.sequence) || tx.version !== review.built.tx.version || tx.locktime !== review.built.tx.locktime) {
-    throw new WalletError('INTERNAL', 'The signed transaction does not spend the reviewed coins. Nothing was sent.');
+    throw new WalletError('INTERNAL', t('sending.theSignedTransactionDoes2'));
   }
-  if (!verifyTransaction(tx, review.built.prevouts).valid) throw new WalletError('INTERNAL', 'A signature did not verify. Nothing was sent.');
+  if (!verifyTransaction(tx, review.built.prevouts).valid) throw new WalletError('INTERNAL', t('sending.aSignatureDidNot'));
   const outs = tx.outputs;
   // 0.9.0: one rule for every mode: exactly the reviewed outputs (for a batch, the reviewed list in
   // order), then the change to the reviewed change address, nothing else, and the reviewed fee.
@@ -534,9 +535,9 @@ export function postSignCheck(review: Review, hex: string): SignedTx {
     outputsMatch(outs, review) &&
     tx.inputs.length === review.inputCount &&
     review.inputTotal - outs.reduce((s, o) => s + o.value, 0n) === review.fee;
-  if (!ok) throw new WalletError('INTERNAL', 'The signed transaction does not match the review. Nothing was sent.');
+  if (!ok) throw new WalletError('INTERNAL', t('sending.theSignedTransactionDoes'));
   const post = checkTransactionFee(tx, review.built.prevouts, { feeRate: review.feeRate, hasChange: review.built.changeIndex >= 0, requirePrevTx: true });
-  if (!post.ok || post.fee !== review.fee || post.sizeIsEstimate) throw new WalletError('FEE_GUARD', 'The signed transaction failed the fee check. Nothing was sent.');
+  if (!post.ok || post.fee !== review.fee || post.sizeIsEstimate) throw new WalletError('FEE_GUARD', t('sending.theSignedTransactionFailed'));
   return { hex, txid: getTxid(tx) };
 }
 
@@ -597,12 +598,12 @@ export class SendFlow {
   }
 
   async prepare(req: SendRequest): Promise<SendState> {
-    if (!['idle', 'review', 'error'].includes(this.#state.step)) throw new WalletError('BAD_STATE', 'A payment is already in progress.');
+    if (!['idle', 'review', 'error'].includes(this.#state.step)) throw new WalletError('BAD_STATE', t('sending.aPaymentIsAlready'));
     this.#set({ step: 'preparing' });
     try {
       // 0.9.0: a batch is not offered on a hardware wallet (each payment would need its own screens
       // on the device, and that has not been tried on a real Ledger).
-      if (req.payments !== undefined && this.#d.deviceSigner) throw new WalletError('NOT_AVAILABLE', 'Pay many is not available with a Ledger yet. Send the payments one at a time.');
+      if (req.payments !== undefined && this.#d.deviceSigner) throw new WalletError('NOT_AVAILABLE', t('sending.payManyIsNot'));
       const ctx = await this.#d.prepareContext();
       return this.#set({ step: 'review', review: await prepareSend(ctx, req) });
     } catch (e) {
@@ -620,7 +621,7 @@ export class SendFlow {
   confirm(): Promise<SendState> {
     if (this.#inflight) return this.#inflight;
     const s = this.#state;
-    if (s.step !== 'review') return Promise.reject(new WalletError('BAD_STATE', 'Nothing to confirm.'));
+    if (s.step !== 'review') return Promise.reject(new WalletError('BAD_STATE', t('sending.nothingToConfirm')));
     this.#inflight = (async () => {
       let signed: SignedTx;
       try {
@@ -640,7 +641,7 @@ export class SendFlow {
       }
       // 0.9.0: the change must go to an address of this wallet (checked by the wallet itself).
       if (s.review.changeAddress && this.#d.isOwnChange && !this.#d.isOwnChange(s.review.changeAddress, s.review.changeKeyIndex)) {
-        return this.#set({ step: 'error', message: 'The change would not go back to this wallet. Nothing was sent.', code: 'INTERNAL' });
+        return this.#set({ step: 'error', message: t('sending.theChangeWouldNot'), code: 'INTERNAL' });
       }
       await this.#d.outbox.add({
         txid: signed.txid,
@@ -661,7 +662,7 @@ export class SendFlow {
     if (this.#inflight) return this.#inflight;
     const s = this.#state;
     if (s.step === 'sent') return Promise.resolve(s);
-    if (s.step !== 'unknown') return Promise.reject(new WalletError('BAD_STATE', 'There is nothing to retry.'));
+    if (s.step !== 'unknown') return Promise.reject(new WalletError('BAD_STATE', t('sending.thereIsNothingTo')));
     this.#inflight = this.#broadcast(s.txid, s.review).finally(() => (this.#inflight = undefined));
     return this.#inflight;
   }
@@ -669,22 +670,22 @@ export class SendFlow {
   /** Resumes an outbox entry (for example after a reload) in state "unknown" or "signed". */
   resume(txid: string): SendState {
     const e = this.#d.outbox.get(txid);
-    if (!e) throw new WalletError('BAD_STATE', 'Unknown transaction.');
+    if (!e) throw new WalletError('BAD_STATE', t('sending.unknownTransaction'));
     if (e.state === 'sent') return this.#set({ step: 'sent', txid, alreadyKnown: false });
-    if (e.state === 'rejected') return this.#set({ step: 'rejected', txid, message: e.lastError ?? 'Rejected.' });
-    return this.#set({ step: 'unknown', txid, message: e.lastError ?? 'The broadcast did not finish.' });
+    if (e.state === 'rejected') return this.#set({ step: 'rejected', txid, message: e.lastError ?? t('sending.rejected') });
+    return this.#set({ step: 'unknown', txid, message: e.lastError ?? t('sending.theBroadcastDidNot') });
   }
 
   async #broadcast(txid: string, review: Review | undefined): Promise<SendState> {
     const entry = this.#d.outbox.get(txid);
-    if (!entry) return this.#set({ step: 'error', message: 'The signed transaction is missing from the outbox.', code: 'INTERNAL' });
+    if (!entry) return this.#set({ step: 'error', message: t('sending.theSignedTransactionIs'), code: 'INTERNAL' });
     if (entry.state === 'sent') return this.#set({ step: 'sent', ...(review ? { review } : {}), txid, alreadyKnown: true });
     const r = review ? { review } : {};
     this.#set({ step: 'broadcasting', ...r, txid });
     await this.#d.outbox.update(txid, { attempts: entry.attempts + 1 });
     try {
       const id = await this.#d.backend.broadcastTransaction(entry.hex);
-      if (id.toLowerCase() !== txid) throw new BackendError('BAD_RESPONSE', 'Broadcast returned another txid.');
+      if (id.toLowerCase() !== txid) throw new BackendError('BAD_RESPONSE', t('sending.broadcastReturnedAnotherTxid'));
       await this.#d.outbox.update(txid, { state: 'sent' });
       return this.#set({ step: 'sent', ...r, txid, alreadyKnown: false });
     } catch (e) {
@@ -697,7 +698,7 @@ export class SendFlow {
         await this.#d.outbox.update(txid, { state: 'rejected', lastError: message });
         return this.#set({ step: 'rejected', ...r, txid, message });
       }
-      const message = `${userMessage(e)} The transaction may or may not have reached the network. "Try again" re-sends exactly the same signed transaction, so it cannot pay twice.`;
+      const message = t('sending.theTransactionMayOr', { reason: userMessage(e) });
       await this.#d.outbox.update(txid, { state: 'unknown', lastError: message });
       return this.#set({ step: 'unknown', ...r, txid, message });
     }

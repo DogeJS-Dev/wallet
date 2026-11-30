@@ -12,6 +12,7 @@
 import { formatDoge } from '@dogejs/core';
 import type { HistoryEntry } from './history.js';
 import { csvEscape } from './payout.js';
+import { fmtDate, t } from './i18n.js';
 
 export type ActivityFilter = 'all' | 'in' | 'out';
 
@@ -23,14 +24,14 @@ function dayStart(ms: number): number {
 
 /** "Today", "Yesterday", "Nov 27" (with the year when it is not this year). */
 export function dayLabel(timeSec: number | undefined, now: number = Date.now()): string {
-  if (timeSec === undefined) return 'Today';
-  const t = timeSec * 1000;
+  if (timeSec === undefined) return t('activity.today');
+  const tq = timeSec * 1000;
   const today = dayStart(now);
-  const day = dayStart(t);
-  if (day >= today) return 'Today';
-  if (day >= dayStart(today - 1)) return 'Yesterday';
-  const sameYear = new Date(t).getFullYear() === new Date(now).getFullYear();
-  return new Date(t).toLocaleDateString('en-US', sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  const day = dayStart(tq);
+  if (day >= today) return t('activity.today');
+  if (day >= dayStart(today - 1)) return t('activity.yesterday');
+  const sameYear = new Date(tq).getFullYear() === new Date(now).getFullYear();
+  return fmtDate(tq, sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /** Consecutive entries grouped under their day label (the history is already newest first). */
@@ -48,8 +49,8 @@ export function groupByDay(entries: readonly HistoryEntry[], now: number = Date.
 /** The amount a person would search for: "250", "250.5", "12.50". */
 function amountTexts(e: HistoryEntry): string[] {
   const v = e.kind === 'receive' ? e.received : e.kind === 'send' ? e.toOthers : e.net < 0n ? -e.net : e.net;
-  const t = formatDoge(v, { minDecimals: 2 });
-  return [t, t.replace(/\.?0+$/, ''), t.replace(/\B(?=(\d{3})+(?!\d))/g, ',')];
+  const tq = formatDoge(v, { minDecimals: 2 });
+  return [tq, tq.replace(/\.?0+$/, ''), tq.replace(/\B(?=(\d{3})+(?!\d))/g, ',')];
 }
 
 /**
@@ -62,7 +63,7 @@ export function filterActivity(entries: readonly HistoryEntry[], filter: Activit
     if (filter === 'in' && e.kind !== 'receive') return false;
     if (filter === 'out' && e.kind === 'receive') return false;
     if (!q) return true;
-    const words = [e.txid, ...e.counterparties, ...(e.paid ?? []).map((p) => p.address), e.kind === 'receive' ? 'received' : e.kind === 'send' ? 'sent paid' : 'moved self', ...amountTexts(e)].map((x) => x.toLowerCase());
+    const words = [e.txid, ...e.counterparties, ...(e.paid ?? []).map((p) => p.address), e.kind === 'receive' ? 'received' : e.kind === 'send' ? 'sent paid' : 'moved self', ...amountTexts(e)].map((x) => x.toLowerCase()); // i18n-ignore
     return words.some((w) => w.includes(q));
   });
 }
@@ -73,7 +74,7 @@ export const ACTIVITY_CSV_HEADER = 'date,type,amount_doge,fee_doge,status,confir
 export function activityCsv(entries: readonly HistoryEntry[], network: string): string {
   const lines = entries.map((e) => {
     const when = e.time ? new Date(e.time * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') : '';
-    const type = e.kind === 'receive' ? 'received' : e.kind === 'send' ? 'sent' : 'moved to self';
+    const type = e.kind === 'receive' ? 'received' : e.kind === 'send' ? 'sent' : 'moved to self'; // i18n-ignore
     const amount = e.kind === 'receive' ? e.received : e.kind === 'send' ? e.toOthers : e.net < 0n ? -e.net : e.net;
     const status = e.flag === 'dropped' ? 'dropped' : e.confirmed ? 'confirmed' : 'pending';
     const to = e.kind === 'send' ? (e.paid && e.paid.length > 1 ? e.paid.map((p) => p.address) : e.counterparties).join(' ') : '';

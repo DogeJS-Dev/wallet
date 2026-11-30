@@ -6,7 +6,7 @@ import { assessPassphrase, MIN_PASSPHRASE_LENGTH } from '../../lib/passphrase.js
 import { QUIZ_QUESTIONS, checkQuiz, pickQuizPositions, splitPhrase } from '../../lib/quiz.js';
 import { checkPin } from '../../lib/pin.js';
 import { communityServers, type CommunityServer } from '../../lib/community.js';
-import { PUBLIC_SERVICE_NAME, PUBLIC_SERVICE_URL, pausedText, publicBackend, publicOrigins, publicServiceFor } from '../../lib/public-service.js';
+import { publicServiceName, PUBLIC_SERVICE_URL, pausedText, publicBackend, publicOrigins, publicServiceFor } from '../../lib/public-service.js';
 import { chooseStartNetwork, endpointOrigins, parseEndpointList, withEndpoints, type WalletNetwork } from '../../lib/settings.js';
 import { LockedOutError, type ProbeResult } from '../../lib/wallet.js';
 import { VaultError } from '../../lib/vault.js';
@@ -17,39 +17,40 @@ import { pinPad } from '../keypad.js';
 import { requestBanner } from './signin.js';
 import { heroMark, wrongPinText } from './main.js';
 import { installFirstCard, restoreHintLine } from './storage.js';
+import { lazy, t } from '../../lib/i18n.js';
 
 /** 0.7.0: restoring keeps its two steps; creating is one step (choose a PIN), the backup comes later. */
-const RESTORE_STEPS = ['Phrase', 'Lock'] as const;
+const RESTORE_STEPS = lazy(() => ([t('start.phrase'), t('app.lock')] as const));
 /** The backup screens (0.7.0: reached from the "Back up your wallet" card). */
-const BACKUP_STEPS = ['Phrase', 'Check'] as const;
+const BACKUP_STEPS = lazy(() => ([t('start.phrase'), t('home.check')] as const));
 
 /** File name of the "Save a copy" download on the recovery phrase screen. */
 export const PHRASE_FILE_NAME = 'dogejs-recovery-phrase.txt';
 
 /** The three instruction lines printed and saved with the recovery phrase. */
-export const PHRASE_INSTRUCTIONS = [
-  'Keep this paper private and offline. Anyone who has these words can take your coins.',
-  'To restore the wallet, choose "Restore from recovery phrase" and type the words in this order.',
-  'If you saved this as a file: print it, then delete the file and empty the trash. Never keep it in cloud storage, email, chat or photos.',
-] as const;
+export const PHRASE_INSTRUCTIONS = lazy(() => ([
+  t('start.keepThisPaperPrivate'),
+  t('start.toRestoreTheWallet'),
+  t('start.ifYouSavedThis'),
+] as const));
 
 /** "2026-11-27" in local time. */
 function localDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const networkName = (n: WalletNetwork): string => (n === 'mainnet' ? 'Dogecoin mainnet' : 'Dogecoin testnet');
+const networkName = (n: WalletNetwork): string => (n === 'mainnet' ? t('start.dogecoinMainnet') : t('start.dogecoinTestnet'));
 
 /** The plain text file offered by "Save a copy". Built only when the button is pressed. */
 export function phraseFileText(words: readonly string[], date: string, network: WalletNetwork): string {
   return [
-    'DogeJS Wallet recovery phrase',
-    `Created: ${date}`,
-    `Network: ${networkName(network)}`,
+    t('start.dogejsWalletRecoveryPhrase'),
+    t('start.created2', { date }),
+    t('start.network', { networkName: networkName(network) }),
     '',
     ...words.map((w, i) => `${String(i + 1).padStart(2, ' ')}. ${w}`),
     '',
-    ...PHRASE_INSTRUCTIONS.map((t, i) => `${i + 1}. ${t}`),
+    ...PHRASE_INSTRUCTIONS.map((tq, i) => `${i + 1}. ${tq}`),
     '',
   ].join('\n');
 }
@@ -65,29 +66,29 @@ export function welcomeView(ctx: ViewCtx): void {
       'div',
       { class: 'center-block welcome' },
       heroMark(),
-      screenHeader('A Dogecoin wallet that lives on your device'),
-      h('p', { class: 'muted' }, 'Create a wallet in a minute. Your keys are made here, locked with your PIN or password, and stay here.'),
+      screenHeader(t('start.aDogecoinWalletThat')),
+      h('p', { class: 'muted' }, t('start.createAWalletIn')),
     ),
     h(
       'ul',
       { class: 'points card' },
-      h('li', {}, h('span', { class: 'pt-ic' }, icon('key')), h('span', {}, h('strong', {}, 'Your keys, on this device'), h('span', { class: 'muted small' }, 'Locked with your PIN or password. Nothing secret is sent anywhere.'))),
-      h('li', {}, h('span', { class: 'pt-ic' }, icon('server')), h('span', {}, h('strong', {}, 'Your choice of server'), h('span', { class: 'muted small' }, 'Start with a community server, or connect one you run or trust.'))),
-      h('li', {}, h('span', { class: 'pt-ic' }, icon('shield')), h('span', {}, h('strong', {}, 'Checked on this device'), h('span', { class: 'muted small' }, 'Fees, coins and confirmations are checked before you rely on them.'))),
+      h('li', {}, h('span', { class: 'pt-ic' }, icon('key')), h('span', {}, h('strong', {}, t('start.yourKeysOnThis')), h('span', { class: 'muted small' }, t('start.lockedWithYourPin')))),
+      h('li', {}, h('span', { class: 'pt-ic' }, icon('server')), h('span', {}, h('strong', {}, t('start.yourChoiceOfServer')), h('span', { class: 'muted small' }, t('start.startWithACommunity')))),
+      h('li', {}, h('span', { class: 'pt-ic' }, icon('shield')), h('span', {}, h('strong', {}, t('start.checkedOnThisDevice')), h('span', { class: 'muted small' }, t('start.feesCoinsAndConfirmations')))),
     ),
     h(
       'div',
       { class: 'actions stack' },
       // 0.7.0: create = choose a PIN. The phrase is made now and kept, encrypted, until the backup.
       // 0.11.0: first the one plain question "Use real Dogecoin or practise first?" (startView).
-      button('Create a new wallet', () => (askNetwork(ctx) ? ctx.go('start', { next: 'create' }) : startCreate(ctx)), installCard ? 'btn big' : 'btn primary big'),
-      button('Restore from recovery phrase', () => ctx.go(askNetwork(ctx) ? 'start' : 'restore', { next: 'restore' }), 'btn big'),
+      button(t('start.createANewWallet'), () => (askNetwork(ctx) ? ctx.go('start', { next: 'create' }) : startCreate(ctx)), installCard ? 'btn big' : 'btn primary big'),
+      button(t('start.restoreFromRecoveryPhrase'), () => ctx.go(askNetwork(ctx) ? 'start' : 'restore', { next: 'restore' }), 'btn big'),
     ),
     restoreHintLine(ctx),
-    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('watch') }, 'Set up watch-only from a file')),
-    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-hardware', onclick: () => ctx.go('hardware') }, 'Hardware wallet (beta)')),
-    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('about') }, 'About this wallet')),
-    installCard ? null : h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-storage', onclick: () => ctx.go('storage') }, 'Where is my wallet kept?')),
+    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('watch') }, t('start.setUpWatchOnly2'))),
+    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-hardware', onclick: () => ctx.go('hardware') }, t('ledger.hardwareWalletBeta'))),
+    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('about') }, t('home.aboutThisWallet'))),
+    installCard ? null : h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-storage', onclick: () => ctx.go('storage') }, t('start.whereIsMyWallet'))),
   );
 }
 
@@ -137,16 +138,16 @@ export function startView(ctx: ViewCtx): void {
     );
   append(
     ctx.main,
-    screenHeader('Use real Dogecoin or practise first?', undefined, { label: 'Back', onClick: () => ctx.go('welcome') }),
-    h('p', { class: 'lead' }, next === 'restore' ? 'Choose where the wallet you restore keeps its coins.' : 'You can change this later in More.'),
+    screenHeader(t('start.useRealDogecoinOr'), undefined, { label: t('ledger.back'), onClick: () => ctx.go('welcome') }),
+    h('p', { class: 'lead' }, next === 'restore' ? t('start.chooseWhereTheWallet') : t('start.youCanChangeThis')),
     h(
       'div',
-      { class: 'choices', role: 'group', 'aria-label': 'Choose real or practice coins' },
-      choice('start-real', 'Real Dogecoin', 'Coins with real value. Connects to a free public service, no account needed.', 'coin', 'mainnet', true),
-      choice('start-practice', 'Practise first', 'Free test coins with no value. Try sending and receiving, then switch to real Dogecoin.', 'flask', 'testnet', false),
+      { class: 'choices', role: 'group', 'aria-label': t('start.chooseRealOrPractice') },
+      choice('start-real', t('start.realDogecoin'), t('start.coinsWithRealValue'), 'coin', 'mainnet', true),
+      choice('start-practice', t('start.practiseFirst'), t('start.freeTestCoinsWith'), 'flask', 'testnet', false),
     ),
     status,
-    h('p', { class: 'help-line center' }, 'The free service (BlockCypher) sees your addresses, never your keys. You can use your own server instead.'),
+    h('p', { class: 'help-line center' }, t('start.theFreeServiceBlockcypher')),
   );
 }
 
@@ -157,18 +158,18 @@ export function seedView(ctx: ViewCtx): void {
   const words = pending.words;
   const network = ctx.wallet.settings.network;
   const date = localDate(new Date());
-  const list = h('ol', { class: 'seed-words', 'aria-label': `Recovery phrase, ${words.length} words` }, ...words.map((w, i) => h('li', {}, h('span', { class: 'i', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'w' }, w))));
+  const list = h('ol', { class: 'seed-words', 'aria-label': t('start.recoveryPhraseWords', { count: words.length }) }, ...words.map((w, i) => h('li', {}, h('span', { class: 'i', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 'w' }, w))));
   // Print-only layout: hidden on screen, the only thing that prints from this screen (app.css @media print).
   const sheet = h(
     'section',
     { class: 'print-sheet', 'aria-hidden': 'true' },
-    h('p', { class: 'ps-title' }, 'DogeJS Wallet recovery phrase'),
-    h('p', { class: 'ps-meta' }, `Created ${date} · ${networkName(network)}`),
+    h('p', { class: 'ps-title' }, t('start.dogejsWalletRecoveryPhrase')),
+    h('p', { class: 'ps-meta' }, t('start.created', { date, networkName: networkName(network) })),
     h('ol', { class: 'ps-words' }, ...words.map((w, i) => h('li', {}, h('span', { class: 'ps-i' }, `${i + 1}.`), h('span', { class: 'ps-w' }, w)))),
-    h('ol', { class: 'ps-steps' }, ...PHRASE_INSTRUCTIONS.map((t) => h('li', {}, t))),
+    h('ol', { class: 'ps-steps' }, ...PHRASE_INSTRUCTIONS.map((tq) => h('li', {}, tq))),
   );
   const check = h('input', { type: 'checkbox', id: 'wrote-it' }) as HTMLInputElement;
-  const cont = button('Continue to the check', () => {
+  const cont = button(t('start.continueToTheCheck'), () => {
     if (!check.checked) return;
     pending.quiz = pickQuizPositions(words.length, QUIZ_QUESTIONS);
     ctx.go('quiz');
@@ -176,7 +177,7 @@ export function seedView(ctx: ViewCtx): void {
   cont.disabled = true;
   check.addEventListener('change', () => (cont.disabled = !check.checked));
   const savedBox = h('div', { class: 'saved-slot' });
-  const printBtn = h('button', { type: 'button', class: 'btn', id: 'phrase-print', onclick: () => ctx.app.doc.defaultView?.print() }, icon('print'), h('span', {}, 'Print'));
+  const printBtn = h('button', { type: 'button', class: 'btn', id: 'phrase-print', onclick: () => ctx.app.doc.defaultView?.print() }, icon('print'), h('span', {}, t('start.print')));
   const saveBtn = h(
     'button',
     {
@@ -187,7 +188,7 @@ export function seedView(ctx: ViewCtx): void {
         const ok = saveSecretFile(PHRASE_FILE_NAME, phraseFileText(words, date, network));
         clear(savedBox);
         if (!ok) {
-          savedBox.append(h('p', { class: 'form-status', role: 'status' }, 'The file could not be saved. Write the words down or print them instead.'));
+          savedBox.append(h('p', { class: 'form-status', role: 'status' }, t('start.theFileCouldNot')));
           return;
         }
         const done = h('input', { type: 'checkbox', id: 'printed-deleted' }) as HTMLInputElement;
@@ -199,34 +200,34 @@ export function seedView(ctx: ViewCtx): void {
             h(
               'div',
               { class: 'saved-main' },
-              h('p', { class: 'saved-t', id: 'saved-t' }, 'File saved. Print it, then delete the file.'),
-              h('p', { class: 'small muted' }, `Look for ${PHRASE_FILE_NAME} in your downloads. After printing, delete it and empty the trash.`),
-              h('div', { class: 'check' }, done, h('label', { for: 'printed-deleted' }, 'I printed it and deleted the file')),
+              h('p', { class: 'saved-t', id: 'saved-t' }, t('start.fileSavedPrintIt')),
+              h('p', { class: 'small muted' }, t('start.lookForInYour', { PHRASE_FILE_NAME })),
+              h('div', { class: 'check' }, done, h('label', { for: 'printed-deleted' }, t('start.iPrintedItAnd'))),
             ),
           ),
         );
       },
     },
     icon('file'),
-    h('span', {}, 'Save a copy'),
+    h('span', {}, t('start.saveACopy')),
   );
   append(
     ctx.main,
-    screenHeader('Write down your recovery phrase', undefined, { label: 'Cancel', onClick: () => ctx.go('home') }),
+    screenHeader(t('start.writeDownYourRecovery'), undefined, { label: t('start.cancel'), onClick: () => ctx.go('home') }),
     steps(BACKUP_STEPS, 0),
-    h('p', { class: 'lead' }, `These ${words.length} words are the backup of your wallet. Keep them on paper, in order.`),
+    h('p', { class: 'lead' }, t('start.theseWordsAreThe', { count: words.length })),
     list,
     h('div', { class: 'actions two phrase-actions' }, printBtn, saveBtn),
     savedBox,
     h(
       'ul',
       { class: 'tips' },
-      h('li', {}, icon('lock'), h('span', {}, 'Keep the paper private: anyone who has these words can take your coins.')),
-      h('li', {}, icon('print'), h('span', {}, 'Best: write the words down or print a paper copy. If you save a file, print it, then delete the file and empty the trash.')),
-      h('li', {}, icon('eye'), h('span', {}, 'Never keep the words in cloud storage, email, chat or photos.')),
-      h('li', {}, icon('info'), h('span', {}, 'After the check, the app no longer keeps the words. Your paper is the only copy.')),
+      h('li', {}, icon('lock'), h('span', {}, t('start.keepThePaperPrivate'))),
+      h('li', {}, icon('print'), h('span', {}, t('start.bestWriteTheWords'))),
+      h('li', {}, icon('eye'), h('span', {}, t('start.neverKeepTheWords'))),
+      h('li', {}, icon('info'), h('span', {}, t('start.afterTheCheckThe'))),
     ),
-    h('div', { class: 'check big' }, check, h('label', { for: 'wrote-it' }, 'I have these words on paper, in order.')),
+    h('div', { class: 'check big' }, check, h('label', { for: 'wrote-it' }, t('start.iHaveTheseWords'))),
     h('div', { class: 'actions stack' }, cont),
     sheet,
   );
@@ -236,9 +237,9 @@ export function quizView(ctx: ViewCtx): void {
   const pending = ctx.app.pending;
   if (!pending || pending.mode !== 'backup' || !pending.quiz || !pending.secret) return ctx.go(ctx.wallet.unlocked ? 'home' : 'welcome');
   const positions = pending.quiz;
-  const fields = positions.map((p) => field(`Word #${p + 1}`, h('input', { type: 'text', ...secretInputAttrs(), inputmode: 'text', class: 'word-input' }) as HTMLInputElement));
+  const fields = positions.map((p) => field(t('start.word', { v: p + 1 }), h('input', { type: 'text', ...secretInputAttrs(), inputmode: 'text', class: 'word-input' }) as HTMLInputElement));
   const status = h('p', { class: 'form-status', role: 'alert' });
-  const submit = h('button', { type: 'submit', class: 'btn primary big' }, 'Check');
+  const submit = h('button', { type: 'submit', class: 'btn primary big' }, t('home.check'));
   const form = h(
     'form',
     {
@@ -254,14 +255,14 @@ export function quizView(ctx: ViewCtx): void {
           const typed = f.control.value.trim().toLowerCase();
           // Helpful, without giving the word away: empty, not a list word, or a real word in the wrong place.
           const msg = typed === ''
-            ? 'Type the word from your paper.'
+            ? t('start.typeTheWordFrom')
             : !englishWordlist.includes(typed)
-              ? 'That is not one of the words a recovery phrase uses. Check the spelling on your paper.'
-              : `That is a real word, but not word #${positions[i]! + 1}. Check you are reading the right number.`;
+              ? t('start.thatIsNotOne')
+              : t('start.thatIsAReal', { v: positions[i]! + 1 });
           setFieldError(f, msg);
         });
         if (!r.ok) {
-          status.textContent = `Not quite: ${r.wrong.length} of ${positions.length} words do not match your phrase. Look at your paper again.`;
+          status.textContent = t('start.notQuiteOfWords', { count: r.wrong.length, count2: positions.length });
           const firstBad = fields.find((_f, i) => r.wrong.includes(positions[i]!));
           firstBad?.control.focus();
           return;
@@ -269,7 +270,7 @@ export function quizView(ctx: ViewCtx): void {
         // 0.7.0: the wallet checks the answers again against the phrase in the vault, and only then
         // rewrites the vault without the phrase (the "backed up" state).
         submit.disabled = true;
-        status.textContent = 'Saving. This takes a few seconds.';
+        status.textContent = t('start.savingThisTakesA');
         try {
           await ctx.wallet.completeBackup(pending.secret!, positions, answers);
         } catch (err) {
@@ -286,14 +287,14 @@ export function quizView(ctx: ViewCtx): void {
     },
     ...fields.map((f) => f.wrap),
     status,
-    h('div', { class: 'actions stack' }, submit, button('Show the words again', () => ctx.go('seed'))),
+    h('div', { class: 'actions stack' }, submit, button(t('start.showTheWordsAgain'), () => ctx.go('seed'))),
   );
   ctx.onLeave(() => fields.forEach((f) => (f.control.value = '')));
   append(
     ctx.main,
-    screenHeader('Check your words', undefined, { label: 'Back', onClick: () => ctx.go('seed') }),
+    screenHeader(t('start.checkYourWords'), undefined, { label: t('ledger.back'), onClick: () => ctx.go('seed') }),
     steps(BACKUP_STEPS, 1),
-    h('p', { class: 'lead' }, `Type ${QUIZ_QUESTIONS} of the words from your paper. This confirms the backup before any coins depend on it. Letter case does not matter.`),
+    h('p', { class: 'lead' }, t('start.typeOfTheWords', { QUIZ_QUESTIONS })),
     form,
   );
 }
@@ -307,13 +308,13 @@ function backupDone(ctx: ViewCtx): void {
       'div',
       { class: 'card done-card backup-done' },
       h('div', { class: 'done-mark', 'aria-hidden': 'true' }, icon('check', 'ic big')),
-      h('h1', { tabindex: '-1' }, 'Your wallet is backed up'),
-      h('p', { class: 'muted' }, 'Keep the paper somewhere safe and private. It is the only way to restore this wallet.'),
-      h('div', { class: 'actions stack' }, button('Done', () => ctx.go('home'), 'btn primary big')),
+      h('h1', { tabindex: '-1' }, t('start.yourWalletIsBacked2')),
+      h('p', { class: 'muted' }, t('start.keepThePaperSomewhere')),
+      h('div', { class: 'actions stack' }, button(t('start.done'), () => ctx.go('home'), 'btn primary big')),
     ),
   );
   (ctx.main.querySelector('h1') as HTMLElement).focus();
-  ctx.announce('Your wallet is backed up.');
+  ctx.announce(t('start.yourWalletIsBacked'));
   ctx.app.refreshChrome();
 }
 
@@ -328,8 +329,8 @@ export function backupView(ctx: ViewCtx): void {
   if (!w.backupPending) {
     append(
       ctx.main,
-      screenHeader('Back up your wallet', undefined, { label: 'Home', onClick: () => ctx.go('home') }),
-      h('div', { class: 'card done-card' }, h('div', { class: 'done-mark', 'aria-hidden': 'true' }, icon('check', 'ic big')), h('p', {}, 'This wallet is backed up. Your recovery phrase is on your paper; the app no longer keeps it.')),
+      screenHeader(t('home.backUpYourWallet'), undefined, { label: t('home.home'), onClick: () => ctx.go('home') }),
+      h('div', { class: 'card done-card' }, h('div', { class: 'done-mark', 'aria-hidden': 'true' }, icon('check', 'ic big')), h('p', {}, t('start.thisWalletIsBacked'))),
     );
     return;
   }
@@ -351,14 +352,14 @@ export function backupView(ctx: ViewCtx): void {
     ctx.go('seed');
     return true;
   };
-  const lead = h('p', { class: 'lead' }, 'Your recovery phrase is 24 words. With them you can restore this wallet on any device if this one is lost. Write them on paper.');
+  const lead = h('p', { class: 'lead' }, t('start.yourRecoveryPhraseIs'));
   const why = h('ul', { class: 'tips' },
-    h('li', {}, icon('clock'), h('span', {}, 'It takes about 3 minutes: the words, then a short check.')),
-    h('li', {}, icon('eye'), h('span', {}, 'Make sure nobody can see your screen.')),
-    w.settings.network === 'mainnet' ? h('li', {}, icon('shield'), h('span', {}, 'On mainnet, your receive address appears once the backup is done.')) : null,
+    h('li', {}, icon('clock'), h('span', {}, t('start.itTakesAbout3'))),
+    h('li', {}, icon('eye'), h('span', {}, t('start.makeSureNobodyCan'))),
+    w.settings.network === 'mainnet' ? h('li', {}, icon('shield'), h('span', {}, t('start.onMainnetYourReceive'))) : null,
   );
-  append(ctx.main, screenHeader('Back up your wallet', undefined, { label: 'Home', onClick: () => ctx.go('home') }), steps(BACKUP_STEPS, 0), lead, why);
-  ctx.main.append(secretPrompt(ctx, w.lockMethod === 'pin' ? 'Enter your PIN to show the words' : 'Enter your password to show the words', 'Show the words', reveal, status));
+  append(ctx.main, screenHeader(t('home.backUpYourWallet'), undefined, { label: t('home.home'), onClick: () => ctx.go('home') }), steps(BACKUP_STEPS, 0), lead, why);
+  ctx.main.append(secretPrompt(ctx, w.lockMethod === 'pin' ? t('start.enterYourPinTo') : t('start.enterYourPasswordTo'), t('start.showTheWords'), reveal, status));
 }
 
 /**
@@ -370,25 +371,25 @@ export function secretPrompt(ctx: ViewCtx, title: string, submitLabel: string, r
   let alive = true;
   ctx.onLeave(() => (alive = false));
   const failText = async (err: unknown): Promise<string> => {
-    if (err instanceof LockedOutError) return `Too many wrong PINs. Try again in ${waitText(err.waitMs)}.`;
+    if (err instanceof LockedOutError) return t('limiter.tooManyWrongPins', { waitText: waitText(err.waitMs) });
     if (err instanceof VaultError && err.code === 'UNLOCK_FAILED') {
-      if (w.lockMethod !== 'pin') return 'Wrong password.';
+      if (w.lockMethod !== 'pin') return t('start.wrongPassword');
       return wrongPinText(await w.unlockLimit());
     }
     return userMessage(err);
   };
   if (w.lockMethod === 'pin') {
     const pad = pinPad({
-      label: 'PIN keypad',
+      label: t('home.pinKeypad'),
       onComplete: async (pin) => {
-        pad.disable('Checking...');
+        pad.disable(t('lock.checking'));
         try {
           await run(pin);
         } catch (err) {
           if (!alive) return;
-          const t = await failText(err);
+          const tq = await failText(err);
           pad.enable();
-          pad.fail(t);
+          pad.fail(tq);
           return;
         }
       },
@@ -396,7 +397,7 @@ export function secretPrompt(ctx: ViewCtx, title: string, submitLabel: string, r
     ctx.onLeave(() => pad.destroy());
     return h('div', { class: 'card pin-card secret-card' }, h('p', { class: 'pin-prompt' }, title), pad.el, status);
   }
-  const pass = field('Password', h('input', { type: 'password', autocomplete: 'current-password' }) as HTMLInputElement);
+  const pass = field(t('home.password'), h('input', { type: 'password', autocomplete: 'current-password' }) as HTMLInputElement);
   const submit = h('button', { type: 'submit', class: 'btn primary big' }, submitLabel);
   ctx.onLeave(() => (pass.control.value = ''));
   return h(
@@ -407,11 +408,11 @@ export function secretPrompt(ctx: ViewCtx, title: string, submitLabel: string, r
       onsubmit: async (e: Event) => {
         e.preventDefault();
         if (!pass.control.value) {
-          status.textContent = 'Enter your password.';
+          status.textContent = t('home.enterYourPassword');
           return;
         }
         submit.disabled = true;
-        status.textContent = 'Checking...';
+        status.textContent = t('lock.checking');
         const secret = pass.control.value;
         pass.control.value = '';
         try {
@@ -434,9 +435,9 @@ export function secretPrompt(ctx: ViewCtx, title: string, submitLabel: string, r
 
 export function restoreView(ctx: ViewCtx): void {
   const area = field(
-    'Recovery phrase',
+    t('start.recoveryPhrase'),
     h('textarea', { rows: 5, ...secretInputAttrs(), class: 'phrase-input' }) as HTMLTextAreaElement,
-    '12, 15, 18, 21 or 24 words, separated by spaces. Letter case does not matter.',
+    t('start.12151821'),
   );
   const form = h(
     'form',
@@ -446,10 +447,10 @@ export function restoreView(ctx: ViewCtx): void {
       onsubmit: (e: Event) => {
         e.preventDefault();
         const words = splitPhrase(area.control.value);
-        if (![12, 15, 18, 21, 24].includes(words.length)) return setFieldError(area, `A recovery phrase has 12, 15, 18, 21 or 24 words. This has ${words.length}.`);
+        if (![12, 15, 18, 21, 24].includes(words.length)) return setFieldError(area, t('start.aRecoveryPhraseHas', { count: words.length }));
         const unknown = words.map((w, i) => (englishWordlist.includes(w) ? -1 : i + 1)).filter((i) => i > 0);
-        if (unknown.length) return setFieldError(area, `Word${unknown.length > 1 ? 's' : ''} #${unknown.join(', #')} ${unknown.length > 1 ? 'are' : 'is'} not in the BIP39 English word list. Check the spelling.`);
-        if (!validateMnemonic(words.join(' '))) return setFieldError(area, 'The words are real, but the phrase does not check out (its built-in checksum fails). A word may be wrong or out of order.');
+        if (unknown.length) return setFieldError(area, t('start.wordNotInThe', { n: unknown.length, positions: unknown.join(', #') }));
+        if (!validateMnemonic(words.join(' '))) return setFieldError(area, t('start.theWordsAreReal'));
         setFieldError(area, undefined);
         area.control.value = '';
         ctx.app.pending = { words, mode: 'restore' };
@@ -457,14 +458,14 @@ export function restoreView(ctx: ViewCtx): void {
       },
     },
     area.wrap,
-    h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, 'Continue')),
+    h('div', { class: 'actions stack' }, h('button', { type: 'submit', class: 'btn primary big' }, t('lock.continue'))),
   );
   ctx.onLeave(() => (area.control.value = ''));
   append(
     ctx.main,
-    screenHeader('Restore a wallet', undefined, { label: 'Back', onClick: () => ctx.go(ctx.wallet.hasVault ? 'unlock' : 'welcome') }),
+    screenHeader(t('start.restoreAWallet'), undefined, { label: t('ledger.back'), onClick: () => ctx.go(ctx.wallet.hasVault ? 'unlock' : 'welcome') }),
     steps(RESTORE_STEPS, 0),
-    h('p', { class: 'lead' }, 'Type your recovery phrase on a device you trust. It rebuilds your keys here and is not stored; only an encrypted seed is kept.'),
+    h('p', { class: 'lead' }, t('start.typeYourRecoveryPhrase')),
     form,
   );
 }
@@ -472,14 +473,14 @@ export function restoreView(ctx: ViewCtx): void {
 export function passphraseView(ctx: ViewCtx): void {
   const pending = ctx.app.pending;
   if (!pending) return ctx.go('welcome');
-  const p1 = field('Password', h('input', { type: 'password', autocomplete: 'new-password', minlength: MIN_PASSPHRASE_LENGTH }) as HTMLInputElement, `At least ${MIN_PASSPHRASE_LENGTH} characters. Five or more random words work well.`);
-  const p2 = field('Type it again', h('input', { type: 'password', autocomplete: 'new-password' }) as HTMLInputElement);
+  const p1 = field(t('home.password'), h('input', { type: 'password', autocomplete: 'new-password', minlength: MIN_PASSPHRASE_LENGTH }) as HTMLInputElement, t('lock.atLeastCharactersFive', { MIN_PASSPHRASE_LENGTH }));
+  const p2 = field(t('lock.typeItAgain'), h('input', { type: 'password', autocomplete: 'new-password' }) as HTMLInputElement);
   const meter = h('p', { class: 'meter', 'aria-live': 'polite' });
   const status = h('p', { class: 'form-status', role: 'alert' });
-  const submit = h('button', { type: 'submit', class: 'btn primary big' }, pending.mode === 'create' ? 'Create wallet' : 'Restore wallet');
+  const submit = h('button', { type: 'submit', class: 'btn primary big' }, pending.mode === 'create' ? t('start.createWallet') : t('start.restoreWallet'));
   p1.control.addEventListener('input', () => {
     const a = assessPassphrase(p1.control.value);
-    meter.textContent = p1.control.value ? `Strength: ${a.strength.replace('-', ' ')}. ${a.tips[0] ?? ''}` : '';
+    meter.textContent = p1.control.value ? t('lock.strength', { replace: a.strength.replace('-', ' '), v: a.tips[0] ?? '' }) : '';
     meter.dataset.strength = a.strength;
   });
   const form = h(
@@ -491,11 +492,11 @@ export function passphraseView(ctx: ViewCtx): void {
         e.preventDefault();
         const a = assessPassphrase(p1.control.value);
         setFieldError(p1, a.ok ? undefined : a.tips[0]);
-        setFieldError(p2, p1.control.value === p2.control.value ? undefined : 'The two passwords are different.');
+        setFieldError(p2, p1.control.value === p2.control.value ? undefined : t('lock.theTwoPasswordsAre'));
         if (!a.ok) meter.textContent = '';
         if (!a.ok || p1.control.value !== p2.control.value) return;
         submit.disabled = true;
-        status.textContent = 'Encrypting. This takes a moment on purpose: it makes guessing your password slow.';
+        status.textContent = t('start.encryptingThisTakesA2');
         try {
           await ctx.wallet.createFromPhrase(pending.words.join(' '), p1.control.value, 'passphrase', { backupLater: pending.mode === 'create', fresh: pending.mode === 'create' });
         } catch (err) {
@@ -525,12 +526,12 @@ export function passphraseView(ctx: ViewCtx): void {
   const create = pending.mode === 'create';
   append(
     ctx.main,
-    screenHeader('Choose a password', undefined, { label: 'Back', onClick: () => ctx.go('pin') }),
+    screenHeader(t('start.chooseAPassword'), undefined, { label: t('ledger.back'), onClick: () => ctx.go('pin') }),
     create ? null : steps(RESTORE_STEPS, 1),
-    h('p', { class: 'lead' }, 'You type this password each time you open the wallet on this device. It never leaves this device.'),
+    h('p', { class: 'lead' }, t('start.youTypeThisPassword')),
     form,
-    h('p', { class: 'help-line' }, 'A password cannot be reset. If you forget it, restore the wallet with your recovery phrase.'),
-    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('pin') }, 'Use a PIN instead')),
+    h('p', { class: 'help-line' }, t('start.aPasswordCannotBe')),
+    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('pin') }, t('start.useAPinInstead'))),
   );
 }
 
@@ -543,9 +544,9 @@ export function pinView(ctx: ViewCtx): void {
   if (!pending) return ctx.go('welcome');
   const create = pending.mode === 'create';
   let first: string | undefined;
-  const prompt = h('p', { class: 'pin-prompt', id: 'pin-prompt' }, 'Enter a 6-digit PIN');
+  const prompt = h('p', { class: 'pin-prompt', id: 'pin-prompt' }, t('start.enterA6Digit'));
   const pad = pinPad({
-    label: 'PIN keypad',
+    label: t('home.pinKeypad'),
     onComplete: async (pin) => {
       if (first === undefined) {
         const c = checkPin(pin);
@@ -555,22 +556,22 @@ export function pinView(ctx: ViewCtx): void {
         }
         first = pin;
         pad.reset();
-        prompt.textContent = 'Enter the same PIN again';
-        ctx.announce('Enter the same PIN again.');
+        prompt.textContent = t('start.enterTheSamePin2');
+        ctx.announce(t('start.enterTheSamePin'));
         return;
       }
       if (pin !== first) {
         first = undefined;
-        prompt.textContent = 'Enter a 6-digit PIN';
-        pad.fail('The two PINs were different. Choose your PIN again.');
+        prompt.textContent = t('start.enterA6Digit');
+        pad.fail(t('start.theTwoPinsWere'));
         return;
       }
-      pad.disable('Encrypting. This takes a few seconds on purpose: it makes guessing your PIN slow.');
+      pad.disable(t('start.encryptingThisTakesA'));
       try {
         await ctx.wallet.createFromPhrase(pending.words.join(' '), pin, 'pin', { backupLater: create, fresh: create });
       } catch (err) {
         first = undefined;
-        prompt.textContent = 'Enter a 6-digit PIN';
+        prompt.textContent = t('start.enterA6Digit');
         pad.enable();
         pad.reset();
         pad.say(userMessage(err), 'bad');
@@ -590,12 +591,12 @@ export function pinView(ctx: ViewCtx): void {
   });
   append(
     ctx.main,
-    screenHeader('Choose a PIN', undefined, { label: 'Back', onClick: () => ctx.go(create ? 'welcome' : 'restore') }),
+    screenHeader(t('start.chooseAPin'), undefined, { label: t('ledger.back'), onClick: () => ctx.go(create ? 'welcome' : 'restore') }),
     create ? null : steps(RESTORE_STEPS, 1),
-    h('p', { class: 'lead' }, create ? 'Your wallet is made on this device. You enter this PIN each time you open it.' : 'You enter this PIN each time you open the wallet on this device.'),
+    h('p', { class: 'lead' }, create ? t('start.yourWalletIsMade') : t('start.youEnterThisPin')),
     h('div', { class: 'card pin-card' }, prompt, pad.el),
-    h('p', { class: 'help-line center' }, 'A PIN keeps other people who use this device out. For stronger protection, use a password.'),
-    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'use-password', onclick: () => ctx.go('passphrase') }, 'Use a password instead (stronger)')),
+    h('p', { class: 'help-line center' }, t('lock.aPinKeepsOther')),
+    h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'use-password', onclick: () => ctx.go('passphrase') }, t('start.useAPasswordInstead'))),
   );
 }
 
@@ -606,10 +607,10 @@ const PROBE_CACHE_MS = 5 * 60_000;
 type CommunityState = { kind: 'checking' } | { kind: 'blocked' } | ProbeResult;
 
 function communityChip(st: CommunityState): HTMLElement {
-  if ('kind' in st) return st.kind === 'checking' ? chip('Checking…', 'info') : chip('Not checked', 'info');
-  if (st.state === 'online') return h('span', { class: 'chip ok cs-online' }, icon('check'), ' Online');
-  if (st.state === 'wrong-network') return chip(`Not usable: ${st.network && st.network !== 'unknown' ? `serves ${st.network}` : 'unknown network'}`, 'info');
-  return chip('Not answering right now', 'info');
+  if ('kind' in st) return st.kind === 'checking' ? chip(t('start.checking'), 'info') : chip(t('start.notChecked'), 'info');
+  if (st.state === 'online') return h('span', { class: 'chip ok cs-online' }, icon('check'), ' ', t('start.onlineChip'));
+  if (st.state === 'wrong-network') return chip(t('start.notUsable', { v: st.network && st.network !== 'unknown' ? t('start.serves', { network: st.network }) : t('start.unknownNetwork') }), 'info');
+  return chip(t('start.notAnsweringRightNow2'), 'info');
 }
 
 /**
@@ -617,15 +618,15 @@ function communityChip(st: CommunityState): HTMLElement {
  * screen opens (reachable, answers in time, right network). Nothing is selected: only "Use this
  * server" connects one, through the same checks as a server you type in.
  */
-export function communityCard(ctx: ViewCtx, servers: CommunityServer[], use: (url: string, report: (msg: string) => void) => Promise<void>, title = 'Community servers', ...extra: (Node | null)[]): HTMLElement {
+export function communityCard(ctx: ViewCtx, servers: CommunityServer[], use: (url: string, report: (msg: string) => void) => Promise<void>, title = t('start.communityServers'), ...extra: (Node | null)[]): HTMLElement {
   // extra[0] (optional) goes under the title, the rest at the end.
   const operators = [...new Set(servers.map((s) => s.operator))];
   return serverListCard(ctx, servers, use, {
     title,
-    primary: title !== 'Community servers',
-    quiet: `Run by volunteers at ${operators.join(', ')}. A server can see your addresses; it cannot move your coins.`,
-    useLabel: 'Use this server',
-    none: 'No community server is answering right now. You can add your own, or set this up later.',
+    primary: title !== t('start.communityServers'),
+    quiet: t('start.runByVolunteersAt', { v: operators.join(', ') }),
+    useLabel: t('start.useThisServer'),
+    none: t('start.noCommunityServerIs'),
     top: extra[0] ?? null,
     end: extra.slice(1),
     id: 'cs-h',
@@ -642,15 +643,15 @@ export function publicServiceCard(ctx: ViewCtx, use: (url: string, report: (msg:
   const drawBudget = () => {
     const st = publicBackend().budget().blockcypher;
     const hour = st.windows.find((w) => w.label === 'hour');
-    budget.textContent = st.nextAt > Date.now() + 2000 ? pausedText(st.nextAt) : hour ? `${hour.remaining} of ${hour.max} free requests left this hour.` : '';
+    budget.textContent = st.nextAt > Date.now() + 2000 ? pausedText(st.nextAt) : hour ? t('start.ofFreeRequestsLeft', { remaining: hour.remaining, max: hour.max }) : '';
   };
   drawBudget();
-  const card = serverListCard(ctx, [{ url: PUBLIC_SERVICE_URL, operator: 'BlockCypher', origins: publicOrigins() }], use, {
-    title: PUBLIC_SERVICE_NAME,
+  const card = serverListCard(ctx, [{ url: PUBLIC_SERVICE_URL, operator: t('start.blockcypher'), origins: publicOrigins() }], use, {
+    title: publicServiceName(),
     primary,
-    quiet: 'Free, no account or key. Limited to about 100 requests an hour from your connection. The service sees the addresses you look up; it cannot move your coins. Confirmations cannot be checked on this device with it.',
-    useLabel: 'Use this',
-    none: 'The free public service is not answering right now. You can use a community server, add your own, or set this up later.',
+    quiet: t('start.freeNoAccountOr'),
+    useLabel: t('start.useThis'),
+    none: t('start.theFreePublicService'),
     top: null,
     end: [budget, ...end],
     id: 'free-h',
@@ -662,7 +663,7 @@ export function publicServiceCard(ctx: ViewCtx, use: (url: string, report: (msg:
 
 /** 0.10.0: on the test network there is no free public service; said plainly. */
 export function noPublicServiceLine(): HTMLElement {
-  return h('p', { class: 'help-line', id: 'no-free' }, 'There is no free public service for the test network. Use a community server, add your own, or set this up later.');
+  return h('p', { class: 'help-line', id: 'no-free' }, t('start.thereIsNoFree'));
 }
 
 interface ListCardOptions {
@@ -708,7 +709,7 @@ function serverListCard(ctx: ViewCtx, servers: ListServer[], use: (url: string, 
           'li',
           { class: `cs-item ${online ? 'online' : ''}` },
           h('div', { class: 'cs-top' }, h('div', { class: 'cs-name' }, h('span', { class: 'cs-op' }, `${s.operator} ${ctx.wallet.settings.network}`), h('span', { class: 'mono small cs-url' }, s.url)), communityChip(st)),
-          online ? h('p', { class: 'small muted cs-tip' }, `Latest block ${(st as { tip: number }).tip}. Checked: it serves ${ctx.wallet.settings.network}.`) : null,
+          online ? h('p', { class: 'small muted cs-tip' }, t('start.latestBlockCheckedIt', { tip: (st as { tip: number }).tip, network: ctx.wallet.settings.network })) : null,
           useBtn ? h('div', { class: 'cs-actions' }, useBtn) : null,
           report,
         ),
@@ -738,12 +739,12 @@ function serverListCard(ctx: ViewCtx, servers: ListServer[], use: (url: string, 
         states.set(s.url, r);
         draw();
         o.onProbe?.();
-        if (alive) ctx.announce(`${s.operator} server: ${r.state === 'online' ? 'online' : 'not answering right now'}.`);
+        if (alive) ctx.announce(t('start.server', { operator: s.operator, v: r.state === 'online' ? t('start.online') : t('start.notAnsweringRightNow') }));
       });
     }
     draw();
   };
-  const recheck = h('button', { type: 'button', class: 'btn small ghost cs-recheck', onclick: () => probeAll(true) }, icon('refresh'), h('span', {}, 'Check'));
+  const recheck = h('button', { type: 'button', class: 'btn small ghost cs-recheck', onclick: () => probeAll(true) }, icon('refresh'), h('span', {}, t('home.check')));
   const card = h(
     'section',
     { class: 'card community', 'aria-labelledby': o.id },
@@ -772,21 +773,21 @@ export async function connectServers(ctx: ViewCtx, urls: string[], q: number, re
     // The page's connection policy only allows the servers it started with. Save and reload;
     // the network check runs before the first use after the reload.
     await ctx.wallet.saveSettings(next);
-    report('Saved. The app reloads to allow the new servers, then checks them before use. Unlock again afterwards.');
+    report(t('start.savedTheAppReloads'));
     ctx.env.reload();
     return true;
   }
-  report(`Checking the server${urls.length > 1 ? 's' : ''}: network, then latest block...`);
+  report(t('start.checkingTheServerNetwork', { v: urls.length > 1 ? 's' : '' }));
   try {
     const tip = await ctx.wallet.testEndpoints(urls, q);
-    report(`Connected to ${net}. Latest block: ${tip}.`);
+    report(t('start.connectedToLatestBlock', { net, tip }));
   } catch (err) {
-    report(`${userMessage(err)} Nothing was saved.`, true);
+    report(t('start.nothingWasSaved', { reason: userMessage(err) }), true);
     return false;
   }
   await ctx.wallet.saveSettings(next);
   ctx.env.narrowConnect(origins);
-  ctx.announce('Servers saved.');
+  ctx.announce(t('start.serversSaved'));
   ctx.go(ctx.app.waitingRequestScreen() ?? 'home');
   return true;
 }
@@ -796,13 +797,13 @@ export function endpointView(ctx: ViewCtx): void {
   const net = s.network;
   const firstRun = ctx.params.firstRun === true;
   const area = field(
-    `Server URLs (${net}), one per line`,
+    t('start.serverUrlsOnePer', { net }),
     h('textarea', { rows: 3, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', inputmode: 'url', placeholder: 'https://your-electrs-doge.example.com' }) as HTMLTextAreaElement,
-    'An Esplora-style indexer such as electrs-doge. https:// only; plain http:// is allowed for localhost and 127.0.0.1 (a server on this machine).',
+    t('start.anEsploraStyleIndexer'),
   );
   area.control.value = s.endpoints[net].join('\n');
   const quorumSel = h('select', {}) as HTMLSelectElement;
-  const quorum = field('How many servers must agree', quorumSel, 'With 2 or more, the servers must give the same answers about your addresses, coins and history. If they do not, the wallet stops and tells you instead of guessing.');
+  const quorum = field(t('start.howManyServersMust'), quorumSel, t('start.with2OrMore'));
   const updateQuorum = () => {
     const r = parseEndpointList(area.control.value);
     const n = r.ok ? r.urls.length : 1;
@@ -819,7 +820,7 @@ export function endpointView(ctx: ViewCtx): void {
   updateQuorum();
   quorumSel.value = String(s.quorum[net]);
   const status = h('p', { class: 'form-status', role: 'status' });
-  const submit = h('button', { type: 'submit', class: 'btn primary big' }, 'Check and save');
+  const submit = h('button', { type: 'submit', class: 'btn primary big' }, t('start.checkAndSave'));
 
   const connect = (urls: string[], q: number, report: (msg: string, isError?: boolean) => void): Promise<boolean> => connectServers(ctx, urls, q, report);
 
@@ -867,26 +868,26 @@ export function endpointView(ctx: ViewCtx): void {
     : noPublicServiceLine();
   append(
     ctx.main,
-    screenHeader('Connect your server', undefined, firstRun ? undefined : ctx.params.from === 'home' ? { label: 'Home', onClick: () => ctx.go('home') } : ctx.params.from === 'payreq' ? { label: 'Back', onClick: () => ctx.go('payreq') } : { label: 'More', onClick: () => ctx.go('settings', { section: 'servers' }) }),
-    h('p', { class: 'lead' }, `The wallet reads your addresses and coins from an indexer, and sends your signed payments through it (${net === 'mainnet' ? 'Dogecoin mainnet' : 'Dogecoin testnet'}).`),
+    screenHeader(t('start.connectYourServer'), undefined, firstRun ? undefined : ctx.params.from === 'home' ? { label: t('home.home'), onClick: () => ctx.go('home') } : ctx.params.from === 'payreq' ? { label: t('ledger.back'), onClick: () => ctx.go('payreq') } : { label: t('app.more'), onClick: () => ctx.go('settings', { section: 'servers' }) }),
+    h('p', { class: 'lead' }, t('start.theWalletReadsYour', { v: net === 'mainnet' ? t('start.dogecoinMainnet') : t('start.dogecoinTestnet') })),
     free,
     community,
-    h('h2', { class: 'sec-t own-t' }, community ? 'Or use your own server' : 'Your server'),
+    h('h2', { class: 'sec-t own-t' }, community ? t('start.orUseYourOwn') : t('start.yourServer')),
     form,
     firstRun
-      ? h('div', { class: 'actions stack later' }, h('button', { type: 'button', class: 'btn ghost', id: 'setup-later', onclick: () => ctx.go('home') }, 'Set up later'))
+      ? h('div', { class: 'actions stack later' }, h('button', { type: 'button', class: 'btn ghost', id: 'setup-later', onclick: () => ctx.go('home') }, t('start.setUpLater')))
       : null,
     h(
       'details',
       { class: 'help card' },
-      h('summary', {}, 'What a server can and cannot do'),
+      h('summary', {}, t('start.whatAServerCan')),
       h(
         'ul',
         { class: 'plain small' },
-        h('li', {}, h('strong', {}, 'Checked first. '), `It must show it serves ${net} (its first block must match). A server on another network is refused.`),
-        h('li', {}, h('strong', {}, 'Reports your balance. '), 'Use one you trust, or several run by different people. With several, they must agree.'),
-        h('li', {}, h('strong', {}, 'Cannot move coins or change a fee. '), 'Payments are built, checked and signed on this device.'),
-        h('li', {}, h('strong', {}, 'Sees your addresses. '), 'The server learns which addresses you ask about, and your IP address.'),
+        h('li', {}, h('strong', {}, t('start.checkedFirst')), t('start.itMustShowIt', { net })),
+        h('li', {}, h('strong', {}, t('start.reportsYourBalance')), t('start.useOneYouTrust')),
+        h('li', {}, h('strong', {}, t('start.cannotMoveCoinsOr')), t('start.paymentsAreBuiltChecked')),
+        h('li', {}, h('strong', {}, t('start.seesYourAddresses')), t('start.theServerLearnsWhich')),
       ),
     ),
   );
@@ -894,10 +895,10 @@ export function endpointView(ctx: ViewCtx): void {
 
 export function watchView(ctx: ViewCtx): void {
   const fileInput = h('input', { type: 'file', accept: '.json,application/json' }) as HTMLInputElement;
-  const fileField = field('Watch-only file', fileInput, 'A dogejs-watch-only file, made under Settings on the device that has your keys.');
+  const fileField = field(t('start.watchOnlyFile'), fileInput, t('start.aDogejsWatchOnly'));
   const status = h('p', { class: 'form-status', role: 'alert' });
   const load = async (text: string) => {
-    status.textContent = 'Checking the file...';
+    status.textContent = t('start.checkingTheFile');
     try {
       await ctx.wallet.setupWatchOnly(text);
     } catch (e) {
@@ -913,15 +914,15 @@ export function watchView(ctx: ViewCtx): void {
     try {
       await load(await readFileText(f, 100_000));
     } catch {
-      status.textContent = 'That file could not be read.';
+      status.textContent = t('start.thatFileCouldNot');
     }
   });
   append(
     ctx.main,
-    screenHeader('Set up watch-only', undefined, { label: 'Back', onClick: () => ctx.go('welcome') }),
-    h('p', { class: 'lead' }, 'A watch-only wallet shows the balance and addresses of an account and prepares unsigned payment files. It holds no keys.'),
+    screenHeader(t('start.setUpWatchOnly'), undefined, { label: t('ledger.back'), onClick: () => ctx.go('welcome') }),
+    h('p', { class: 'lead' }, t('start.aWatchOnlyWallet')),
     h('div', { class: 'card' }, fileField.wrap, status),
-    h('p', { class: 'help-line' }, 'The file holds an extended public key: it reveals your addresses and balance, so keep it private.'),
-    ctx.wallet.settings.network === 'testnet' ? h('p', { class: 'help-line' }, 'For a mainnet account, switch to mainnet first. ', h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('mainnet') }, 'Switch to mainnet')) : null,
+    h('p', { class: 'help-line' }, t('start.theFileHoldsAn')),
+    ctx.wallet.settings.network === 'testnet' ? h('p', { class: 'help-line' }, t('start.forAMainnetAccount'), h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('mainnet') }, t('start.switchToMainnet'))) : null,
   );
 }

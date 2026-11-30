@@ -8,6 +8,7 @@
 import { challengeText, timeCheck, refusalText } from '../../lib/signin-request.js';
 import type { ViewCtx } from '../app.js';
 import { append, button, h, icon } from '../dom.js';
+import { t } from '../../lib/i18n.js';
 
 /** Buttons wait this long after the sheet appears, so a click meant for the site cannot land on "Sign in". */
 export const APPROVE_DELAY_MS = 700;
@@ -26,9 +27,9 @@ export function signinBanner(ctx: ViewCtx, text: string): HTMLElement | null {
 export function requestBanner(ctx: ViewCtx, where: 'create' | 'unlock'): HTMLElement | null {
   const p = ctx.app.pay;
   if (p?.request && !p.answered) {
-    return h('div', { class: 'signin-banner', role: 'note' }, icon('globe'), h('p', {}, h('strong', {}, p.request.host), where === 'unlock' ? ' requests a payment. Unlock to continue.' : ' requests a payment.'));
+    return h('div', { class: 'signin-banner', role: 'note' }, icon('globe'), h('p', {}, h('strong', {}, p.request.host), where === 'unlock' ? t('signin.requestsAPaymentUnlock') : t('signin.requestsAPayment')));
   }
-  return signinBanner(ctx, where === 'unlock' ? 'wants you to sign in. Unlock to continue.' : 'wants you to sign in. Create or restore a wallet to continue.');
+  return signinBanner(ctx, where === 'unlock' ? t('signin.wantsYouToSign3') : t('signin.wantsYouToSign2'));
 }
 
 export function signinView(ctx: ViewCtx): void {
@@ -55,27 +56,27 @@ export function signinView(ctx: ViewCtx): void {
         h('div', { class: kind === 'ok' ? 'done-mark' : 'done-mark muted-mark', 'aria-hidden': 'true' }, icon(kind === 'ok' ? 'check' : 'back', 'ic big')),
         h('h1', { tabindex: '-1' }, title),
         h('p', { class: 'muted' }, text),
-        h('div', { class: 'actions stack' }, button('Close window', close, 'btn')),
+        h('div', { class: 'actions stack' }, button(t('payreq.closeWindow'), close, 'btn')),
       ),
     );
     (ctx.main.querySelector('h1') as HTMLElement).focus();
     ctx.announce(`${title}. ${text}`);
-    const t = setTimeout(close, CLOSE_AFTER_MS);
-    ctx.onLeave(() => clearTimeout(t));
+    const tq = setTimeout(close, CLOSE_AFTER_MS);
+    ctx.onLeave(() => clearTimeout(tq));
   };
 
   // Refused: say why, in plain words. Nothing was signed.
   if (s.refusal) {
     append(
       ctx.main,
-      head('Sign-in request', host, 'asked to sign in'),
+      head(t('signin.signInRequest'), host, t('signin.askedToSignIn')),
       h(
         'div',
         { class: 'card signin-refused' },
-        h('p', { class: 'check-result bad' }, icon('warn'), h('span', {}, h('strong', {}, 'Refused. '), s.refusal.text)),
-        h('p', { class: 'muted small' }, 'Nothing was signed and nothing was shared.'),
+        h('p', { class: 'check-result bad' }, icon('warn'), h('span', {}, h('strong', {}, t('payreq.refused')), s.refusal.text)),
+        h('p', { class: 'muted small' }, t('signin.nothingWasSignedAnd')),
       ),
-      h('div', { class: 'actions stack' }, button('Close', () => {
+      h('div', { class: 'actions stack' }, button(t('payreq.close'), () => {
         s.reject();
         close();
       }, 'btn primary big')),
@@ -85,23 +86,23 @@ export function signinView(ctx: ViewCtx): void {
   const req = s.request;
   if (!req) return ctx.go('welcome');
   if (s.answered) {
-    if (s.outcome === 'signed') return final('ok', 'Signed in', `You signed in to ${req.host}. Taking you back to the site.`);
-    return final('cancel', 'Cancelled', 'Nothing was signed.');
+    if (s.outcome === 'signed') return final('ok', t('signin.signedIn'), t('signin.youSignedInTo', { host: req.host }));
+    return final('cancel', t('payreq.cancelled'), t('signin.nothingWasSigned'));
   }
 
-  const cancelBtn = (label = 'Cancel', cls = 'btn ghost big'): HTMLButtonElement =>
+  const cancelBtn = (label = t('start.cancel'), cls = 'btn ghost big'): HTMLButtonElement =>
     button(label, () => {
       s.reject();
-      final('cancel', 'Cancelled', 'Nothing was signed. You can close this window.');
+      final('cancel', t('payreq.cancelled'), t('signin.nothingWasSignedYou'));
     }, cls);
 
   // No wallet on this device yet: create (or restore) one, then come back here.
   if (!w.hasVault && !w.hasWatchOnly) {
     append(
       ctx.main,
-      head('Sign-in request', req.host, 'wants you to sign in'),
-      h('div', { class: 'card' }, h('p', {}, 'You need a DogeJS Wallet on this device first. It takes a minute, and you come straight back here.')),
-      h('div', { class: 'actions stack' }, button('Create a wallet', () => ctx.go('welcome'), 'btn primary big'), cancelBtn()),
+      head(t('signin.signInRequest'), req.host, t('signin.wantsYouToSign')),
+      h('div', { class: 'card' }, h('p', {}, t('signin.youNeedADogejs'))),
+      h('div', { class: 'actions stack' }, button(t('payreq.createAWallet'), () => ctx.go('welcome'), 'btn primary big'), cancelBtn()),
     );
     return;
   }
@@ -109,9 +110,9 @@ export function signinView(ctx: ViewCtx): void {
   if (!w.canSign) {
     append(
       ctx.main,
-      head('Sign-in request', req.host, 'wants you to sign in'),
-      h('div', { class: 'card' }, h('p', {}, w.hardware ? 'This wallet signs with a Ledger. Signing in to sites is not available with a Ledger yet.' : 'This is a watch-only wallet. It has no keys, so it cannot sign in.')),
-      h('div', { class: 'actions stack' }, cancelBtn('Close', 'btn primary big')),
+      head(t('signin.signInRequest'), req.host, t('signin.wantsYouToSign')),
+      h('div', { class: 'card' }, h('p', {}, w.hardware ? t('signin.thisWalletSignsWith') : t('signin.thisIsAWatch'))),
+      h('div', { class: 'actions stack' }, cancelBtn(t('payreq.close'), 'btn primary big')),
     );
     return;
   }
@@ -120,9 +121,9 @@ export function signinView(ctx: ViewCtx): void {
   if (w.receiveBlocked) {
     append(
       ctx.main,
-      head('Sign-in request', req.host, 'wants you to sign in'),
-      h('div', { class: 'card' }, h('p', {}, h('strong', {}, 'Back up your wallet first. '), 'On mainnet, this wallet shares an address only after its recovery phrase is backed up. Open the wallet, choose "Back up your wallet", then sign in again.')),
-      h('div', { class: 'actions stack' }, cancelBtn('Close', 'btn primary big')),
+      head(t('signin.signInRequest'), req.host, t('signin.wantsYouToSign')),
+      h('div', { class: 'card' }, h('p', {}, h('strong', {}, t('signin.backUpYourWallet')), t('signin.onMainnetThisWallet'))),
+      h('div', { class: 'actions stack' }, cancelBtn(t('payreq.close'), 'btn primary big')),
     );
     return;
   }
@@ -131,7 +132,7 @@ export function signinView(ctx: ViewCtx): void {
   const addrs = w.receiveList();
   let index = 0;
   const addressOf = (i: number): string => w.account.derive(0, i).address;
-  const pre = h('pre', { class: 'message-preview signin-text', 'aria-label': 'Full message' });
+  const pre = h('pre', { class: 'message-preview signin-text', 'aria-label': t('signin.fullMessage') });
   const addrOut = h('span', { class: 'mono' });
   const paint = (): void => {
     const a = addressOf(index);
@@ -141,7 +142,7 @@ export function signinView(ctx: ViewCtx): void {
   };
   let addrControl: HTMLElement = addrOut;
   if (addrs.length > 1) {
-    const sel = h('select', { id: 'signin-addr', 'aria-label': 'Address to share' }) as HTMLSelectElement;
+    const sel = h('select', { id: 'signin-addr', 'aria-label': t('signin.addressToShare') }) as HTMLSelectElement;
     for (const r of addrs) sel.append(h('option', { value: String(r.address.index) }, shortAddr(r.address.address)));
     sel.addEventListener('change', () => {
       index = Number(sel.value);
@@ -151,7 +152,7 @@ export function signinView(ctx: ViewCtx): void {
   }
   paint();
   const status = h('p', { class: 'form-status', role: 'status' });
-  const signBtn = button('Sign in', () => {
+  const signBtn = button(t('signin.signIn'), () => {
     const late = timeCheck(req.fields, Date.now());
     if (late) {
       s.refuse(late);
@@ -166,10 +167,10 @@ export function signinView(ctx: ViewCtx): void {
       const r = w.signMessage(text, index);
       if (r.address !== address) throw new Error('address changed');
       s.approve(r.address, r.signature);
-      final('ok', 'Signed in', `You signed in to ${req.host}. Taking you back to the site.`);
+      final('ok', t('signin.signedIn'), t('signin.youSignedInTo', { host: req.host }));
     } catch {
       signBtn.disabled = false;
-      status.textContent = 'Signing failed. Try again.';
+      status.textContent = t('signin.signingFailedTryAgain');
     }
   }, 'btn primary big');
   const cancel = cancelBtn();
@@ -183,7 +184,7 @@ export function signinView(ctx: ViewCtx): void {
 
   append(
     ctx.main,
-    head('Sign-in request', req.host, 'wants you to sign in'),
+    head(t('signin.signInRequest'), req.host, t('signin.wantsYouToSign')),
     h('p', { class: 'signin-origin mono small muted' }, req.origin),
     h(
       'div',
@@ -191,13 +192,13 @@ export function signinView(ctx: ViewCtx): void {
       h(
         'dl',
         { class: 'rows' },
-        h('div', { class: addrs.length > 1 ? 'row wide' : 'row' }, h('dt', {}, 'Address shared'), h('dd', {}, addrControl)),
-        h('div', { class: 'row' }, h('dt', {}, 'Network'), h('dd', {}, req.fields.network === 'mainnet' ? 'Mainnet' : 'Testnet')),
+        h('div', { class: addrs.length > 1 ? 'row wide' : 'row' }, h('dt', {}, t('signin.addressShared')), h('dd', {}, addrControl)),
+        h('div', { class: 'row' }, h('dt', {}, t('ledger.network2')), h('dd', {}, req.fields.network === 'mainnet' ? t('app.mainnet') : t('app.testnet'))),
       ),
       req.fields.statement ? h('blockquote', { class: 'signin-statement' }, req.fields.statement) : null,
-      h('details', { class: 'help signin-full' }, h('summary', {}, 'Show the full message'), pre),
+      h('details', { class: 'help signin-full' }, h('summary', {}, t('signin.showTheFullMessage')), pre),
     ),
-    h('p', { class: 'help-line center' }, 'Signing proves you own this address. It moves no coins and shares no keys.'),
+    h('p', { class: 'help-line center' }, t('signin.signingProvesYouOwn')),
     status,
     h('div', { class: 'actions stack' }, signBtn, cancel),
   );

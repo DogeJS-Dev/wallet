@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js';
 /**
  * DOM helpers. Text is always set with text nodes (never innerHTML), so nothing from a server or
  * from user input can become markup or script. Event handlers are attached with addEventListener
@@ -118,10 +119,10 @@ export function usernameField(): HTMLInputElement {
 export function toast(text: string, kind: 'ok' | 'warn' = 'ok'): void {
   const box = document.getElementById('toasts');
   if (!box) return;
-  const t = h('div', { class: `toast ${kind}` }, text);
-  box.append(t);
-  setTimeout(() => t.classList.add('out'), 3200);
-  setTimeout(() => t.remove(), 3800);
+  const tq = h('div', { class: `toast ${kind}` }, text);
+  box.append(tq);
+  setTimeout(() => tq.classList.add('out'), 3200);
+  setTimeout(() => tq.remove(), 3800);
 }
 
 /** Offers `text` as a file download (a Blob URL, revoked right after). Never used for secrets. */
@@ -181,10 +182,10 @@ export function steps(labels: readonly string[], current: number): HTMLElement {
   return h(
     'div',
     { class: 'stepper' },
-    h('p', { class: 'steps-cap', 'aria-hidden': 'true' }, `Step ${current + 1} of ${labels.length}`, h('span', { class: 'steps-now' }, labels[current] ?? '')),
+    h('p', { class: 'steps-cap', 'aria-hidden': 'true' }, t('ui.stepOf', { v: current + 1, count: labels.length }), h('span', { class: 'steps-now' }, labels[current] ?? '')),
     h(
       'ol',
-      { class: 'steps', 'aria-label': `Step ${current + 1} of ${labels.length}` },
+      { class: 'steps', 'aria-label': t('ui.stepOf', { v: current + 1, count: labels.length }) },
       ...labels.map((l, i) =>
         h('li', { class: i < current ? 'done' : i === current ? 'now' : '', ...(i === current ? { 'aria-current': 'step' } : {}) }, h('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)), h('span', { class: 't' }, l)),
       ),

@@ -15,6 +15,7 @@ import { updateWaits } from '../lib/install.js';
 import { startSigninBridge, type BridgeWindow } from './signin-bridge.js';
 import { getWebHid } from '@dogejs/ledger';
 import { testHid } from './ledger-sim-hook.js';
+import { t } from '../lib/i18n.js';
 
 declare const __APP_VERSION__: string;
 /** File name and SHA-256 of the verification worker, set by build.mjs. */
@@ -65,11 +66,11 @@ function fatal(message: string): void {
 async function boot(): Promise<void> {
   // Refuse to run inside a frame (a meta CSP cannot set frame-ancestors; this stops click-jacking).
   if (window.top !== window.self) {
-    fatal('This wallet cannot run inside a frame. Open it directly.');
+    fatal(t('boot.thisWalletCannotRun'));
     return;
   }
   if (!window.isSecureContext || !globalThis.crypto?.subtle) {
-    fatal('This wallet needs a secure page (https:// or localhost) and WebCrypto.');
+    fatal(t('boot.thisWalletNeedsA'));
     return;
   }
   followSystemTheme(window);
@@ -112,15 +113,15 @@ async function boot(): Promise<void> {
   const env: AppEnv = {
     ...(hid ? { hid } : {}),
     version: __APP_VERSION__,
-    buildHash: 'unknown (no service worker answer yet)',
-    storageKind: kind === 'indexeddb' ? 'IndexedDB' : 'localStorage (IndexedDB unavailable)',
+    buildHash: t('boot.unknownNoServiceWorker'),
+    storageKind: kind === 'indexeddb' ? t('boot.indexeddb') : t('boot.localstorageIndexeddbUnavailable'),
     persisted: requestPersistence,
     canConnect: (origins) => !narrowed || origins.every((o) => narrowed!.includes(o)),
     narrowConnect: (origins) => {
       if (narrowed || origins.length === 0) return;
       const meta = document.createElement('meta');
-      meta.httpEquiv = 'Content-Security-Policy';
-      meta.content = `connect-src 'self' ${origins.join(' ')}`;
+      meta.httpEquiv = t('boot.contentSecurityPolicy');
+      meta.content = t('boot.connectSrcSelf', { v: origins.join(' ') });
       document.head.append(meta);
       narrowed = [...origins];
     },
@@ -154,6 +155,9 @@ async function boot(): Promise<void> {
     ...(typeof navigator.share === 'function' ? { share: (d: { title?: string; text?: string }) => navigator.share(d) } : {}),
     ...(navigator.clipboard && typeof navigator.clipboard.readText === 'function' ? { readClipboard: () => navigator.clipboard.readText() } : {}),
     // 0.11.0: the optional fiat value (no cookies, no referrer); called only while a currency is chosen.
+    // 0.13.0: languages: the browser's preference (first choice only) and this site's own locale files.
+    languages: navigator.languages ?? [navigator.language],
+    fetchLocale: (url, init) => fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer' }),
     fetchRate: (url, init) => fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }),
   };
   // Second, stricter policy: the page may only connect to the endpoints you configured, plus (0.5.0)
@@ -240,15 +244,15 @@ async function boot(): Promise<void> {
         h(
           'div',
           { class: 'update-in' },
-          h('p', { class: 'update-t' }, `Update ready: version ${next.appVersion}`),
+          h('p', { class: 'update-t' }, t('boot.updateReadyVersion', { appVersion: next.appVersion })),
           // 0.11.0: plain words first; the build hashes for checking stay one tap away.
-          h('p', { class: 'small muted' }, 'It installs only when you tap Install. Your wallet and settings stay as they are.'),
-          h('div', { class: 'actions' }, button('Install update', () => void installUpdate(), 'btn primary small'), button('Not now', () => (updateBox.hidden = true), 'btn small ghost')),
+          h('p', { class: 'small muted' }, t('boot.itInstallsOnlyWhen')),
+          h('div', { class: 'actions' }, button(t('boot.installUpdate'), () => void installUpdate(), 'btn primary small'), button(t('app.notNow'), () => (updateBox.hidden = true), 'btn small ghost')),
           h(
             'details',
             { class: 'mini update-more' },
-            h('summary', {}, 'Check the build'),
-            h('p', { class: 'small muted' }, `You run build ${running ? `${running.slice(0, 16)}…` : 'unknown'}. Compare the new build hash with the published build-info.json.`),
+            h('summary', {}, t('boot.checkTheBuild')),
+            h('p', { class: 'small muted' }, t('boot.youRunBuildCompare', { v: running ? `${running.slice(0, 16)}…` : t('boot.unknown') })),
             h('p', { class: 'mono small hash' }, next.buildHash),
           ),
         ),
@@ -257,4 +261,4 @@ async function boot(): Promise<void> {
   }
 }
 
-void boot().catch(() => fatal('The wallet failed to start. Reload the page.'));
+void boot().catch(() => fatal(t('boot.theWalletFailedTo')));

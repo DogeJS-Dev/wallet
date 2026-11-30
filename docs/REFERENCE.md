@@ -86,6 +86,44 @@ Words used everywhere in the app: **recovery phrase** (the 24 words), **PIN** (6
 
 ## Features in detail
 
+### Languages (0.13.0)
+
+- **Every word in one table.** All visible text (every screen, the pop-up sign-in and payment sheets, errors,
+  the recovery phrase paper, receipts, screen-reader labels) is in `src/strings/en.json` under stable keys,
+  with a translator note per key in `src/strings/en.notes.json` (where it appears, what each `{placeholder}`
+  holds, what must not change). `t(key, { name })` fills named placeholders, picks plural forms with
+  `Intl.PluralRules` (`zero/one/two/few/many/other`, so Arabic, Russian, Welsh work) and writes dates and counts
+  with `Intl` in the chosen language. A test (`test/strings.test.ts`) fails on visible text written into the
+  code. Stays English on purpose: the recovery words (the BIP39 English list) and their entry, the typed
+  `MAINNET`, addresses, transaction ids, DOGE amounts (Latin digits and a dot in every language), `DOGE`,
+  `Dogecoin`, `DogeJS`, web addresses, CSV column names, the app's name "DogeJS Wallet", and the text a site
+  asks you to sign (it is part of the sign-in protocol). The technical messages of the verification worker
+  and of the Ledger library are English too (the worker is kept byte-identical).
+- **More, Language**, plus a small language button on the first screen and on the lock screen (someone may
+  not read English at all). Each language is shown in its own name, English first, then the order of the
+  owner's list; the list is searchable. The first start follows `navigator.languages` when a translation
+  exists, else English; the choice is kept with the other display choices (`ui:language`). Switching
+  rewrites the texts in place, without a reload: a payment being typed, reviewed or sent is never reset.
+  One calm line under the list says the translation is by machine and English is the original, with a link
+  for corrections. Safety screens (recovery phrase, Send, Pay many, the pop-up sheets, the network switch,
+  deleting the wallet, signing) carry a small "English" button that shows that screen in English.
+- **Locale files** are separate JSON files built into `locales/<code>-<hash>.json`, fetched from this site
+  only when chosen, accepted only if their SHA-256 matches the map compiled into the (SRI-pinned) app, then
+  checked entry by entry; anything that fails falls back to English. They are listed in `SHA256SUMS` and the
+  build hash, and the service worker caches the chosen one on first use, so it works offline; an update
+  brings the languages already used along. Only English is in the main bundle.
+- **Right to left** (Arabic, Hebrew, Persian, Urdu, Pashto, Sindhi): `dir="rtl"` on the page, logical CSS
+  properties, mirrored chevrons and back arrows, the PIN keypad stays 1-2-3 left to right, addresses,
+  amounts and ids are isolated left to right, and every value inserted into a sentence is wrapped in
+  Unicode isolates (FSI/PDI) so it can never reorder the sentence. Long languages (+40%) wrap instead of
+  being cut off at 320 px; tall scripts (Thai, Burmese, Khmer, Devanagari …) get more line height. System
+  fonts only.
+- **Translations**: none are shipped by hand. `scripts/translate.mjs` (Node 20+, no dependencies) translates
+  the table with the Claude API using the owner's key from `ANTHROPIC_API_KEY`, checks every string, reviews
+  the safety-critical ones with a second request and keeps disagreements out of the app in a review file.
+  See [docs/TRANSLATING.md](TRANSLATING.md). Translations are untrusted text: they only ever reach the
+  page as text (`test/i18n-hostile.test.ts` and `e2e/i18n_e2e.py` load a hostile locale to prove it).
+
 ### Durability and daily use (0.12.0)
 
 **Where a wallet lives, and what protects it** (the facts the screens rest on; sources below):
@@ -753,7 +791,10 @@ npm test            # vitest (unit tests and jsdom tests of the real app)
 npm run typecheck
 npm run build       # production build (WALLET_OUT to choose the folder)
 WALLET_OUT=/tmp/wallet-test/wallet/app node build.mjs --test-rules regtest-for-testnet   # TEST build, never publish
-python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9181-9189, WALLET_E2E_PORT to move them)
+python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9241-9249, WALLET_E2E_PORT to move them)
+python3 e2e/i18n_e2e.py  # 0.13.0: languages: pseudo-locales (long, right to left) at 320/390/820/1280, a hostile locale, a changed file, offline (port 9241)
+node scripts/pseudo-locales.mjs DIR   # 0.13.0: en-XA (accented, +40%) and ar-XB (right to left) for TEST builds (--test-locales DIR)
+node scripts/translate.mjs --dry-run --all   # 0.13.0: translation plan and cost estimate (docs/TRANSLATING.md)
 python3 e2e/public_e2e.py  # 0.10.0: the free public service against a FAKE BlockCypher/Blockchair (ports 8981, 8984; WALLET_PUBLIC_E2E_PORT to move them)
 python3 scripts/make-icons.py   # regenerates the plain "D" PWA icon
 ```
@@ -771,13 +812,15 @@ mine a real chain; the build refuses to write it into the site folder and marks 
 
 ## Status
 
-Version 0.12.0, not published to npm (the package is private: the app is served as static files).
+Version 0.13.0, not published to npm (the package is private: the app is served as static files).
 Not audited. Tested with unit and jsdom tests and in headless Chrome against fake local servers;
 it has not been used against a real Esplora or electrs-doge server or the real Dogecoin network
 (the free public service was built from responses captured from BlockCypher and Blockchair, read
 endpoints only; no real payment has been sent through it),
 on real phones, or with a real Ledger (the hardware wallet support is a beta built to Ledger's
 published protocol). It asks first whether to use real Dogecoin or practise on the test network; switching an existing wallet to mainnet needs a typed confirmation.
+0.13.0: the app is ready for translations; none are shipped yet (they are made with `scripts/translate.mjs`,
+tested only against a fake of the Claude API here, and no translation has been read by a native speaker).
 
 ## Licence
 

@@ -15,6 +15,7 @@
 import type { Utxo as BackendUtxo } from '@dogejs/backends';
 import { verifyUtxo } from '@dogejs/core';
 import type { DerivedAddress } from './account.js';
+import { t } from './i18n.js';
 
 export interface WalletUtxo {
   txid: string;
@@ -51,13 +52,13 @@ export function verifyUtxos(perAddress: { address: DerivedAddress; utxos: Backen
       seen.add(key);
       const prevTxHex = rawTx(u.txid);
       if (prevTxHex === undefined) {
-        bad.push({ txid: u.txid, vout: u.vout, reason: 'its transaction could not be fetched' });
+        bad.push({ txid: u.txid, vout: u.vout, reason: t('utxo.itsTransactionCouldNot') });
         continue;
       }
       try {
         verifyUtxo({ txid: u.txid, vout: u.vout, value: u.valueKoinu, script: address.script, prevTxHex });
       } catch {
-        bad.push({ txid: u.txid, vout: u.vout, reason: 'the reported value or address does not match its transaction' });
+        bad.push({ txid: u.txid, vout: u.vout, reason: t('utxo.theReportedValueOr') });
         continue;
       }
       good.push({

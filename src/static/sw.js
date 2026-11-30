@@ -11,6 +11,12 @@
  *   new version and build hash and only on the user's "Install update" does it send ACCEPT_UPDATE,
  *   which moves the pin and removes the old cache.
  *
+ * - 0.13.0: translation files (locales/<code>-<hash>.json) are listed separately (LAZY). They are not
+ *   downloaded at install; the first time the app asks for one it is fetched, its SHA-256 checked against
+ *   the hash below, and cached with the build, so the chosen language then works offline. At install, a
+ *   new build also fetches the languages the old build had cached (same check), so an update keeps the
+ *   chosen language offline. The app checks each file's SHA-256 again itself before using it.
+ *
  * Limits (stated honestly): the browser always fetches sw.js itself from the network to look for
  * updates, and runs whatever it gets. A compromised server can therefore ship a malicious worker
  * that ignores this model. Pinning protects against silent honest updates and makes updates
@@ -22,6 +28,7 @@
 const BUILD_HASH = '__BUILD_HASH__';
 const APP_VERSION = '__APP_VERSION__';
 const FILES = __FILES__;
+const LAZY = __LAZY__;
 const PREFIX = 'dogejs-wallet-';
 const PIN_CACHE = 'dogejs-wallet-pin';
 const PIN_KEY = new URL('./__pinned-build', self.registration.scope).href;
@@ -61,6 +68,23 @@ self.addEventListener('install', (event) => {
         }
         await cache.put(fileUrl(f.path), res);
       }
+      // 0.13.0: languages already used with an older build come along (best effort: never fails the install).
+      try {
+        const used = new Set();
+        for (const k of await caches.keys()) {
+          if (!k.startsWith(PREFIX) || k === PIN_CACHE || k === cacheName(BUILD_HASH)) continue;
+          for (const req of await (await caches.open(k)).keys()) {
+            const m = /\/locales\/([A-Za-z0-9-]+?)-[0-9a-f]{12}\.json$/.exec(new URL(req.url).pathname);
+            if (m) used.add(m[1]);
+          }
+        }
+        for (const f of LAZY) {
+          const code = /^locales\/([A-Za-z0-9-]+?)-[0-9a-f]{12}\.json$/.exec(f.path);
+          if (code && used.has(code[1])) await fetchLazy(f, cache);
+        }
+      } catch (e) {
+        /* the language is fetched again when it is next used */
+      }
       // Deliberately no skipWaiting(): an update waits for the user.
     })(),
   );
@@ -75,6 +99,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** 0.13.0: fetches one translation file, checks its SHA-256, caches it. Resolves the response or null. */
+async function fetchLazy(f, cache) {
+  const res = await fetch(new Request(fileUrl(f.path), { cache: 'reload', credentials: 'omit' }));
+  if (!res.ok) return null;
+  const buf = await res.clone().arrayBuffer();
+  if (toHex(await crypto.subtle.digest('SHA-256', buf)) !== f.sha256) return null;
+  await cache.put(fileUrl(f.path), res.clone());
+  return res;
+}
+
 async function serve(request) {
   const url = new URL(request.url);
   const scopePath = new URL(self.registration.scope).pathname;
@@ -85,6 +119,13 @@ async function serve(request) {
     if (!(await caches.has(name))) continue;
     const hit = await (await caches.open(name)).match(fileUrl(rel));
     if (hit) return hit;
+  }
+  const lazy = LAZY.find((f) => f.path === rel);
+  if (lazy) {
+    // Cached with the build this worker belongs to (removed with it when an update is accepted).
+    const got = await fetchLazy(lazy, await caches.open(cacheName(BUILD_HASH))).catch(() => null);
+    if (got) return got;
+    return new Response('', { status: 404, statusText: 'translation unavailable' });
   }
   return fetch(request);
 }

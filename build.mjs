@@ -2,7 +2,11 @@
 //
 // Output (default dist/; WALLET_OUT overrides; `SITE_DIR=../website npm run build:site` writes site/wallet/app in a website checkout):
 //   index.html, app-<hash>.js, app-<hash>.css, verify-worker-<hash>.js (0.3.0), manifest.webmanifest,
-//   sw.js, icons/*, THIRD_PARTY_LICENSES.txt, build-info.json, SHA256SUMS
+//   sw.js, icons/*, THIRD_PARTY_LICENSES.txt, build-info.json, SHA256SUMS,
+//   0.13.0: locales/<code>-<hash>.json for every locales/<code>.json of the package that passes the
+//   translation check (scripts/i18n-check.mjs) with at least 95% of the keys. Their names and SHA-256 are
+//   compiled into the app, which checks a file before using it; they are listed in SHA256SUMS and in the build
+//   hash, and the service worker caches one only when it is first used (it is not downloaded at install).
 //
 // Test build (end-to-end tests only):  node build.mjs --test-rules regtest-for-testnet
 //   The testnet wallet then checks block headers against REGTEST proof-of-work rules, so a test
@@ -18,6 +22,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkLocale, loadProject } from './scripts/i18n-check.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // Default: dist/ only. `SITE_DIR=../website npm run build:site` writes into a checkout of the website repository (site/wallet/app).
@@ -55,6 +60,47 @@ const simPlugin = {
 };
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+// 0.13.0: the locale files. TEST builds only: --test-locales DIR adds the files of DIR (pseudo-locales from
+// scripts/pseudo-locales.mjs), checked like any other; --test-locales-unchecked DIR adds them WITHOUT the check
+// (the hostile-locale test: the app must stay safe even if a bad file got past every check).
+const MIN_COVERAGE = 0.95;
+const testLocalesArg = argv.includes('--test-locales') ? argv[argv.indexOf('--test-locales') + 1] : '';
+const testUncheckedArg = argv.includes('--test-locales-unchecked') ? argv[argv.indexOf('--test-locales-unchecked') + 1] : '';
+if ((testLocalesArg || testUncheckedArg) && !testRulesArg) throw new Error('--test-locales is only allowed in a --test-rules build');
+const project = loadProject(join(here, 'translate.config.json'));
+const localeSources = [];
+for (const [dir, checked] of [[project.outDir, true], [testLocalesArg && resolve(testLocalesArg), true], [testUncheckedArg && resolve(testUncheckedArg), false]]) {
+  if (!dir || !existsSync(dir)) continue;
+  for (const f of readdirSync(dir).sort()) {
+    const m = /^([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})?)\.json$/.exec(f);
+    if (m) localeSources.push({ code: m[1], path: join(dir, f), checked });
+  }
+}
+const localeFiles = new Map(); // code -> { name, bytes, coverage }
+const localeReport = [];
+for (const src of localeSources) {
+  let table;
+  try {
+    table = JSON.parse(readFileSync(src.path, 'utf8'));
+  } catch {
+    localeReport.push(`  ${src.code}: NOT BUILT (not valid JSON)`);
+    continue;
+  }
+  if (src.checked) {
+    const r = checkLocale(src.code, table, project);
+    if (r.problems.length || r.coverage < MIN_COVERAGE) {
+      localeReport.push(`  ${src.code}: NOT BUILT (${r.problems.length} problem(s), ${(r.coverage * 100).toFixed(1)}% of keys; run: node scripts/translate.mjs --check --lang ${src.code})`);
+      continue;
+    }
+    localeReport.push(`  ${src.code}: ${(r.coverage * 100).toFixed(1)}% of keys`);
+  } else localeReport.push(`  ${src.code}: UNCHECKED (test build only)`);
+  // Canonical form: only keys of the English table (unchecked test files are kept as they are), sorted.
+  const keys = Object.keys(table).filter((k) => !src.checked || k in project.en).sort();
+  const bytes = Buffer.from(JSON.stringify(Object.fromEntries(keys.map((k) => [k, table[k]]))));
+  localeFiles.set(src.code, { name: `locales/${src.code}-${sha256(bytes).slice(0, 12)}.json`, bytes, coverage: src.checked ? Number((1 - Object.keys(project.en).filter((k) => !(k in table)).length / Object.keys(project.en).length).toFixed(4)) : null });
+}
+const LOCALES_DEFINE = Object.fromEntries([...localeFiles].map(([code, f]) => [code, { file: f.name.slice('locales/'.length), sha256: sha256(f.bytes) }]));
 const sri = (buf) => `sha384-${createHash('sha384').update(buf).digest('base64')}`;
 
 // Content-Security-Policy for the app page (meta tag). connect-src cannot list the user's
@@ -104,6 +150,7 @@ const js = await build({
     __DOGEJS_TEST_RULES__: JSON.stringify(testRulesArg),
     __DOGEJS_TEST_COMMUNITY__: JSON.stringify(testCommunity),
     __DOGEJS_TEST_PUBLIC__: JSON.stringify(testPublic),
+    __LOCALES__: JSON.stringify(LOCALES_DEFINE),
   },
   logLevel: 'warning',
 });
@@ -118,9 +165,11 @@ const cssName = `app-${sha256(cssBytes).slice(0, 12)}.css`;
 
 // Fresh output folder contents (only files this build owns).
 mkdirSync(join(OUT, 'icons'), { recursive: true });
+if (localeFiles.size) mkdirSync(join(OUT, 'locales'), { recursive: true });
 for (const f of readdirSync(OUT)) if (/^(app|verify-worker)-[0-9a-f]{12}\.(js|css)$/.test(f)) rmSync(join(OUT, f));
 
 const files = new Map(); // path -> Buffer
+for (const f of localeFiles.values()) files.set(f.name, f.bytes);
 files.set(jsName, jsBytes);
 files.set(cssName, cssBytes);
 files.set(workerName, workerBytes);
@@ -141,11 +190,14 @@ const paths = [...files.keys()].sort();
 const sumLines = paths.map((p) => `${sha256(files.get(p))}  ${p}\n`).join('');
 const buildHash = sha256(Buffer.from(sumLines));
 
-const swFiles = paths.filter((p) => p !== 'THIRD_PARTY_LICENSES.txt').map((p) => ({ path: p, sha256: sha256(files.get(p)) }));
+const swFiles = paths.filter((p) => p !== 'THIRD_PARTY_LICENSES.txt' && !p.startsWith('locales/')).map((p) => ({ path: p, sha256: sha256(files.get(p)) }));
+// 0.13.0: locale files are cached on first use (checked against this hash), not downloaded at install.
+const swLazy = paths.filter((p) => p.startsWith('locales/')).map((p) => ({ path: p, sha256: sha256(files.get(p)) }));
 const sw = readFileSync(join(here, 'src/static/sw.js'), 'utf8')
   .replace("'__BUILD_HASH__'", JSON.stringify(buildHash))
   .replace("'__APP_VERSION__'", JSON.stringify(VERSION))
-  .replace('__FILES__', JSON.stringify(swFiles));
+  .replace('__FILES__', JSON.stringify(swFiles))
+  .replace('__LAZY__', JSON.stringify(swLazy));
 if (/__[A-Z_]+__/.test(sw.replace(/__pinned-build/, ''))) throw new Error('unreplaced placeholder in sw.js');
 const swBytes = Buffer.from(sw);
 
@@ -167,15 +219,22 @@ const info = {
   subresourceIntegrity: { [jsName]: sri(jsBytes), [cssName]: sri(cssBytes) },
   verifyWorker: { path: workerName, sha256: sha256(workerBytes), note: 'Started with new Worker() only after the app checked this SHA-256 (no SRI attribute exists for workers); also pinned by sw.js.' },
   contentSecurityPolicy: CSP,
+  locales: Object.fromEntries([...localeFiles].map(([code, f]) => [code, { file: f.name, sha256: sha256(f.bytes), coverage: f.coverage }])),
+  localesNote: 'Translations (0.13.0): fetched only when chosen, from this site; the app accepts a file only if its SHA-256 matches the value compiled into app-*.js, and the service worker caches it on first use.',
 };
 writeFileSync(join(OUT, 'build-info.json'), JSON.stringify(info, null, 2) + '\n');
 
-// Remove icons no longer produced.
+// Remove icons and locale files no longer produced.
 for (const f of readdirSync(join(OUT, 'icons'))) if (!files.has(`icons/${f}`)) rmSync(join(OUT, 'icons', f));
+if (existsSync(join(OUT, 'locales'))) {
+  for (const f of readdirSync(join(OUT, 'locales'))) if (!files.has(`locales/${f}`)) rmSync(join(OUT, 'locales', f));
+  if (!readdirSync(join(OUT, 'locales')).length) rmSync(join(OUT, 'locales'), { recursive: true });
+}
 if (!existsSync(join(OUT, 'index.html'))) throw new Error('build failed');
 
 console.log(`DogeJS Wallet ${VERSION} -> ${OUT}${testRulesArg ? '   (TEST BUILD: never publish)' : ''}`);
 console.log(`build hash ${buildHash}`);
+console.log(`languages: en (built in)${localeReport.length ? '\n' + localeReport.join('\n') : ', no other locale files'}`);
 for (const p of [...paths, 'sw.js']) {
   const b = p === 'sw.js' ? swBytes : files.get(p);
   console.log(`  ${sha256(b)}  ${String(b.length).padStart(7)} B  ${p}`);
