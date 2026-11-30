@@ -17,7 +17,7 @@ import { button, clear, h, icon, toast } from './dom.js';
 import { VIEWS, type Screen } from './views/index.js';
 import { LedgerConnection } from './ledger.js';
 import { CONTRAST_KEY, FIAT_KEY, HIDE_BALANCE_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
-import { RateFeed, type FetchFn } from '../../../../shared/rate.js';
+import { RateFeed, type FetchFn } from '../../shared/rate.js';
 import type { HidLike } from '@dogejs/ledger';
 
 export interface InstallSupport {

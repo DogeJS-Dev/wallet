@@ -23,7 +23,7 @@ import { ACTIVITY_CSV_HEADER, activityCsv, dayLabel, filterActivity, groupByDay,
 import { FIAT_KEY, HIDE_BALANCE_KEY, fiatCents, fiatText, formatFiat, readFiat } from '../src/lib/display.js';
 import type { HistoryEntry } from '../src/lib/history.js';
 // @ts-expect-error plain JavaScript test helper without types
-import { createFakePublic } from '../../backends/test/fake-public.mjs';
+import { createFakePublic } from './vendor/fake-public.mjs';
 import { PHRASE, externalAddress } from './helpers.js';
 
 const PIN = '382915';

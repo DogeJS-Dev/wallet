@@ -7,7 +7,7 @@
  *   currency; while off, no rate is ever asked for. Display only: every amount that is sent is in DOGE.
  */
 
-import { FIAT_CURRENCIES, RATE_SOURCE, RATE_URL, isFiat, type FiatCurrency, type RateQuote } from '../../../../shared/rate.js';
+import { FIAT_CURRENCIES, RATE_SOURCE, RATE_URL, isFiat, type FiatCurrency, type RateQuote } from '../../shared/rate.js';
 
 export { FIAT_CURRENCIES, RATE_SOURCE, RATE_URL, isFiat, type FiatCurrency, type RateQuote };
 

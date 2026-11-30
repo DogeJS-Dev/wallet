@@ -50,7 +50,7 @@
     "qrcode-generator": "^1.4.4"
   },
   "devDependencies": {
-    "@dogejs/signin": "github:DogeJS-Dev/sign-in#v0.7.0",
+    "@dogejs/signin": "github:DogeJS-Dev/sign-in#v0.7.1",
     "@types/jsdom": "^21.1.7",
     "@types/node": "^26.6.11",
     "esbuild": "^0.24.0",
