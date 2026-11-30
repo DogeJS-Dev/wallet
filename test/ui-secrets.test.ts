@@ -117,6 +117,13 @@ async function until(cond: () => boolean, what: string): Promise<void> {
   snap(`reached ${what}`);
 }
 
+/** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
+async function practise(next: string): Promise<void> {
+  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  (document.getElementById('start-practice') as HTMLButtonElement).click();
+  await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
+}
+
 describe('UI never leaks the recovery phrase or keys', () => {
   const chain = new FakeChain(testnet);
   let words: string[] = [];
@@ -206,6 +213,7 @@ describe('UI never leaks the recovery phrase or keys', () => {
 
     // 0.7.0: create = choose a PIN. The phrase is not shown now; it waits, encrypted, for the backup.
     click('Create a new wallet');
+    await practise('pin');
     expect(screen()).toBe('pin');
     // PIN on the keypad: a weak one is refused, a mismatch starts over, then the same PIN twice.
     expect(main().textContent).toMatch(/A PIN keeps other people who use this device out\. For stronger protection, use a password\./);
@@ -359,7 +367,7 @@ describe('UI never leaks the recovery phrase or keys', () => {
     click('Send');
     type('Recipient address', externalAddress(1));
     click('Next: amount');
-    click('Max');
+    click('Send all');
     expect(main().textContent).toMatch(/Sends everything you can spend/);
     click('Review payment');
     await until(() => /Check every line/.test(main().textContent ?? ''), 'sweep review');

@@ -71,7 +71,7 @@ const payReq = (id = 'q1', payment: Record<string, unknown> = {}) => ({ type: MS
 
 interface Boot { app: App; wallet: Wallet; chain: FakeChain; b2: FakeChain; second: string; closes: number; w: ReturnType<typeof fakeWindows>; locks: { taken: number } }
 
-async function boot(opts: { fund?: string; server?: boolean; mainnet?: boolean; lockFree?: boolean; pair?: boolean } = {}): Promise<Boot> {
+async function boot(opts: { fund?: string; server?: boolean; mainnet?: boolean; lockFree?: boolean; pair?: boolean; opener?: { open: boolean }; focus?: { n: number }; sendLock?: AppEnv['sendLock'] } = {}): Promise<Boot> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
   const net = opts.mainnet ? mainnet : testnet;
@@ -101,6 +101,9 @@ async function boot(opts: { fund?: string; server?: boolean; mainnet?: boolean; 
     canConnect: () => true, narrowConnect: () => undefined, reload: () => undefined,
     communityServers: { testnet: [], mainnet: [] },
     closeWindow: () => void b.closes++,
+    ...(opts.opener ? { openerOpen: () => opts.opener!.open } : {}),
+    ...(opts.focus ? { focusOpener: () => void opts.focus!.n++ } : {}),
+    ...(opts.sendLock ? { sendLock: opts.sendLock } : {}),
   };
   b.app = new App(document, wallet, env);
   await b.app.start();
@@ -293,5 +296,81 @@ describe('payment request (popup)', () => {
     b.w.send(payReq());
     b.w.send({ type: 'dogejs-signin:request', v: 1, id: 's1', challenge: {} });
     expect(b.w.posted.filter(([m]) => m['id'] === 's1').map(([m]) => m['error'])).toEqual(['busy']);
+  });
+});
+
+describe('0.12.0: the pay sheet when the site goes away, back to the site, one sender at a time', () => {
+  it('the site page closed before Pay: nothing is signed or sent, the person is told', async () => {
+    const opener = { open: true };
+    const b = await boot({ fund: '100', opener });
+    b.w.send(payReq());
+    await bannerShown();
+    keypad(PIN);
+    await until(() => document.querySelector('.pay-sheet') !== null, 'sheet');
+    await armed();
+    opener.open = false;
+    click('Pay');
+    await until(() => /The site was closed/.test(text()), 'site closed');
+    expect(text()).toMatch(/nothing was paid/);
+    expect(b.chain.broadcasts).toHaveLength(0);
+    expect(results(b).at(-1)![0]).toMatchObject({ ok: false, error: 'rejected' });
+    expect(b.closes).toBe(0); // the window stays so the message can be read
+  });
+
+  it('paid while the site is open: the site window is brought forward and this one closes', async () => {
+    const opener = { open: true };
+    const focus = { n: 0 };
+    const b = await boot({ fund: '100', opener, focus });
+    b.w.send(payReq());
+    await bannerShown();
+    keypad(PIN);
+    await until(() => document.querySelector('.pay-sheet') !== null, 'sheet');
+    await armed();
+    click('Pay');
+    await until(() => /Taking you back to the site/.test(text()), 'sent');
+    expect(b.chain.broadcasts).toHaveLength(1);
+    await until(() => b.closes === 1, 'closed', 5000);
+    expect(focus.n).toBeGreaterThanOrEqual(1);
+  });
+
+  it('the site page closed during sending: the window stays open and shows the transaction id', async () => {
+    const opener = { open: true };
+    const b = await boot({ fund: '100', opener });
+    b.w.send(payReq());
+    await bannerShown();
+    keypad(PIN);
+    await until(() => document.querySelector('.pay-sheet') !== null, 'sheet');
+    await armed();
+    const orig = b.chain.broadcastTransaction.bind(b.chain);
+    b.chain.broadcastTransaction = async (hex: string) => {
+      opener.open = false;
+      return orig(hex);
+    };
+    click('Pay');
+    await until(() => /Payment sent/.test(text()), 'sent');
+    expect(text()).toMatch(/The site's page was closed, so it was not told\. Keep this transaction id: [0-9a-f]{64}/);
+    await new Promise((r) => setTimeout(r, 1900));
+    expect(b.closes).toBe(0);
+  });
+
+  it('another wallet window is sending: Pay sends nothing and can be tapped again', async () => {
+    let busy = true;
+    const b = await boot({ fund: '100', sendLock: async (run) => {
+      if (busy) return false;
+      await run();
+      return true;
+    } });
+    b.w.send(payReq());
+    await bannerShown();
+    keypad(PIN);
+    await until(() => document.querySelector('.pay-sheet') !== null, 'sheet');
+    await armed();
+    click('Pay');
+    await until(() => !buttonByText('Pay').disabled, 'Pay again');
+    expect(b.chain.broadcasts).toHaveLength(0);
+    expect(document.getElementById('toasts')!.textContent).toMatch(/Another wallet window is sending a payment right now/);
+    busy = false;
+    click('Pay');
+    await until(() => b.chain.broadcasts.length === 1, 'sent once');
   });
 });

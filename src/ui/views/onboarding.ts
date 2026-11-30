@@ -7,7 +7,7 @@ import { QUIZ_QUESTIONS, checkQuiz, pickQuizPositions, splitPhrase } from '../..
 import { checkPin } from '../../lib/pin.js';
 import { communityServers, type CommunityServer } from '../../lib/community.js';
 import { PUBLIC_SERVICE_NAME, PUBLIC_SERVICE_URL, pausedText, publicBackend, publicOrigins, publicServiceFor } from '../../lib/public-service.js';
-import { endpointOrigins, parseEndpointList, withEndpoints, type WalletNetwork } from '../../lib/settings.js';
+import { chooseStartNetwork, endpointOrigins, parseEndpointList, withEndpoints, type WalletNetwork } from '../../lib/settings.js';
 import { LockedOutError, type ProbeResult } from '../../lib/wallet.js';
 import { VaultError } from '../../lib/vault.js';
 import { waitText } from '../../lib/limiter.js';
@@ -16,6 +16,7 @@ import { append, button, chip, clear, field, h, icon, readFileText, saveSecretFi
 import { pinPad } from '../keypad.js';
 import { requestBanner } from './signin.js';
 import { heroMark, wrongPinText } from './main.js';
+import { installFirstCard, restoreHintLine } from './storage.js';
 
 /** 0.7.0: restoring keeps its two steps; creating is one step (choose a PIN), the backup comes later. */
 const RESTORE_STEPS = ['Phrase', 'Lock'] as const;
@@ -54,9 +55,12 @@ export function phraseFileText(words: readonly string[], date: string, network: 
 }
 
 export function welcomeView(ctx: ViewCtx): void {
+  // 0.12.0: in an iPhone/iPad browser tab, "Install the wallet first" leads (skippable).
+  const installCard = installFirstCard(ctx, () => ctx.go('welcome'));
   append(
     ctx.main,
     requestBanner(ctx, 'create'),
+    installCard,
     h(
       'div',
       { class: 'center-block welcome' },
@@ -75,15 +79,74 @@ export function welcomeView(ctx: ViewCtx): void {
       'div',
       { class: 'actions stack' },
       // 0.7.0: create = choose a PIN. The phrase is made now and kept, encrypted, until the backup.
-      button('Create a new wallet', () => {
-        ctx.app.pending = { words: generateMnemonic(256).split(' '), mode: 'create' };
-        ctx.go('pin');
-      }, 'btn primary big'),
-      button('Restore from recovery phrase', () => ctx.go('restore'), 'btn big'),
+      // 0.11.0: first the one plain question "Use real Dogecoin or practise first?" (startView).
+      button('Create a new wallet', () => (askNetwork(ctx) ? ctx.go('start', { next: 'create' }) : startCreate(ctx)), installCard ? 'btn big' : 'btn primary big'),
+      button('Restore from recovery phrase', () => ctx.go(askNetwork(ctx) ? 'start' : 'restore', { next: 'restore' }), 'btn big'),
     ),
+    restoreHintLine(ctx),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('watch') }, 'Set up watch-only from a file')),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-hardware', onclick: () => ctx.go('hardware') }, 'Hardware wallet (beta)')),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('about') }, 'About this wallet')),
+    installCard ? null : h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-storage', onclick: () => ctx.go('storage') }, 'Where is my wallet kept?')),
+  );
+}
+
+/** 0.7.0: create = choose a PIN; the phrase is made now and kept, encrypted, until the backup. */
+function startCreate(ctx: ViewCtx): void {
+  ctx.app.pending = { words: generateMnemonic(256).split(' '), mode: 'create' };
+  ctx.go('pin');
+}
+
+/**
+ * 0.11.0: the first-run question is asked when the device holds no wallet, the wallet is still on the
+ * test network (someone who already switched to mainnet chose real coins), and this window is not a
+ * site's sign-in or payment pop-up (the site's request names its network; the person is in the middle
+ * of something else).
+ */
+function askNetwork(ctx: ViewCtx): boolean {
+  const w = ctx.wallet;
+  return !w.hasVault && !w.hasWatchOnly && w.settings.network === 'testnet' && !ctx.app.signin && !ctx.app.pay;
+}
+
+/**
+ * 0.11.0: "Use real Dogecoin or practise first?" instead of "testnet/mainnet". Real Dogecoin switches
+ * this (empty) wallet to mainnet and, once the wallet exists, connects the free public service by itself
+ * (the screen says so). Practise keeps the test network. Allowed only before any wallet exists
+ * (chooseStartNetwork); switching an existing wallet still needs the typed MAINNET confirmation.
+ */
+export function startView(ctx: ViewCtx): void {
+  const next = ctx.params.next === 'restore' ? 'restore' : 'create';
+  const status = h('p', { class: 'form-status', role: 'alert' });
+  const pick = async (network: WalletNetwork) => {
+    const r = chooseStartNetwork(ctx.wallet.settings, network, ctx.wallet.hasVault || ctx.wallet.hasWatchOnly);
+    if (!r.ok) {
+      status.textContent = r.reason;
+      return;
+    }
+    await ctx.wallet.saveSettings(r.settings);
+    ctx.app.autoFree = network === 'mainnet';
+    ctx.app.refreshChrome();
+    if (next === 'restore') ctx.go('restore');
+    else startCreate(ctx);
+  };
+  const choice = (id: string, title: string, text: string, ic: string, network: WalletNetwork, primary: boolean) =>
+    h('button', { type: 'button', class: `choice${primary ? ' primary' : ''}`, id, onclick: () => void pick(network) },
+      h('span', { class: 'choice-ic', 'aria-hidden': 'true' }, icon(ic)),
+      h('span', { class: 'choice-t' }, h('strong', {}, title), h('span', { class: 'small' }, text)),
+      icon('chevron', 'ic chev'),
+    );
+  append(
+    ctx.main,
+    screenHeader('Use real Dogecoin or practise first?', undefined, { label: 'Back', onClick: () => ctx.go('welcome') }),
+    h('p', { class: 'lead' }, next === 'restore' ? 'Choose where the wallet you restore keeps its coins.' : 'You can change this later in More.'),
+    h(
+      'div',
+      { class: 'choices', role: 'group', 'aria-label': 'Choose real or practice coins' },
+      choice('start-real', 'Real Dogecoin', 'Coins with real value. Connects to a free public service, no account needed.', 'coin', 'mainnet', true),
+      choice('start-practice', 'Practise first', 'Free test coins with no value. Try sending and receiving, then switch to real Dogecoin.', 'flask', 'testnet', false),
+    ),
+    status,
+    h('p', { class: 'help-line center' }, 'The free service (BlockCypher) sees your addresses, never your keys. You can use your own server instead.'),
   );
 }
 
@@ -444,7 +507,7 @@ export function passphraseView(ctx: ViewCtx): void {
         p2.control.value = '';
         pending.words.fill('');
         ctx.app.pending = undefined;
-        void ctx.env.persisted();
+        void ctx.app.checkStorage();
         ctx.app.unlocked({ firstRun: true });
       },
     },
@@ -517,7 +580,7 @@ export function pinView(ctx: ViewCtx): void {
       pad.ok();
       pending.words.fill('');
       ctx.app.pending = undefined;
-      void ctx.env.persisted();
+      void ctx.app.checkStorage();
       setTimeout(() => ctx.app.unlocked({ firstRun: true }), 400);
     },
   });

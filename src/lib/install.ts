@@ -39,3 +39,8 @@ export function installHint(env: InstallEnv): InstallHint {
 }
 
 export const INSTALL_DISMISSED_KEY = 'ui:install-hint-dismissed';
+
+/** 0.12.0: screens during which the update prompt waits (payments, a site's request, the backup, PIN changes). */
+export function updateWaits(screen: string): boolean {
+  return ['send', 'paymany', 'payreq', 'signin', 'seed', 'quiz', 'backup', 'restore', 'pin', 'passphrase', 'lock'].includes(screen);
+}

@@ -1,7 +1,7 @@
 import type { View } from '../app.js';
 import { homeView, txView, unlockView } from './main.js';
 import { lockView } from './lock.js';
-import { backupView, endpointView, passphraseView, pinView, quizView, restoreView, seedView, watchView, welcomeView } from './onboarding.js';
+import { backupView, endpointView, passphraseView, pinView, quizView, restoreView, seedView, startView, watchView, welcomeView } from './onboarding.js';
 import { receiveView } from './receive.js';
 import { sendView } from './send.js';
 import { aboutView, mainnetView, settingsView, wipeView, xpubView } from './settings.js';
@@ -12,9 +12,11 @@ import { txFileView } from './txfile.js';
 import { verifyView } from './verify.js';
 import { hardwareView, ledgerCheckView } from './hardware.js';
 import { payManyView } from './paymany.js';
+import { storageView } from './storage.js';
 
 export type Screen =
   | 'welcome'
+  | 'start'
   | 'seed'
   | 'quiz'
   | 'restore'
@@ -41,10 +43,12 @@ export type Screen =
   | 'payreq'
   | 'hardware'
   | 'ledgercheck'
-  | 'paymany';
+  | 'paymany'
+  | 'storage';
 
 export const VIEWS: Record<Screen, View> = {
   welcome: welcomeView,
+  start: startView,
   seed: seedView,
   quiz: quizView,
   restore: restoreView,
@@ -72,4 +76,5 @@ export const VIEWS: Record<Screen, View> = {
   hardware: hardwareView,
   ledgercheck: ledgerCheckView,
   paymany: payManyView,
+  storage: storageView,
 };

@@ -7,10 +7,13 @@ import { KDF_ITERATIONS, PIN_KDF_ITERATIONS } from '../../lib/vault.js';
 import { GAP_LIMIT } from '../../lib/scan.js';
 import type { EndpointHealth } from '../../lib/wallet.js';
 import { screenHeader, type ViewCtx } from '../app.js';
-import { append, button, chip, clear, copyText, field, h, icon, listGroup, listRow, rows, saveFile, setFieldError, toast } from '../dom.js';
+import { append, button, chip, clear, copyText, field, h, icon, listGroup, listRow, saveFile, setFieldError, toast } from '../dom.js';
 import { timeText } from './main.js';
 import { RULES_LABEL, TEST_RULES, rulesFor } from '../../lib/verify/policy.js';
 import { qrSvg } from './receive.js';
+import { FIAT_CURRENCIES, RATE_ORIGIN, RATE_SOURCE, readFiat } from '../../lib/display.js';
+import { deviceFactsRows } from './storage.js';
+import { protection } from '../../lib/durability.js';
 
 export const WIPE_PHRASE = 'delete this wallet';
 
@@ -31,8 +34,8 @@ function section(id: string, title: string, ...children: (Node | null)[]): HTMLE
   return h('section', { class: 'card settings-sec', id: `sec-${id}`, 'aria-labelledby': `sec-${id}-h` }, h('h2', { id: `sec-${id}-h` }, title), ...children);
 }
 
-type SectionId = 'network' | 'servers' | 'verify' | 'lock' | 'security' | 'device';
-const SECTION_TITLES: Record<SectionId, string> = { network: 'Network', servers: 'Servers', verify: 'Confirmation checks', lock: 'PIN and password', security: 'Auto-lock', device: 'This device' };
+type SectionId = 'network' | 'servers' | 'verify' | 'lock' | 'security' | 'display' | 'device';
+const SECTION_TITLES: Record<SectionId, string> = { network: 'Network', servers: 'Servers', verify: 'Confirmation checks', lock: 'PIN and password', security: 'Auto-lock', display: 'Display', device: 'This device' };
 
 export function settingsView(ctx: ViewCtx): void {
   const w = ctx.wallet;
@@ -63,7 +66,8 @@ export function settingsView(ctx: ViewCtx): void {
       listRow('Confirmation checks', open('verify'), { icon: 'badge', value: w.freeService ? 'Not available' : w.verificationAvailable && s.verifyConfirmations ? 'On' : 'Off' }),
       w.canSign ? listRow('PIN and password', open('lock'), { icon: 'key', value: w.lockMethod === 'pin' ? 'PIN' : 'Password', id: 'row-lock' }) : null,
       w.canSign ? listRow('Auto-lock', open('security'), { icon: 'lock', value: `${s.autoLockMinutes} min` }) : null,
-      listRow('This device', open('device'), { icon: 'phone' }),
+      listRow('Display', open('display'), { icon: 'eye', value: ctx.app.fiat ?? (ctx.app.hideBalance ? 'Hidden' : ''), id: 'row-display' }),
+      listRow('This device', open('device'), { icon: 'phone', value: protection(ctx.app.device()) === 'protected' ? 'Protected' : protection(ctx.app.device()) === 'not-protected' ? 'Not protected' : '', id: 'row-device' }),
       listRow('Hardware wallet (beta)', () => ctx.go('hardware'), { icon: 'usb', value: s.hardwareWallet ? 'On' : 'Off', id: 'row-hardware' }),
     ),
     listGroup(null, listRow('About this wallet', () => ctx.go('about'), { icon: 'info' })),
@@ -154,6 +158,47 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
         ? 'A PIN keeps other people who use this device out. For stronger protection, use a password. After 5 wrong PINs the wallet waits before the next try: 1 minute, then 5 minutes, 30 minutes and 2 hours. Nothing is erased.'
         : 'A long password protects the wallet even if someone copies this browser\'s data. A PIN is quicker to type.'),
     );
+  } else if (id === 'display') {
+    // 0.11.0: "Hide balance" and the optional value in a currency (off until chosen).
+    const hideBox = h('input', { type: 'checkbox', id: 'hide-bal-set' }) as HTMLInputElement;
+    hideBox.checked = ctx.app.hideBalance;
+    const curSel = h('select', { id: 'fiat-sel' }) as HTMLSelectElement;
+    curSel.append(h('option', { value: '' }, 'Off'), ...FIAT_CURRENCIES.map((c) => h('option', { value: c }, c)));
+    curSel.value = ctx.app.fiat ?? '';
+    const curField = field('Show the value in', curSel, `Off by default. When on, the rate comes from ${RATE_SOURCE}, asked at most once a minute; it sees your IP address, never your addresses. Payments are always in DOGE.`);
+    const bigBox = h('input', { type: 'checkbox', id: 'text-large-set' }) as HTMLInputElement;
+    bigBox.checked = ctx.app.textLarge;
+    const conBox = h('input', { type: 'checkbox', id: 'contrast-set' }) as HTMLInputElement;
+    conBox.checked = ctx.app.contrastMore;
+    // Shown at once, so the person can see the effect before saving.
+    const preview = () => {
+      ctx.app.doc.documentElement.classList.toggle('text-large', bigBox.checked);
+      ctx.app.doc.documentElement.classList.toggle('contrast-more', conBox.checked);
+    };
+    bigBox.addEventListener('change', preview);
+    conBox.addEventListener('change', preview);
+    ctx.onLeave(() => ctx.app.applyDisplay());
+    body.push(
+      h('div', { class: 'check' }, hideBox, h('label', { for: 'hide-bal-set' }, 'Hide the balance on Home (tap the eye to show it)')),
+      curField.wrap,
+      h('div', { class: 'check' }, bigBox, h('label', { for: 'text-large-set' }, 'Larger text')),
+      h('div', { class: 'check' }, conBox, h('label', { for: 'contrast-set' }, 'Stronger contrast (darker text and borders)')),
+      h('div', { class: 'actions' }, button('Save', async () => {
+        await ctx.app.setDisplayOptions({ textLarge: bigBox.checked, contrastMore: conBox.checked });
+        await ctx.app.setHideBalance(hideBox.checked);
+        const cur = readFiat(curSel.value);
+        await ctx.app.setFiat(cur);
+        // The page's connection list was fixed at start; adding the rate source needs a reload.
+        if (cur && !ctx.env.canConnect([RATE_ORIGIN])) {
+          toast('Saved. The app reloads to allow the rate source. Unlock again afterwards.');
+          ctx.env.reload();
+          return;
+        }
+        toast('Display saved.');
+        ctx.go('settings');
+      }, 'btn primary')),
+      h('p', { class: 'small muted' }, "The app follows your system's light or dark setting, text size and contrast setting."),
+    );
   } else if (id === 'security') {
     const lockSel = h('select', {}) as HTMLSelectElement;
     for (const m of AUTO_LOCK_CHOICES) lockSel.append(h('option', { value: String(m) }, `${m} minute${m === 1 ? '' : 's'}`));
@@ -162,8 +207,10 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
     const hide = h('input', { type: 'checkbox', id: 'lock-hide' }) as HTMLInputElement;
     hide.checked = s.lockOnHide;
     body.push(
+      h('p', {}, 'Locking clears the keys from memory. To open the wallet again you enter your PIN or password; your balance and history stay.'),
       lockField.wrap,
       h('div', { class: 'check' }, hide, h('label', { for: 'lock-hide' }, 'Lock as soon as the app is hidden (tab switched, phone locked)')),
+      h('p', { class: 'small muted' }, 'Shorter is safer if others use this device. Locking when hidden is recommended on a phone: someone who picks it up finds the wallet locked.'),
       h('div', { class: 'actions' }, button('Save', async () => {
         await w.saveSettings({ ...w.settings, autoLockMinutes: Number(lockSel.value), lockOnHide: hide.checked });
         ctx.app.reconfigureAutoLock();
@@ -171,9 +218,21 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
       }, 'btn primary')),
     );
   } else {
-    const persist = h('span', {}, 'Checking...');
-    void ctx.env.persisted().then((p) => (persist.textContent = p ? 'The browser keeps this wallet\'s data.' : 'The browser may clear this wallet\'s data when space runs low. Your recovery phrase restores the wallet.'));
-    body.push(rows([['Storage', ctx.env.storageKind]]), h('p', {}, persist), h('p', { class: 'small muted' }, "The app follows your system's light or dark setting."));
+    // 0.12.0: where the wallet is kept and whether the browser promised to keep it, in plain words.
+    const factsBox = h('div', {}, deviceFactsRows(ctx));
+    const again = button('Ask the browser to keep it', async () => {
+      again.disabled = true;
+      await ctx.app.checkStorage();
+      factsBox.replaceChildren(deviceFactsRows(ctx));
+      again.disabled = false;
+      toast(ctx.app.storagePersisted ? 'The browser will keep the wallet\'s data.' : 'The browser did not promise to keep it. Keep your recovery phrase safe.', ctx.app.storagePersisted ? 'ok' : 'warn');
+    }, 'btn small');
+    again.id = 'storage-ask';
+    body.push(
+      factsBox,
+      h('div', { class: 'actions' }, ctx.app.storagePersisted ? null : again, h('button', { type: 'button', class: 'linkish', id: 'storage-explain', onclick: () => ctx.go('storage') }, 'Where is my wallet kept?')),
+      h('p', { class: 'small muted' }, 'Your recovery phrase is the backup that does not depend on this device.'),
+    );
   }
   append(ctx.main, screenHeader(SECTION_TITLES[id], undefined, back), section(id, SECTION_TITLES[id], ...body));
   ctx.main.querySelector(`#sec-${id}-h`)?.classList.add('sr-only');
@@ -316,8 +375,9 @@ export function aboutView(ctx: ViewCtx): void {
 }
 
 /** "87 of 100 free requests left this hour.", or the paused sentence. */
-function budgetText(b: BudgetStatus): string {
-  if (b.nextAt > Date.now() + 2000) return pausedText(b.nextAt);
+export function budgetText(b: BudgetStatus, now = Date.now()): string {
+  if (b.nextAt > now + 2000) return pausedText(b.nextAt);
   const hour = b.windows.find((x) => x.label === 'hour');
-  return hour ? `${hour.remaining} of ${hour.max} free requests left this hour.` : '';
+  // 0.12.0: the allowance stays out of sight until it runs low (a quarter left).
+  return hour && hour.remaining * 4 <= hour.max ? `${hour.remaining} of ${hour.max} free requests left this hour. Refreshes may pause soon.` : '';
 }

@@ -41,6 +41,13 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
   }, { timeout, interval: 10 });
 }
 
+/** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
+async function practise(next: string): Promise<void> {
+  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  (document.getElementById('start-practice') as HTMLButtonElement).click();
+  await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
+}
+
 interface Boot {
   app: App;
   wallet: Wallet;
@@ -80,6 +87,7 @@ async function boot(opts: { store?: MemoryStore; backend: (url: string) => Chain
 
 async function restoreWithPin(): Promise<void> {
   click('Restore from recovery phrase');
+  if (screen() === 'start') await practise('restore');
   const ta = document.querySelector('textarea.phrase-input') as HTMLTextAreaElement;
   ta.value = PHRASE;
   click('Continue');

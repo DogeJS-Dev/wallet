@@ -158,6 +158,20 @@ export function enableMainnet(s: Settings, typed: string): { ok: true; settings:
   return { ok: true, settings: { ...s, mainnetEnabled: true, network: 'mainnet' } };
 }
 
+/**
+ * 0.11.0: the first-run question "Use real Dogecoin or practise first?". Allowed only while this
+ * device holds no wallet of any kind (no vault, no watch-only file, no Ledger account): there is then
+ * no account, no coin and no history that a network switch could hide or mix up, and the person
+ * makes an explicit choice on a screen that says "coins have real value". Once a wallet exists,
+ * switching to mainnet needs the typed MAINNET confirmation as before (enableMainnet).
+ */
+export function chooseStartNetwork(s: Settings, network: WalletNetwork, hasWallet: boolean): { ok: true; settings: Settings } | { ok: false; reason: string } {
+  if (hasWallet) return { ok: false, reason: 'A wallet already exists on this device. Switch networks in More, Network.' };
+  if (network === 'mainnet') return { ok: true, settings: { ...s, mainnetEnabled: true, network: 'mainnet' } };
+  if (network === 'testnet') return { ok: true, settings: useTestnet(s) };
+  return { ok: false, reason: 'Unknown network.' };
+}
+
 /** Switching back to testnet is always allowed; it also turns the mainnet unlock off again. */
 export function useTestnet(s: Settings): Settings {
   return { ...s, network: 'testnet', mainnetEnabled: false };

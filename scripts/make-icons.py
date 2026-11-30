@@ -3,6 +3,8 @@
 
 Original artwork drawn from simple shapes (not the Dogecoin logo, no font). Writes SVG and PNG
 sizes into assets/icons/. Run: python3 scripts/make-icons.py
+To replace the icon with your own artwork: python3 /path/to/dogejs --app wallet SOURCE.png
+(file list in /path/to/dogejs), then node build.mjs.
 """
 import math
 import os
@@ -46,8 +48,13 @@ SVG = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="51
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for n in (32, 180, 192, 512):
+    for n in (32, 192, 512):
         render(n).save(os.path.join(OUT, f'icon-{n}.png'), optimize=True)
+    # 0.11.0: the Apple touch icon is full bleed and opaque (iOS rounds the corners itself and shows
+    # transparent corners as black). For a custom icon use /path/to/dogejs --app wallet.
+    sq = Image.new('RGBA', (180, 180), YELLOW)
+    sq.alpha_composite(render(180))
+    sq.convert('RGB').save(os.path.join(OUT, 'icon-180.png'), optimize=True)
     render(512, maskable=True).save(os.path.join(OUT, 'icon-maskable-512.png'), optimize=True)
     with open(os.path.join(OUT, 'icon.svg'), 'w') as f:
         f.write(SVG)

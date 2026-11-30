@@ -25,7 +25,7 @@ The page about it, with how your keys are stored and how to choose a server: <ht
 ## Screenshots
 
 <table><tr>
-<td align="center" valign="top"><img src="docs/wallet-home.jpg" alt="Balance and activity at a glance." width="200"><br><sub>Balance and activity at a glance.</sub></td>
+<td align="center" valign="top"><img src="docs/wallet-home.png" alt="Balance and activity at a glance." width="200"><br><sub>Balance and activity at a glance.</sub></td>
 <td align="center" valign="top"><img src="docs/wallet-receive.png" alt="Receive with a QR code." width="200"><br><sub>Receive with a QR code.</sub></td>
 <td align="center" valign="top"><img src="docs/wallet-review.png" alt="Check every line before anything is signed." width="200"><br><sub>Check every line before anything is signed.</sub></td>
 <td align="center" valign="top"><img src="docs/wallet-paymany.png" alt="Pay many people at once from a list." width="200"><br><sub>Pay many people at once from a list.</sub></td>
@@ -69,7 +69,7 @@ The full description of every screen, the safety model and the file formats is i
 
 ## Status
 
-Version 0.10.0. The package is private and not published to npm: the app is served as static files. It has had no external security review. It was tested with unit and jsdom tests and in headless Chrome against fake local servers. It has not been used against a real Esplora or electrs-doge server or the real Dogecoin network, on real phones, or with a real Ledger (the hardware support is a beta built to Ledger's published protocol). It starts on the test network; the main network needs a typed confirmation.
+Version 0.12.0. The package is private and not published to npm: the app is served as static files. It has had no external security review. It was tested with unit and jsdom tests and in headless Chrome against fake local servers. It has not been used against a real Esplora or electrs-doge server or the real Dogecoin network, on real phones, or with a real Ledger (the hardware support is a beta built to Ledger's published protocol). It starts on the test network; the main network needs a typed confirmation.
 
 On the main network the wallet can use a free public service (BlockCypher, cross-checked with Blockchair) that you choose with one tap. It is free and public, not run by DogeJS, and limited: the wallet keeps its own request budget so it does not exceed the free limits. That path was built from responses captured from the real services (read endpoints only); no real payment has been sent through it. Your balance and the addresses you look up are visible to the service you pick, as with any server. For real money, use your own server.
 

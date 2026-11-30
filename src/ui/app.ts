@@ -6,15 +6,18 @@
 
 import { AutoLock } from '../lib/autolock.js';
 import { installHint, INSTALL_DISMISSED_KEY, type InstallHint } from '../lib/install.js';
+import { INSTALL_FIRST_SKIPPED_KEY, isAppleMobile, type DeviceFacts } from '../lib/durability.js';
 import type { CommunityServer } from '../lib/community.js';
 import type { KeyValueStore } from '../lib/storage.js';
 import { Store } from '../lib/store.js';
 import type { Snapshot, Wallet } from '../lib/wallet.js';
 import type { PaySession, SigninSession } from './signin-bridge.js';
 import type { ProbeResult } from '../lib/wallet.js';
-import { button, clear, h, icon } from './dom.js';
+import { button, clear, h, icon, toast } from './dom.js';
 import { VIEWS, type Screen } from './views/index.js';
 import { LedgerConnection } from './ledger.js';
+import { CONTRAST_KEY, FIAT_KEY, HIDE_BALANCE_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
+import { RateFeed, type FetchFn } from '../../../../shared/rate.js';
 import type { HidLike } from '@dogejs/ledger';
 
 export interface InstallSupport {
@@ -56,6 +59,16 @@ export interface AppEnv {
   /** 0.6.0: closes this window (a sign-in popup, after it answered). */
   closeWindow?: () => void;
   /**
+   * 0.12.0: runs a signing-and-sending step while holding the browser-wide "dogejs-wallet-send" lock
+   * (Web Locks), so two wallet windows never send at the same moment. Resolves false, without running,
+   * when another window holds it. Without Web Locks it just runs.
+   */
+  sendLock?: (run: () => Promise<unknown>) => Promise<boolean>;
+  /** 0.12.0: whether the page that opened this pop-up is still open (undefined: not a pop-up). */
+  openerOpen?: () => boolean | undefined;
+  /** 0.12.0: brings the site's window to the front after a pop-up answered (best effort). */
+  focusOpener?: () => void;
+  /**
    * 0.7.0: QR scanning. The browser's BarcodeDetector class (undefined where the browser has none;
    * the app adds no QR decoder of its own) and camera access. Tests pass fakes.
    */
@@ -66,6 +79,11 @@ export interface AppEnv {
    * browser has none (only Chrome and Edge on a computer have it). Tests pass a fake.
    */
   hid?: HidLike;
+  /**
+   * 0.11.0: fetch for the optional fiat value (the same keyless CoinGecko rate as the shop). Used only
+   * after the person chose a currency in More, Display. Tests pass a fake or nothing.
+   */
+  fetchRate?: FetchFn;
 }
 
 /** The parts of the browser's BarcodeDetector the app uses. */
@@ -97,11 +115,11 @@ export type View = (ctx: ViewCtx) => void;
 export const SEED_SCREENS: ReadonlySet<Screen> = new Set(['seed', 'quiz', 'restore']);
 
 /** Screens that show the bottom navigation, and the tab each one belongs to. */
-const TAB_OF: Partial<Record<Screen, string>> = { home: 'home', tx: 'home', verify: 'home', receive: 'receive', send: 'send', paymany: 'send', settings: 'settings', sign: 'settings', txfile: 'settings', xpub: 'settings', about: 'settings', lock: 'settings', endpoint: 'settings', mainnet: 'settings', wipe: 'settings', backup: 'settings', hardware: 'settings', ledgercheck: 'settings' };
+const TAB_OF: Partial<Record<Screen, string>> = { storage: 'settings', home: 'home', tx: 'home', verify: 'home', receive: 'receive', send: 'send', paymany: 'send', settings: 'settings', sign: 'settings', txfile: 'settings', xpub: 'settings', about: 'settings', lock: 'settings', endpoint: 'settings', mainnet: 'settings', wipe: 'settings', backup: 'settings', hardware: 'settings', ledgercheck: 'settings' };
 const TAB_SCREENS: ReadonlySet<Screen> = new Set(Object.keys(TAB_OF) as Screen[]);
 
 /** Screens reachable without an open wallet. */
-const OPEN_SCREENS: ReadonlySet<Screen> = new Set(['welcome', 'restore', 'passphrase', 'pin', 'unlock', 'about', 'wipe', 'watch', 'mainnet', 'verify', 'signin', 'payreq', 'hardware', 'ledgercheck']);
+const OPEN_SCREENS: ReadonlySet<Screen> = new Set(['storage', 'welcome', 'start', 'restore', 'passphrase', 'pin', 'unlock', 'about', 'wipe', 'watch', 'mainnet', 'verify', 'signin', 'payreq', 'hardware', 'ledgercheck']);
 
 export class App {
   readonly wallet: Wallet;
@@ -118,6 +136,20 @@ export class App {
   readonly probeCache = new Map<string, { at: number; result: ProbeResult }>();
   /** 0.7.0: a payment link to open after unlock (from a web+dogecoin: link, see main.ts). */
   pendingLink: string | undefined;
+  /**
+   * 0.11.0: the person chose "Real Dogecoin" on the first-run question; once the wallet is open, Home
+   * connects the free public service once by itself (the question's screen says it does).
+   */
+  autoFree = false;
+  /** 0.11.0: amounts on Home shown as dots ("Hide balance", remembered on this device). */
+  hideBalance = false;
+  /** 0.11.0: the fiat currency chosen in More, Display; undefined = off (no rate is ever asked for). */
+  fiat: FiatCurrency | undefined;
+  /** 0.12.0: what the browser said about keeping this site's storage (undefined: not asked or unknown). */
+  storagePersisted: boolean | undefined;
+  /** 0.12.0: "Continue in the browser" was chosen on the install-first card (remembered on this device). */
+  installFirstSkipped = false;
+  #rates: RateFeed | undefined;
   #main: HTMLElement;
   #status: HTMLElement;
   #leave: (() => void)[] = [];
@@ -152,6 +184,15 @@ export class App {
     wallet.subscribe((snap) => this.#renderHealth(snap));
     for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) doc.addEventListener(ev, () => this.#autolock.activity(), { passive: true });
     doc.addEventListener('visibilitychange', () => this.#autolock.visibility(doc.visibilityState === 'hidden'));
+    // 0.12.0: while typing on a touch screen the on-screen keyboard is up: the bottom tabs step aside so
+    // they never cover the field or the button under it (CSS: body.typing).
+    const typing = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      const on = e.type === 'focusin' && !!t && ((t.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file'].includes((t as HTMLInputElement).type)) || t.tagName === 'TEXTAREA');
+      doc.body.classList.toggle('typing', on);
+    };
+    doc.addEventListener('focusin', typing);
+    doc.addEventListener('focusout', typing);
     doc.getElementById('lock-btn')?.addEventListener('click', () => {
       this.lastLockReason = undefined;
       this.wallet.lock();
@@ -165,6 +206,15 @@ export class App {
 
   async start(): Promise<void> {
     this.#installDismissed = (await this.env.uiStore?.get(INSTALL_DISMISSED_KEY)) === '1';
+    this.hideBalance = (await this.env.uiStore?.get(HIDE_BALANCE_KEY)) === '1';
+    this.fiat = readFiat(await this.env.uiStore?.get(FIAT_KEY));
+    this.installFirstSkipped = (await this.env.uiStore?.get(INSTALL_FIRST_SKIPPED_KEY)) === '1';
+    this.textLarge = (await this.env.uiStore?.get(TEXT_LARGE_KEY)) === '1';
+    this.contrastMore = (await this.env.uiStore?.get(CONTRAST_KEY)) === '1';
+    this.applyDisplay();
+    // 0.12.0: with a wallet on this device, ask the browser again to keep its storage (Chrome and Safari
+    // decide silently and may say yes later, e.g. once installed). Waits at most half a second.
+    if (this.wallet.hasVault || this.wallet.hasWatchOnly) await this.checkStorage(500);
     this.#renderChrome();
     if (this.wallet.hasWatchOnly && !this.wallet.hasVault) {
       try {
@@ -250,6 +300,116 @@ export class App {
     if (screen === 'unlock') this.go('unlock');
   }
 
+  /** 0.12.0: the payment request being shown on Receive (memory only), for "Check if paid". */
+  request: { address: string; since: number } | undefined;
+
+  /** 0.12.0: see AppEnv.sendLock. Never throws; resolves whether `run` ran. */
+  async sendExclusive(run: () => Promise<unknown>): Promise<boolean> {
+    const lock = this.env.sendLock;
+    const safe = () => run().catch(() => undefined);
+    if (!lock) {
+      await safe();
+      return true;
+    }
+    try {
+      return await lock(safe);
+    } catch {
+      return false;
+    }
+  }
+
+  /** 0.12.0: confirm a payment under the send lock; when another window is sending, says so and calls onBusy. */
+  confirmSend(confirm: () => Promise<unknown>, onBusy?: () => void): void {
+    void this.sendExclusive(confirm).then((ran) => {
+      if (ran) return;
+      toast('Another wallet window is sending a payment right now. Nothing was sent from here. Try again in a moment.', 'warn');
+      onBusy?.();
+    });
+  }
+
+  /** 0.12.0: another window of this wallet (not a site's pop-up) is open in this browser. */
+  otherWindows = 0;
+
+  renderTabWarning(): void {
+    const el = this.doc.getElementById('tabwarn');
+    if (!el) return;
+    const show = this.otherWindows > 0 && !this.signin && !this.pay;
+    el.hidden = !show;
+    el.textContent = show ? 'The wallet is also open in another tab or window. Use one at a time; a payment can only be sent from one window at once.' : '';
+  }
+
+  /** 0.12.0: Display options (More, Display): larger text, stronger contrast. */
+  textLarge = false;
+  contrastMore = false;
+
+  applyDisplay(): void {
+    const root = this.doc.documentElement;
+    root.classList.toggle('text-large', this.textLarge);
+    root.classList.toggle('contrast-more', this.contrastMore);
+  }
+
+  async setDisplayOptions(o: { textLarge: boolean; contrastMore: boolean }): Promise<void> {
+    this.textLarge = o.textLarge;
+    this.contrastMore = o.contrastMore;
+    for (const [k, on] of [[TEXT_LARGE_KEY, o.textLarge], [CONTRAST_KEY, o.contrastMore]] as const) {
+      if (on) await this.env.uiStore?.set(k, '1');
+      else await this.env.uiStore?.delete(k);
+    }
+    this.applyDisplay();
+  }
+
+  /** 0.12.0: asks for persistent storage and records the answer. Resolves within `waitMs` either way. */
+  async checkStorage(waitMs = 3000): Promise<boolean | undefined> {
+    const ask = this.env.persisted().then((p) => (this.storagePersisted = p)).catch(() => undefined);
+    await Promise.race([ask, new Promise((r) => setTimeout(r, waitMs))]);
+    return this.storagePersisted;
+  }
+
+  /** 0.12.0: the facts the storage advice rests on (lib/durability.ts). */
+  device(): DeviceFacts {
+    const i = this.env.install;
+    return { apple: i ? isAppleMobile(i.userAgent, i.platform, i.maxTouchPoints) : false, standalone: i?.standalone ?? false, persisted: this.storagePersisted };
+  }
+
+  async skipInstallFirst(): Promise<void> {
+    this.installFirstSkipped = true;
+    await this.env.uiStore?.set(INSTALL_FIRST_SKIPPED_KEY, '1');
+  }
+
+  /** 0.11.0: "Hide balance" on Home, remembered on this device. */
+  async setHideBalance(on: boolean): Promise<void> {
+    this.hideBalance = on;
+    if (on) await this.env.uiStore?.set(HIDE_BALANCE_KEY, '1');
+    else await this.env.uiStore?.delete(HIDE_BALANCE_KEY);
+  }
+
+  /** 0.11.0: the fiat currency for the value line, or undefined to turn it off. */
+  async setFiat(cur: FiatCurrency | undefined): Promise<void> {
+    this.fiat = cur;
+    if (cur) await this.env.uiStore?.set(FIAT_KEY, cur);
+    else await this.env.uiStore?.delete(FIAT_KEY);
+  }
+
+  /** 0.11.0: the current quote for the chosen currency (undefined while off or not loaded). */
+  fiatQuote(): RateQuote | undefined {
+    return this.fiat ? this.#rates?.get(this.fiat) : undefined;
+  }
+
+  /**
+   * 0.11.0: asks the rate source at most once a minute, only while a currency is chosen. Resolves to
+   * whether a quote is held. Never throws.
+   */
+  async refreshRate(): Promise<boolean> {
+    if (!this.fiat || !this.env.fetchRate) return false;
+    this.#rates ??= new RateFeed(this.env.fetchRate);
+    try {
+      await this.#rates.refresh();
+    } catch {
+      /* the value line just stays away */
+    }
+    return this.fiatQuote() !== undefined;
+  }
+
   reconfigureAutoLock(): void {
     const s = this.wallet.settings;
     this.#autolock.configure(s.autoLockMinutes * 60_000, s.lockOnHide);
@@ -257,6 +417,7 @@ export class App {
 
   #onLocked(): void {
     this.#autolock.stop();
+    this.request = undefined;
     void this.ledger.close();
     this.state.set({ locked: true });
     this.#renderChrome();
@@ -271,6 +432,9 @@ export class App {
       badge.textContent = s.network === 'mainnet' ? 'Mainnet' : 'Testnet';
       badge.className = `net ${s.network}`;
       badge.setAttribute('aria-label', s.network === 'mainnet' ? 'Network: Dogecoin mainnet' : 'Network: Dogecoin testnet');
+      // 0.11.0: no network word on the first screens, before the person chose real or practice coins.
+      const first = ['welcome', 'start', 'storage'].includes(this.state.get().screen) && !this.wallet.hasVault && !this.wallet.hasWatchOnly;
+      badge.hidden = first;
     }
     const watch = this.doc.getElementById('watch-badge');
     if (watch) watch.hidden = !this.wallet.watchOnly;

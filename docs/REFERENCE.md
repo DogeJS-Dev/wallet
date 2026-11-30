@@ -48,24 +48,30 @@ ready.
 
 There is no programming interface: the package is the app. What it does, screen by screen:
 
-- **Set up**: create a wallet by choosing a 6-digit PIN (or a password), or restore one from a
-  12 to 24-word recovery phrase, or set up watch-only from a file. A **Back up your wallet** card on
+- **Set up**: one plain question first, "Use real Dogecoin or practise first?" (0.11.0); then create a
+  wallet by choosing a 6-digit PIN (or a password), or restore one from a 12 to 24-word recovery
+  phrase, or set up watch-only from a file. "Real Dogecoin" connects the free public service by itself. A **Back up your wallet** card on
   Home leads to the recovery phrase (Print, Save a copy) and a 4-word check. On mainnet, no receive
   address is shown before the backup.
-- **Home**: balance, Receive and Send, activity with plain states (Pending, n of 6 confirmations,
-  Reorganized, Dropped) and a confirmation-check badge, payments in progress, and a transaction
-  detail view. Without a server, a "Connect a server" card with the community servers.
-- **Receive**: QR code, address, Copy, an optional amount, new address, Share.
-- **Send**: recipient (paste, scan a QR code with the browser's `BarcodeDetector`, or paste a
-  payment link), amount (Max, take the fee from the amount), a review of every line with the second
-  fee check, then one broadcast; the payment is followed to 6 confirmations.
+- **Home**: balance (with "Hide balance" and, if you choose a currency, its value), Receive and Send,
+  activity grouped by day with search, filters (All, Received, Sent) and "Download activity (CSV)",
+  plain states (Pending, n of 6 confirmations, Reorganized, Dropped) and a confirmation-check badge,
+  payments in progress, and a transaction detail view. Without a server, a "Connect a server" card with the community servers.
+- **Receive**: QR code (tap for a full-screen code), address, Copy (the button says "Copied"), an
+  optional amount and note for the payer, "Share request", "Check if paid", new address.
+- **Send**: recipient (paste, scan a QR code with the browser's `BarcodeDetector`, paste a
+  payment link, or tap someone under "Paid before"), amount (Send all, take the fee from the amount,
+  the value in your currency if chosen), a review that reads as one sentence above every line, with
+  the second fee check, then one broadcast; the payment is followed to 6 confirmations.
 - **Pay many**: up to 500 payments in one transaction from pasted rows or a CSV file (the CLI's
   format), with a receipt.
 - **Pop-ups for sites**: a payment request from `<doge-pay>` and a sign-in request from
   `<doge-signin>` open the wallet in a small window with its own approval sheet.
 - **More**: Pay many, Sign a message, Transaction file, Watch-only export; Network (testnet or
   mainnet behind a typed confirmation), Servers, Confirmation checks, PIN and password, Auto-lock,
-  This device, Hardware wallet (beta); About; Remove this wallet.
+  Display (hide balance, value in USD/CAD/EUR/GBP/AUD, off by default, larger text, stronger contrast), This device (where the wallet is kept and whether the browser protects it), Hardware wallet (beta); About; Remove this wallet.
+- **Where is my wallet kept?**: a plain explainer (Welcome, More, This device); "Install the wallet first"
+  leads the first run in an iPhone or iPad browser tab.
 
 Layout: `src/lib/` wallet logic (no DOM; `src/lib/verify/` confirmation checks), `src/worker/` the
 verification worker, `src/ui/` the app shell and one module per screen, `src/static/` the HTML
@@ -79,6 +85,117 @@ Words used everywhere in the app: **recovery phrase** (the 24 words), **PIN** (6
 **Pay many**.
 
 ## Features in detail
+
+### Durability and daily use (0.12.0)
+
+**Where a wallet lives, and what protects it** (the facts the screens rest on; sources below):
+
+- The wallet is kept only on this device, in this browser's storage for this site (IndexedDB, else
+  localStorage), encrypted with the PIN or password (unchanged vault). There is no account and no copy
+  on a server. The recovery phrase on paper is the backup that does not depend on the device.
+- Browsers keep site data "best effort": it can be cleared when the device runs low on space, and by the
+  person ("Clear history and website data", "Clear site data"). `navigator.storage.persist()` asks the
+  browser to keep it; Chrome and Safari decide by themselves without a prompt (Chrome looks at
+  engagement, installation, bookmarks and notification permission; Safari at heuristics such as being a
+  Home Screen web app); Firefox asks the person. Persistent data is only deleted when the person removes
+  it. Sources: MDN "Storage quotas and eviction criteria"; web.dev "Persistent storage"; WebKit blog
+  "Updates to Storage Policy" (Safari 17, iOS 17).
+- Safari deletes all script-written storage of a site (IndexedDB, localStorage, service worker) after
+  seven days of Safari use without interaction on that site, when tracking prevention is on. Home Screen
+  web apps "have their own counter of days of use" (WebKit blog "Full Third-Party Cookie Blocking and
+  More", 2020, with its clarification).
+- On iPhone and iPad a Home Screen web app does not share storage with Safari ("Home Screen apps are
+  created as isolated entities without shared state with the browser", WebKit bug 181849, 2022): a
+  wallet made in a Safari tab is not in the installed app. Not verified on a device here: whether
+  removing the Home Screen icon deletes the app's data, and whether iOS 17+ copies anything across at
+  install (cookies at most; this wallet uses none).
+- Quotas (MDN, WebKit): about 60% of the disk per origin in Chrome and Safari; Firefox 10% (best effort).
+  The wallet stores a few kilobytes.
+
+What 0.12.0 does with this, without weakening anything and without any new way to export keys:
+
+- With a wallet on the device, every start asks again for persistent storage (silent in Chrome and
+  Safari). **More, This device** says where the wallet is kept, whether the browser promised to keep it
+  ("Protected" / "Not protected"), whether it runs installed, and offers "Ask the browser to keep it".
+- **"Install the wallet first"** leads the first run in an iPhone/iPad browser tab with no wallet (not
+  in a site's pop-up), with one line on why; "Continue in the browser" skips it (`ui:install-first-skipped`).
+  In the installed app with no wallet, Welcome says a wallet made in Safari stays there and can be
+  restored here with the recovery phrase.
+- **The backup cannot be missed** on mainnet while it is not done and the storage is not protected (or
+  the wallet runs in an iPhone/iPad tab): the card turns red, says "this device has the only copy", and
+  is the one main action (Send is not yellow while it shows). Receiving still waits for the backup.
+- **Where is my wallet kept?**: a calm explainer screen (what protects it, can the browser delete it, why
+  install, what if I lose my phone).
+
+Everyday use:
+
+- **The last balance right after unlocking**: when the wallet locks, the balance and history the page
+  last saw stay in memory (never written to storage) and show at once after the same account is
+  unlocked, marked "As of 10:42 · updating…", until the refresh replaces them. They cannot be used to
+  send (`sendBlocker` still says NOT_LOADED; no coins are known until the refresh). Removing the wallet
+  forgets them; another account never sees them.
+- **Pull to refresh** on Home (touch). Automatic refresh every minute, backing off to 2, 4, 8 and at most
+  15 minutes after failures, waiting for the free service's pause to end, and refreshing at once when
+  the browser comes back online or the app comes back to the front.
+- **Free-service allowance**: out of sight until a quarter or less of the hour is left, or paused.
+- **Receive**: a note for the payer (BIP21 `message`, cleaned, at most 60 characters) in the QR code and
+  link; "Share request" ("Please pay 25 DOGE for Lunch: dogecoin:…"); **Check if paid** on demand (one
+  refresh, then the wallet's own history: a payment of at least the amount to that address since the
+  request). The request is kept in memory only.
+- **Send**: with a currency chosen, type the amount in DOGE or in that currency (DOGE | USD); the typed
+  value is converted, rounded down to 0.01 DOGE, and the DOGE amount is shown and reviewed. Payments are
+  always in DOGE.
+- **Payment progress**: Signed on this device, Accepted by the network, In a block (n confirmations),
+  Settled at 6, on the done screen and the transaction screen. Transaction screen: the recipient address
+  in groups of four, a readable date, **Share receipt** (share sheet or copy) and **Print** (a
+  print-only receipt). A receipt holds only public chain data: amounts, fee, recipient address, date,
+  confirmations, transaction id (tested: no recovery words, keys, xpub or balance).
+- **Lock screen**: "Wrong PIN. 4 tries left." from the first miss. Auto-lock choices explained.
+- **Display**: larger text and stronger contrast (also when the system asks for more contrast).
+- **Site pop-ups**: "about $3.40 with the fee" under the amount when you chose a currency; after a
+  payment or sign-in the site's window is brought forward as the pop-up closes; if the site's page was
+  closed, Pay refuses (nothing signed) and a payment already sent keeps the window open with its id.
+- **Reliability**: one payment at a time across wallet windows (Web Locks `dogejs-wallet-send` around
+  signing and broadcasting; the other window says so and sends nothing); a line when the wallet is also
+  open in another tab (`BroadcastChannel`, no data in the messages); the update prompt never appears
+  during a payment, a site's request, the backup or a PIN change: it waits until that screen is left.
+
+### Everyday use (0.11.0)
+
+- **"Use real Dogecoin or practise first?"** is asked once, after "Create a new wallet" or "Restore
+  from recovery phrase", while the device holds no wallet of any kind, the wallet is still on the test
+  network and the window is not a site's pop-up. "Real Dogecoin" sets mainnet exactly as the typed
+  confirmation does (`chooseStartNetwork`, the same settings record) and, once the wallet is open,
+  connects the free public service once by the same path as its "Use this" button (network check,
+  latest block, then saved; the screen says it does). "Practise first" keeps the test network. Why the
+  safety is the same: the typed MAINNET word protects an existing wallet from a switch that would hide
+  its coins and history or mix networks up; before any wallet exists there is nothing to hide or mix,
+  and the choice is explicit on a screen that says the coins have real value. Once a wallet exists the
+  switch still needs the typed word. Every mainnet rule is unchanged (backup before an address is shown,
+  PIN or password again where it was asked before).
+- **Hide balance** (the eye on the balance card, or More, Display) shows dots instead of the balance and
+  the activity amounts; remembered on this device (`ui:hide-balance`).
+- **Value in a currency** (More, Display): off by default; while off the rate source is never asked.
+  When on: "about $26.40" under the balance, under the amount on Send and in the review sentence, from
+  CoinGecko's keyless price API (the same source and parser as the DogeJS shop, `shared/rate.ts`), at
+  most once a minute, integer maths only. Payments are always in DOGE. Stored as `ui:fiat`.
+- **Activity**: grouped by day (Today, Yesterday, Nov 27), a search over amounts, addresses and
+  transaction ids, filters All / Received / Sent (from 4 entries on), and **Download activity (CSV)**
+  (`date,type,amount_doge,fee_doge,status,confirmations,to,txid`, ISO 8601 UTC, formula cells
+  neutralised). With the free service one line explains "Reported".
+- **Send**: **Paid before** lists up to 4 addresses this wallet paid (single payments, newest first),
+  read from its own history. **No address book is stored**: labels next to addresses are personal data,
+  and storing them would need either a change of the encrypted vault's format (not done) or a second
+  store in the clear (a privacy leak if the device is copied); the history is chain data the wallet has
+  anyway. "Max" is now **Send all**. The review starts with one sentence ("You are sending 40.00 DOGE to
+  DFRdNu…jWex. The network fee is 0.00226 DOGE, so 40.00226 DOGE leaves your wallet.").
+- **Receive**: "Offline" only when the browser is offline or the last refresh failed (it was shown while
+  the balance was loading); "Copied" on the button; tap the code for a full-screen code.
+- **Free service paused**: shown as a calm line ("... Your coins are safe and receiving still works."),
+  not as an error.
+- **Update prompt**: plain words first; the build hashes are under "Check the build".
+- **iPhone**: no zoom when a field gets focus (16 px text on touch screens), `100dvh`, safe-area padding
+  at the sides and top.
 
 ### Pay many (0.9.0)
 
@@ -378,8 +495,9 @@ default (1 to 60, configurable) and as soon as the page is hidden (configurable)
 growing delay in the page (password vaults, unchanged), which does not slow an offline attacker
 with a copy of the data. PIN vaults use the stored attempt limiter instead (above).
 
-Storage is IndexedDB (localStorage as a fallback). The app asks for persistent storage. Browsers can
-still clear site data: your paper is the backup. Stored in the clear: settings, the next unused
+Storage is IndexedDB (localStorage as a fallback). The app asks for persistent storage (at creation and,
+0.12.0, at every start with a wallet) and shows the answer in More, This device. Browsers can still clear
+site data (see "Durability and daily use"): your paper is the backup. Stored in the clear: settings, the next unused
 address indexes, and signed transactions of pending payments (public once broadcast).
 
 ### 5. Web-specific risks
@@ -397,7 +515,9 @@ anything in between could serve code that steals the phrase. Mitigations:
   second policy, as before). 0.10.0: on mainnet the list also has the two fixed origins of the free
   public service, `https://api.blockcypher.com` and `https://api.blockchair.com` (both, because it reads
   from both), so its card can be probed after a reload; when the free service is your server they are
-  your endpoint origins. Nothing else is added, and the build-time policy is unchanged. Policies can only be tightened, so changing endpoints
+  your endpoint origins. 0.11.0: while a currency is chosen in More, Display (off by default), the list
+  also has `https://api.coingecko.com` (the rate source); choosing one reloads the app. Nothing else is
+  added, and the build-time policy is unchanged. Policies can only be tightened, so changing endpoints
   in Settings reloads the app. `frame-ancestors` cannot be set by a meta tag; the app refuses to run
   inside a frame instead. `<meta name="referrer" content="no-referrer">`.
 - **Subresource Integrity** (sha384) on the app's own script and stylesheet, which have content-hashed
@@ -633,23 +753,31 @@ npm test            # vitest (unit tests and jsdom tests of the real app)
 npm run typecheck
 npm run build       # production build (WALLET_OUT to choose the folder)
 WALLET_OUT=/tmp/wallet-test/wallet/app node build.mjs --test-rules regtest-for-testnet   # TEST build, never publish
-python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 8930-8939, WALLET_E2E_PORT to move them)
-python3 e2e/public_e2e.py  # 0.10.0: the free public service against a FAKE BlockCypher/Blockchair (ports 8981, 8984)
+python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9181-9189, WALLET_E2E_PORT to move them)
+python3 e2e/public_e2e.py  # 0.10.0: the free public service against a FAKE BlockCypher/Blockchair (ports 8981, 8984; WALLET_PUBLIC_E2E_PORT to move them)
 python3 scripts/make-icons.py   # regenerates the plain "D" PWA icon
 ```
+
+**Replacing the app icon** (0.11.0): the icons are source files in `assets/icons/`, listed with their
+sizes and uses in `/path/to/dogejs`. (1) `python3 /path/to/dogejs
+--app wallet NEW-ICON.png` (square, 1024 px; or an SVG) rewrites them in place under the same names;
+(2) `node build.mjs` copies them into `site/wallet/app/icons/` and updates SHA256SUMS, build-info.json,
+the build hash and sw.js (installed copies are offered the update); (3) `sha256sum -c SHA256SUMS` in
+`site/wallet/app`, and a second build gives the same hash. Never copy icons into `site/wallet/app/` by
+hand. `icon-180.png` (Apple) is opaque and full bleed; `coin-96/128.png` are the in-app coin mark.
 
 A test build checks testnet block headers against regtest proof-of-work rules so a fake server can
 mine a real chain; the build refuses to write it into the site folder and marks it everywhere.
 
 ## Status
 
-Version 0.10.0, not published to npm (the package is private: the app is served as static files).
+Version 0.12.0, not published to npm (the package is private: the app is served as static files).
 Not audited. Tested with unit and jsdom tests and in headless Chrome against fake local servers;
 it has not been used against a real Esplora or electrs-doge server or the real Dogecoin network
 (the free public service was built from responses captured from BlockCypher and Blockchair, read
 endpoints only; no real payment has been sent through it),
 on real phones, or with a real Ledger (the hardware wallet support is a beta built to Ledger's
-published protocol). It starts on the test network; mainnet needs a typed confirmation.
+published protocol). It asks first whether to use real Dogecoin or practise on the test network; switching an existing wallet to mainnet needs a typed confirmation.
 
 ## Licence
 

@@ -17,6 +17,7 @@ import { append, button, h, icon, rows, stateBox } from '../dom.js';
 import { secretPrompt } from './onboarding.js';
 import { bigAmount, doge } from './main.js';
 import { APPROVE_DELAY_MS } from './signin.js';
+import { fiatText } from '../../lib/display.js';
 
 const CLOSE_AFTER_MS = 1600;
 
@@ -24,7 +25,12 @@ export function payreqView(ctx: ViewCtx): void {
   const s = ctx.app.pay;
   const w = ctx.wallet;
   if (!s) return ctx.go(w.unlocked ? 'home' : w.hasVault || w.hasWatchOnly ? 'unlock' : 'welcome');
-  const close = (): void => ctx.env.closeWindow?.();
+  // 0.12.0: back to the site: bring its window forward, then close this one.
+  const close = (): void => {
+    ctx.env.focusOpener?.();
+    ctx.env.closeWindow?.();
+  };
+  const siteGone = (): boolean => ctx.env.openerOpen?.() === false;
   const host = s.request?.host ?? s.refusal?.host ?? s.refusal?.origin ?? 'A site';
   const head = (title: string, sub: string): HTMLElement =>
     h('div', { class: 'signin-head pay-head' }, h('p', { class: 'eyebrow' }, 'Payment request'), h('h1', { class: 'signin-site' }, title), h('p', { class: 'signin-wants' }, sub));
@@ -109,7 +115,12 @@ export function payreqView(ctx: ViewCtx): void {
         return loading('Signed and checked. Sending it through your server...');
       case 'sent':
         s.paid(st.txid);
-        return final('ok', 'Payment sent', `${doge(req.amount)} to ${req.host}. You can close this window.`);
+        // 0.12.0: the site's page was closed meanwhile: it was not told, so keep the window and the id.
+        if (siteGone()) {
+          final('ok', 'Payment sent', `${doge(req.amount)} to ${req.host}. The site's page was closed, so it was not told. Keep this transaction id: ${st.txid}`, false);
+          return;
+        }
+        return final('ok', 'Payment sent', `${doge(req.amount)} to ${req.host}. Taking you back to the site.`);
       case 'unknown':
         ctx.main.replaceChildren(box);
         box.replaceChildren(
@@ -152,9 +163,16 @@ export function payreqView(ctx: ViewCtx): void {
     const status = h('p', { class: 'form-status', role: 'status' });
     const payBtn = button('Pay', () => {
       if (!r.feeCheck.ok) return;
+      // 0.12.0: never pay a site whose page is gone (nobody is there to receive the answer).
+      if (siteGone()) {
+        flow?.cancel();
+        s.reject();
+        final('cancel', 'The site was closed', 'The page that asked for this payment was closed, so nothing was paid. Go back to the site and start again.', false);
+        return;
+      }
       if (mainnet) return askSecret();
       payBtn.disabled = true;
-      void flow?.confirm();
+      if (flow) ctx.app.confirmSend(() => flow!.confirm(), () => (payBtn.disabled = false));
     }, 'btn primary big');
     const cancel = cancelBtn();
     payBtn.disabled = true;
@@ -169,12 +187,21 @@ export function payreqView(ctx: ViewCtx): void {
     const askSecret = (): void => {
       const prompt = secretPrompt(ctx, w.lockMethod === 'pin' ? 'Enter your PIN to pay' : 'Enter your password to pay', 'Pay', async (secret) => {
         await w.verifyLock(secret);
-        void flow?.confirm();
+        if (flow) ctx.app.confirmSend(() => flow!.confirm());
         return true;
       }, status);
       actions.replaceChildren(prompt, cancelBtn());
       (prompt.querySelector('input') as HTMLInputElement | null)?.focus();
     };
+    // 0.12.0: the value in the person's chosen currency (More, Display), when one is chosen. Display only.
+    const fiatBox = h('p', { class: 'pay-fiat', id: 'pay-fiat', hidden: true });
+    const drawFiat = () => {
+      const t = fiatText(r.total, ctx.app.fiatQuote());
+      fiatBox.textContent = t ? `about ${t} with the fee` : '';
+      fiatBox.hidden = !t;
+    };
+    drawFiat();
+    if (ctx.app.fiat) void ctx.app.refreshRate().then(drawFiat);
     const addr = h('p', { class: 'pay-addr mono', 'aria-label': r.recipient }, ...groupAddress(r.recipient).map((g) => h('span', { class: 'g' }, g)));
     ctx.main.replaceChildren(box);
     box.replaceChildren(
@@ -183,7 +210,7 @@ export function payreqView(ctx: ViewCtx): void {
       h(
         'div',
         { class: 'card sheet pay-sheet' },
-        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, 'Amount'), bigAmount(r.recipientGets, 'pay-amount'), req.label ? h('p', { class: 'pay-label' }, req.label) : null),
+        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, 'Amount'), bigAmount(r.recipientGets, 'pay-amount'), fiatBox, req.label ? h('p', { class: 'pay-label' }, req.label) : null),
         h('p', { class: 'label' }, 'To'),
         addr,
         r.toSelf ? h('p', { class: 'small muted' }, 'This address belongs to this wallet. You only pay the fee.') : null,

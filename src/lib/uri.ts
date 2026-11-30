@@ -4,9 +4,23 @@ import { formatDoge, parseDoge } from '@dogejs/core';
 import qrcode from 'qrcode-generator';
 
 /** `dogecoin:ADDRESS` with an optional `amount` (canonical DOGE decimal). */
-export function paymentUri(address: string, amountKoinu?: bigint): string {
-  if (amountKoinu === undefined || amountKoinu <= 0n) return `dogecoin:${address}`;
-  return `dogecoin:${address}?amount=${encodeURIComponent(formatDoge(amountKoinu))}`;
+export function paymentUri(address: string, amountKoinu?: bigint, message?: string): string {
+  const q: string[] = [];
+  if (amountKoinu !== undefined && amountKoinu > 0n) q.push(`amount=${encodeURIComponent(formatDoge(amountKoinu))}`);
+  // 0.12.0: an optional note for the payer (BIP21 "message"), cleaned like an incoming one.
+  const m = message === undefined ? '' : cleanParam(message).slice(0, REQUEST_NOTE_MAX);
+  if (m) q.push(`message=${encodeURIComponent(m)}`);
+  return q.length ? `dogecoin:${address}?${q.join('&')}` : `dogecoin:${address}`;
+}
+
+/** 0.12.0: longest note on a payment request (keeps the QR code easy to scan). */
+export const REQUEST_NOTE_MAX = 60;
+
+/** 0.12.0: the text shared with a payment request ("Please pay 25 DOGE for Lunch: dogecoin:…"). */
+export function requestShareText(uri: string, amountKoinu?: bigint, note?: string): string {
+  const n = note ? cleanParam(note).slice(0, REQUEST_NOTE_MAX) : '';
+  const what = amountKoinu !== undefined && amountKoinu > 0n ? `Please pay ${formatDoge(amountKoinu)} DOGE` : 'Please pay me in Dogecoin';
+  return `${what}${n ? ` for ${n}` : ''}: ${uri}`;
 }
 
 /** Parses an optional amount field for the receive screen. Empty means "no amount". */

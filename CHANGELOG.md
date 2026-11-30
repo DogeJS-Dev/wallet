@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.12.0
+
+Durability and everyday-use round. Unchanged: cryptography, the vault and every existing storage format,
+the request protocols, every safety check (fee guards, `requirePrevTx`, wrong-network refusal,
+servers-disagree block, pre-broadcast re-verification, PIN limiter and KDF cost, auto-lock, typed MAINNET
+for switching an existing wallet, backup before an address on mainnet, the PIN/password re-ask on
+mainnet payment sheets), the build-time CSP, SRI, service-worker pinning and update model, the
+verification worker. No new way to export keys; no new stored personal data.
+
+- **Where the wallet is kept**: persistent storage asked again at every start with a wallet; More, This
+  device says where it is kept, "Protected" or "Not protected", installed or not, with "Ask the browser to
+  keep it"; a "Where is my wallet kept?" explainer (Welcome, More); "Install the wallet first" leads the
+  first run in an iPhone/iPad browser tab (skippable, `ui:install-first-skipped`); the installed app with
+  no wallet says a wallet made in Safari stays there and can be restored; on mainnet the unfinished
+  backup becomes an urgent red card (the one main action) while storage is not protected or the wallet
+  runs in an iPhone/iPad tab. New `src/lib/durability.ts`, `src/ui/views/storage.ts`.
+- **After unlocking**: the balance and history last seen by this page show at once, "As of 10:42 ·
+  updating…", from memory only (`Snapshot.asOf`); never usable to send; forgotten on removal.
+- **Home**: pull to refresh; automatic refresh backs off after failures (2, 4, 8, at most 15 minutes) and
+  waits for the free service's pause; refresh on coming back online or to the front.
+- **Free service allowance** shown only when a quarter or less is left (or paused).
+- **Receive**: note for the payer (BIP21 `message`), "Share request", "Check if paid" (on demand).
+- **Send**: amount in DOGE or in the chosen currency (converted, rounded down to 0.01 DOGE; reviewed in
+  DOGE). Payment progress (signed, accepted, in a block, settled) on the done and transaction screens.
+- **Transaction screen**: grouped recipient address, readable date, Share receipt / Print (public chain
+  data only; new `src/lib/receipt.ts`).
+- **Pop-ups**: value in the chosen currency on the pay sheet; the site's window is brought forward after
+  an answer; Pay refuses when the site's page was closed; a payment sent while it closed keeps the window
+  open with its id.
+- **One sender at a time** (Web Locks `dogejs-wallet-send`) and a line when the wallet is open in another
+  tab (`BroadcastChannel`).
+- **Update prompt** waits while a payment, a site's request, the backup or a PIN change is on screen.
+- **Lock**: "Wrong PIN. 4 tries left." from the first miss; Auto-lock choices explained.
+- **Display**: larger text, stronger contrast (and `prefers-contrast: more`).
+- Tests: 401 -> 427 (new `test/ui-ab.test.ts` (22); `ui-payreq` +4; changed: `ui-polish` wrong-PIN
+  wording, `ui-public` the allowance line is hidden while plenty is left). e2e: versions, ports 9231-9239,
+  upgrade from the built 0.11.0; the after-print storage check looks for neighbouring phrase words (single
+  words gave false alarms inside base64 and on the JSON key "network").
+
+## 0.11.0
+
+Everyday-use round. Unchanged: cryptography, the vault and every existing storage format, the request
+protocols, every safety check (fee guards, `requirePrevTx`, wrong-network refusal, servers-disagree block,
+pre-broadcast re-verification, PIN limiter, auto-lock, backup before an address on mainnet), the
+build-time CSP (byte for byte), SRI, service-worker pinning, the verification worker, KDF costs.
+
+- **First run: "Use real Dogecoin or practise first?"** instead of testnet/mainnet words. Asked only while
+  no wallet of any kind exists and the wallet is on the test network, never in a site's pop-up.
+  "Real Dogecoin" sets mainnet exactly as the typed confirmation does (`chooseStartNetwork`) and then
+  connects the free public service once by itself, through the same checks as "Use this". Switching an
+  existing wallet still needs the typed MAINNET word. No network badge on the first two screens.
+- **Home**: Hide balance (balance and activity amounts; `ui:hide-balance`); optional value in USD, CAD,
+  EUR, GBP or AUD (More, Display; off by default; CoinGecko via `shared/rate.ts`, never asked while off;
+  `ui:fiat`); activity grouped by day, search, filters, "Download activity (CSV)"; one line explaining
+  "Reported" with the free service; the free service's pause is a calm line, not an error.
+- **Send**: "Paid before" (from the history; no address book is stored), "Send all" (was "Max"), the value
+  under the amount, the review as one sentence above the rows, plainer fee-check words.
+- **Receive**: "Offline" only when offline or the last refresh failed (it showed while loading); "Copied"
+  on the button; full-screen QR code on tap.
+- **Update prompt**: plain words; build hashes under "Check the build".
+- **iPhone**: 16 px text in fields on touch screens (no zoom on focus), `100dvh`, safe-area padding.
+- **Runtime CSP narrowing**: adds `https://api.coingecko.com` only while a currency is chosen (choosing
+  one reloads the app). Build-time policy unchanged.
+- New `src/lib/activity.ts`, `src/lib/display.ts`; `chooseStartNetwork` in `settings.ts`.
+- Tests: 394 -> 401 (new `test/ui-aa.test.ts`; five jsdom tests now answer the first-run question;
+  `ui-secrets` clicks "Send all"). e2e: the question, the update prompt's details, upgrade from the built
+  0.10.0, ports 9181-9189; `public_e2e.py`: the "Real Dogecoin" path.
+
 ## 0.10.0
 
 The free public service on mainnet. Every existing protection is kept: testnet by default, the typed

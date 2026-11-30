@@ -428,7 +428,7 @@ export function payManyView(ctx: ViewCtx): void {
       if (!ack.checked || !r.feeCheck.ok) return;
       if (mainnet) return askSecret();
       payBtn.disabled = true;
-      void flow.confirm();
+      ctx.app.confirmSend(() => flow.confirm(), () => (payBtn.disabled = false));
     }, 'btn primary big');
     payBtn.id = 'pm-pay';
     payBtn.disabled = true;
@@ -440,7 +440,7 @@ export function payManyView(ctx: ViewCtx): void {
       ack.disabled = true;
       const prompt = secretPrompt(ctx, w.lockMethod === 'pin' ? `Enter your PIN to pay ${n} ${n === 1 ? 'person' : 'people'}` : `Enter your password to pay ${n} ${n === 1 ? 'person' : 'people'}`, payLabel, async (secret) => {
         await w.verifyLock(secret);
-        void flow.confirm();
+        ctx.app.confirmSend(() => flow.confirm());
         return true;
       }, status);
       actions.replaceChildren(prompt, button('Back to the list', () => flow.cancel(), 'btn ghost'));

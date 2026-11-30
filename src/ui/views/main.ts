@@ -6,7 +6,10 @@ import type { HistoryEntry } from '../../lib/history.js';
 import type { OutboxEntry } from '../../lib/outbox.js';
 import { TRACK_CONFIRMATIONS, type Snapshot, type TrackState } from '../../lib/wallet.js';
 import { screenHeader, type ViewCtx } from '../app.js';
-import { append, button, chip, clear, copyText, field, h, icon, note, rows, stateBox, stateCard, toast, usernameField } from '../dom.js';
+import { append, button, chip, clear, copyText, field, h, icon, note, rows, saveFile, stateBox, stateCard, toast, usernameField } from '../dom.js';
+import { activityCsv, activityFileName, filterActivity, groupByDay, type ActivityFilter } from '../../lib/activity.js';
+import { fiatText } from '../../lib/display.js';
+import { PUBLIC_SERVICE_URL } from '../../lib/public-service.js';
 import { LockedOutError } from '../../lib/wallet.js';
 import { VaultError } from '../../lib/vault.js';
 import { waitAfter, waitText, type LimiterStatus } from '../../lib/limiter.js';
@@ -15,6 +18,9 @@ import { requestBanner } from './signin.js';
 import { communityCard, noPublicServiceLine, publicServiceCard, connectServers } from './onboarding.js';
 import { publicServiceFor } from '../../lib/public-service.js';
 import { communityServers } from '../../lib/community.js';
+import { backupUrgent } from '../../lib/durability.js';
+import { paymentTimeline, receiptText, type TimelineStep } from '../../lib/receipt.js';
+import { groupAddress } from '../../lib/pay-request.js';
 
 /** The coin mark on the welcome and unlock screens. */
 export const heroMark = (): HTMLElement => h('div', { class: 'hero-mark', 'aria-hidden': 'true' }, h('img', { class: 'mark big', src: 'icons/coin-128.png', alt: '', width: 64, height: 64 }));
@@ -29,7 +35,8 @@ export const waitName = (ms: number): string => (ms >= 3_600_000 ? `${ms / 3_600
  */
 export function wrongPinText(st: LimiterStatus): string {
   if (st.waitMs > 0) return `Too many wrong PINs. Try again in ${waitText(st.waitMs)}.`;
-  if (st.freeLeft > 3) return 'Wrong PIN';
+  // 0.12.0: the count is shown from the first miss, so a wait never comes as a surprise.
+  if (st.freeLeft > 3) return `Wrong PIN. ${st.freeLeft} tries left.`;
   return `Wrong PIN. ${st.freeLeft} ${st.freeLeft === 1 ? 'try' : 'tries'} left before a ${waitName(waitAfter(st.failures + st.freeLeft))} wait.`;
 }
 import { explainLink, verifyBadge, verifyChip, verifySection } from './verify.js';
@@ -260,23 +267,24 @@ function pinUnlockView(ctx: ViewCtx, reason: string | undefined): void {
   });
 }
 
-function activityItem(ctx: ViewCtx, e: HistoryEntry, t: TrackState | undefined): HTMLElement {
+function activityItem(ctx: ViewCtx, e: HistoryEntry, t: TrackState | undefined, grouped = false): HTMLElement {
   const st = txState(e, t);
   const s = ctx.wallet.snapshot;
   const net = ctx.wallet.settings.network;
   const vst = s.verification[e.txid];
   const vb = e.confirmed ? verifyBadge(vst, net, s.verifyActive) : undefined;
-  const when = e.time ? new Date(e.time * 1000).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Today';
+  // 0.11.0: under a day heading the row shows the time of day; elsewhere the date.
+  const when = e.time ? (grouped ? timeText(e.time * 1000) : new Date(e.time * 1000).toLocaleDateString([], { month: 'short', day: 'numeric' })) : grouped ? 'Not in a block yet' : 'Today';
   const statusBad = st.kind === 'bad';
   return h(
     'li',
     {},
     h(
       'button',
-      { type: 'button', class: `tx-row ${e.kind}${vb?.kind === 'bad' ? ' vfailed' : ''}`, onclick: () => ctx.go('tx', { txid: e.txid }), 'aria-label': `${txLabel(e)} ${txAmount(e)}, ${st.text}${vb ? `, ${vb.long}` : ''}. Details.` },
+      { type: 'button', class: `tx-row ${e.kind}${vb?.kind === 'bad' ? ' vfailed' : ''}`, onclick: () => ctx.go('tx', { txid: e.txid }), 'aria-label': `${txLabel(e)} ${ctx.app.hideBalance ? 'amount hidden' : txAmount(e)}, ${st.text}${vb ? `, ${vb.long}` : ''}. Details.` },
       h('span', { class: `tx-ic ${e.kind}` }, icon(e.kind === 'receive' ? 'in' : e.kind === 'send' ? 'out' : 'self')),
-      h('span', { class: 'tx-mid' }, h('span', { class: 'tx-kind' }, txLabel(e)), h('span', { class: 'tx-sub' }, `${when} · ${rowState(e, st)}`)),
-      h('span', { class: 'tx-end' }, h('span', { class: `tx-amt ${e.kind}` }, txAmount(e)), vb && !statusBad ? verifyChip(vst, net, s.verifyActive) : chip(st.kind === 'ok' ? 'Confirmed' : statusBad ? 'Check' : 'Pending', st.kind)),
+      h('span', { class: 'tx-mid' }, h('span', { class: 'tx-kind' }, txLabel(e)), h('span', { class: 'tx-sub' }, e.time || !grouped ? `${when} · ${rowState(e, st)}` : rowState(e, st))),
+      h('span', { class: 'tx-end' }, h('span', { class: `tx-amt ${e.kind}` }, ctx.app.hideBalance ? '••• DOGE' : txAmount(e)), vb && !statusBad ? verifyChip(vst, net, s.verifyActive) : chip(st.kind === 'ok' ? 'Confirmed' : statusBad ? 'Check' : 'Pending', st.kind)),
     ),
     e.kind === 'send' && e.paid && e.paid.length > 1 ? h('details', { class: 'tx-paid' }, h('summary', {}, `Show the ${e.paid.length} payments`), paidList(e.paid)) : null,
   );
@@ -344,16 +352,21 @@ export function backupCard(ctx: ViewCtx): HTMLElement | null {
   const w = ctx.wallet;
   if (!w.canSign || !w.backupPending) return null;
   const main = w.settings.network === 'mainnet';
+  // 0.12.0: on mainnet, while the browser has not promised to keep this data (or in an iPhone/iPad
+  // browser tab), the card cannot be missed: this device holds the only copy.
+  const urgent = backupUrgent(ctx.app.device(), { mainnet: main, backupPending: true });
   return h(
     'section',
-    { class: 'card backup-card', 'aria-labelledby': 'bk-h' },
-    h('span', { class: 'bk-ic', 'aria-hidden': 'true' }, icon('shield')),
+    { class: `card backup-card${urgent ? ' urgent' : ''}`, 'aria-labelledby': 'bk-h', ...(urgent ? { role: 'alert' } : {}) },
+    h('span', { class: 'bk-ic', 'aria-hidden': 'true' }, icon(urgent ? 'warn' : 'shield')),
     h(
       'div',
       { class: 'bk-main' },
-      h('h2', { id: 'bk-h' }, 'Back up your wallet'),
-      h('p', { class: 'small' }, main ? 'Write down your recovery phrase before you receive DOGE. Your address appears once the backup is done.' : 'Write down your recovery phrase. Without it, a lost or reset device means lost coins.'),
-      h('div', { class: 'actions' }, button('Back up now', () => ctx.go('backup'), 'btn small')),
+      h('h2', { id: 'bk-h' }, urgent ? 'Back up now: this device has the only copy' : 'Back up your wallet'),
+      h('p', { class: 'small' }, urgent
+        ? 'This browser may clear its data, and then the wallet is gone. Write down your recovery phrase before you receive DOGE. It takes about 3 minutes.'
+        : main ? 'Write down your recovery phrase before you receive DOGE. Your address appears once the backup is done.' : 'Write down your recovery phrase. Without it, a lost or reset device means lost coins.'),
+      h('div', { class: 'actions' }, button('Back up now', () => ctx.go('backup'), urgent ? 'btn small primary' : 'btn small'), urgent ? h('button', { type: 'button', class: 'linkish small', onclick: () => ctx.go('storage') }, 'Why?') : null),
     ),
   );
 }
@@ -372,6 +385,8 @@ export function homeView(ctx: ViewCtx): void {
   const refreshBtn = h('button', { type: 'button', class: 'btn small ghost refresh', onclick: () => void w.refresh() }, icon('refresh'), h('span', {}, 'Refresh'));
   let showAll = false;
   let serverCard: HTMLElement | undefined;
+  // 0.12.0: while the urgent backup card shows, it is the one main action (Send is not yellow).
+  const bkUrgent = w.canSign && w.backupPending && backupUrgent(ctx.app.device(), { mainnet: w.settings.network === 'mainnet', backupPending: true });
 
   const render = (s: Snapshot) => {
     clear(balanceBox);
@@ -408,11 +423,19 @@ export function homeView(ctx: ViewCtx): void {
       clear(activityBox);
       return;
     }
+    const hidden = ctx.app.hideBalance;
+    const quote = ctx.app.fiatQuote();
+    // 0.12.0: right after an unlock, the last balance this page saw (memory only), marked "as of".
+    const cached = !loaded && s.asOf !== undefined;
+    const shown = loaded || cached;
+    const fiat = shown && !hidden ? fiatText(s.balance.confirmed, quote) : undefined;
     append(
       balanceBox,
-      h('h2', { id: 'bal-h', class: 'label' }, watchOnly ? 'Balance (watch-only)' : w.hardware ? 'Balance (Ledger)' : 'Balance'),
-      loaded ? bigAmount(s.balance.confirmed) : h('p', { class: 'big unknown' }, s.status === 'loading' ? 'Loading…' : '—'),
-      s.balance.unconfirmed > 0n ? h('p', { class: 'sub' }, `${doge(s.balance.unconfirmed, true)} pending`) : null,
+      h('div', { class: 'bal-head' }, h('h2', { id: 'bal-h', class: 'label' }, watchOnly ? 'Balance (watch-only)' : w.hardware ? 'Balance (Ledger)' : 'Balance'), hideToggle()),
+      shown ? (hidden ? h('p', { class: 'big hidden-amt', 'aria-label': 'Balance hidden' }, h('span', { class: 'num' }, '••••••'), h('span', { class: 'unit' }, ' DOGE')) : bigAmount(s.balance.confirmed, cached ? 'as-of' : '')) : h('p', { class: 'big unknown' }, s.status === 'loading' ? 'Loading…' : '—'),
+      cached ? h('p', { class: 'sub as-of-line', id: 'bal-asof' }, s.status === 'loading' ? `As of ${timeText(s.asOf!)} · updating…` : `As of ${timeText(s.asOf!)}`) : null,
+      fiat ? h('p', { class: 'sub fiat', id: 'bal-fiat', title: `Rate from ${quote!.source}, ${timeText(quote!.fetchedAt)}` }, `about ${fiat}`) : null,
+      s.balance.unconfirmed > 0n && !hidden && shown ? h('p', { class: 'sub' }, `${doge(s.balance.unconfirmed, true)} pending`) : null,
       s.balance.reserved > 0n ? h('p', { class: 'sub' }, `${doge(s.balance.reserved)} reserved for a payment in progress`) : null,
       s.balance.held && s.balance.held > 0n ? h('p', { class: 'sub held' }, `${doge(s.balance.held)} not counted: failed confirmation check${failedN > 1 ? 's' : ''}, cannot be spent`) : null,
     );
@@ -434,34 +457,89 @@ export function homeView(ctx: ViewCtx): void {
       s.status === 'loading'
         ? 'Checking with your server...'
         : s.status === 'error'
-          ? s.problem ? 'Sending is blocked: see above.' : ctx.app.doc.defaultView?.navigator.onLine === false ? (s.updatedAt ? `Offline. Balance from ${timeText(s.updatedAt)}.` : 'Offline.') : `${s.error ?? 'Could not refresh.'}`
+          ? s.problem ? 'Sending is blocked: see above.' : ctx.app.doc.defaultView?.navigator.onLine === false ? (s.updatedAt ?? s.asOf ? `Offline. Balance from ${timeText((s.updatedAt ?? s.asOf)!)}.` : 'Offline.') : `${s.error ?? 'Could not refresh.'}`
           : s.updatedAt
             ? `Updated ${timeText(s.updatedAt)} · block ${s.tip}${s.error ? `. ${s.error}` : ''}`
             : 'Not loaded yet.';
-    statusLine.className = `refresh-status ${s.status}`;
+    // 0.11.0: the free service's pause is a calm state, not an error: nothing is wrong with the wallet.
+    const paused = s.status === 'error' && !s.problem && /^Paused/.test(s.error ?? '');
+    if (paused) statusLine.textContent = `${s.error} Your coins are safe and receiving still works.`;
+    statusLine.className = `refresh-status ${paused ? 'paused' : s.status}`;
     (refreshBtn as HTMLButtonElement).disabled = s.status === 'loading';
     clear(pendingBox);
     // A sent payment the server already lists appears in the activity list; show the rest here.
     const pending = s.outbox.filter((e) => !(e.state === 'sent' && s.history.some((x) => x.txid === e.txid)));
     if (pending.length) append(pendingBox, h('h2', { class: 'sec-t' }, 'In progress'), h('ul', { class: 'pending-list' }, ...pending.map((e) => outboxItem(ctx, e))));
+    const hadFocus = tools.contains(ctx.app.doc.activeElement);
     clear(activityBox);
     append(activityBox, h('div', { class: 'act-head' }, h('h2', { id: 'act-h', class: 'sec-t' }, 'Activity'), s.history.some((x) => x.confirmed) ? explainLink(ctx) : null));
+    // 0.11.0: "Reported" explained once, in one line, where it appears (free service: no block headers).
+    if (w.freeService && s.history.some((x) => x.confirmed)) append(activityBox, h('p', { class: 'help-line act-note' }, '"Reported" means the free service says so. This device cannot check it with that service.'));
+    if (s.history.length >= 4) {
+      activityBox.append(tools);
+      if (hadFocus) search.focus();
+    }
     if (s.history.length === 0) {
-      if (!loaded && s.status === 'loading') append(activityBox, stateBox('loading', 'Loading your activity...'));
-      else if (!loaded && s.status === 'error') append(activityBox, stateBox('offline', 'Activity appears once your server answers.', h('p', { class: 'small' }, 'You can still receive: your address works offline.')));
-      else if (!loaded) append(activityBox, stateBox('empty', 'Activity appears after the first refresh.'));
+      if (!shown && s.status === 'loading') append(activityBox, stateBox('loading', 'Loading your activity...'));
+      else if (!shown && s.status === 'error') append(activityBox, stateBox('offline', 'Activity appears once your server answers.', h('p', { class: 'small' }, 'You can still receive: your address works offline.')));
+      else if (!shown) append(activityBox, stateBox('empty', 'Activity appears after the first refresh.'));
       else append(activityBox, stateBox('empty', 'No activity yet.', h('p', { class: 'small' }, 'Tap Receive to get your address and a QR code.')));
     } else {
-      const list = showAll ? s.history : s.history.slice(0, 8);
-      append(activityBox, h('ul', { class: 'tx-list' }, ...list.map((e) => activityItem(ctx, e, s.tracking[e.txid]))));
-      if (s.history.length > 8) {
-        append(activityBox, button(showAll ? 'Show fewer' : `Show all ${s.history.length}`, () => {
-          showAll = !showAll;
-          render(w.snapshot);
-        }, 'btn small ghost wide'));
-      }
+      activityBox.append(listBox);
+      drawList(s);
     }
   };
+
+  // 0.11.0: activity grouped by day, with search, filters and a CSV download. The search field lives
+  // outside the redraw so typing is never interrupted by a refresh.
+  let filter: ActivityFilter = 'all';
+  const listBox = h('div', { class: 'act-list' });
+  const search = h('input', { type: 'search', class: 'act-search', placeholder: 'Search amount, address or id', 'aria-label': 'Search activity', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' }) as HTMLInputElement;
+  const filterBtns = (['all', 'in', 'out'] as const).map((f) =>
+    h('button', { type: 'button', class: 'seg', 'data-filter': f, 'aria-pressed': String(f === filter), onclick: () => {
+      filter = f;
+      for (const b of filterBtns) b.setAttribute('aria-pressed', String(b.dataset.filter === f));
+      drawList(w.snapshot);
+    } }, f === 'all' ? 'All' : f === 'in' ? 'Received' : 'Sent'),
+  );
+  const tools = h('div', { class: 'act-tools' }, h('label', { class: 'search-wrap' }, icon('search'), search), h('div', { class: 'segs', role: 'group', 'aria-label': 'Show' }, ...filterBtns));
+  search.addEventListener('input', () => drawList(w.snapshot));
+  const drawList = (s: Snapshot) => {
+    clear(listBox);
+    const all = filterActivity(s.history, filter, search.value);
+    const searching = filter !== 'all' || search.value.trim() !== '';
+    if (all.length === 0) {
+      append(listBox, stateBox('empty', 'Nothing matches.', h('p', { class: 'small' }, 'Try another amount, address or filter.')));
+      return;
+    }
+    const list = showAll || searching ? all : all.slice(0, 8);
+    for (const g of groupByDay(list)) {
+      append(listBox, h('h3', { class: 'day-t' }, g.label), h('ul', { class: 'tx-list' }, ...g.entries.map((e) => activityItem(ctx, e, s.tracking[e.txid], true))));
+    }
+    if (!searching && all.length > 8) {
+      append(listBox, button(showAll ? 'Show fewer' : `Show all ${all.length}`, () => {
+        showAll = !showAll;
+        drawList(w.snapshot);
+      }, 'btn small ghost wide'));
+    }
+    append(
+      listBox,
+      h('p', { class: 'center act-export' }, h('button', { type: 'button', class: 'linkish small', id: 'act-csv', onclick: () => {
+        const name = activityFileName(w.settings.network);
+        toast(saveFile(name, activityCsv(w.snapshot.history, w.settings.network), 'text/csv') ? `Saved ${name}.` : 'The file could not be saved.');
+      } }, icon('download'), ' Download activity (CSV)')),
+    );
+  };
+
+  // 0.11.0: "Hide balance" (for using the wallet in public), remembered on this device.
+  function hideToggle(): HTMLElement {
+    const on = ctx.app.hideBalance;
+    return h('button', { type: 'button', class: 'icon-btn ghost hide-bal', id: 'hide-balance', 'aria-pressed': String(on), 'aria-label': on ? 'Show balance' : 'Hide balance', title: on ? 'Show balance' : 'Hide balance', onclick: async () => {
+      await ctx.app.setHideBalance(!ctx.app.hideBalance);
+      render(w.snapshot);
+      (ctx.main.querySelector('#hide-balance') as HTMLElement | null)?.focus();
+    } }, icon(on ? 'eyeoff' : 'eye'));
+  }
 
   append(
     ctx.main,
@@ -476,7 +554,7 @@ export function homeView(ctx: ViewCtx): void {
         { class: 'big-actions', 'aria-label': 'Main actions' },
         h('button', { type: 'button', class: 'tile receive', onclick: () => ctx.go('receive') }, icon('in'), h('span', {}, 'Receive')),
         // One primary action: Send (yellow); Receive is the secondary tile. Without a server, neither is primary.
-        h('button', { type: 'button', class: `tile send${noServer ? '' : ' primary'}`, onclick: () => ctx.go('send') }, icon('out'), h('span', {}, watchOnly ? 'Prepare payment' : 'Send')),
+        h('button', { type: 'button', class: `tile send${noServer || bkUrgent ? '' : ' primary'}`, onclick: () => ctx.go('send') }, icon('out'), h('span', {}, watchOnly ? 'Prepare payment' : 'Send')),
       ),
     ),
     watchOnly ? h('p', { class: 'help-line' }, 'This device has no keys. It shows your balance and prepares unsigned payment files.') : null,
@@ -498,12 +576,198 @@ export function homeView(ctx: ViewCtx): void {
   });
   ctx.onLeave(unsub);
   const snap0 = w.snapshot;
+  // 0.11.0: after "Real Dogecoin" on the first-run question, the free public service is connected once,
+  // by the same path as its "Use this" button (network check, then latest block, then saved).
+  if (noServer && ctx.app.autoFree && publicServiceFor(w.settings.network)) {
+    ctx.app.autoFree = false;
+    const line = h('p', { class: 'auto-free', role: 'status' }, 'Connecting to the free public service...');
+    problemBox.prepend(line);
+    void connectServers(ctx, [PUBLIC_SERVICE_URL], 1, (m, bad) => {
+      line.textContent = bad ? `The free public service did not connect: ${m} Tap "Use this" to try again, or choose another server.` : m;
+    });
+  }
   if (noServer) return;
+  if (ctx.app.fiat) {
+    void ctx.app.refreshRate().then((ok) => {
+      if (ok && ctx.main.dataset.screen === 'home') render(w.snapshot);
+    });
+  }
   if (snap0.status !== 'loading' && (!snap0.updatedAt || Date.now() - snap0.updatedAt > 5_000)) void w.refresh();
-  const timer = setInterval(() => {
-    if (ctx.app.doc.visibilityState === 'visible' && w.unlocked) void w.refresh();
-  }, 60_000);
-  ctx.onLeave(() => clearInterval(timer));
+  // 0.12.0: automatic refresh every minute while visible; after failures it waits longer (2, 4, 8, at
+  // most 15 minutes) so a flaky connection or a busy service is not hammered. Coming back online or
+  // to the app refreshes at once (if the last refresh is older than 30 s). One timer, cleared on leave.
+  const view = ctx.app.doc.defaultView;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const schedule = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (ctx.app.doc.visibilityState === 'visible' && w.unlocked && w.snapshot.status !== 'loading') void w.refresh().catch(() => undefined);
+      schedule();
+    }, autoRefreshDelay(w.snapshot, failures, w.publicBudget()?.nextAt));
+  };
+  let failures = 0;
+  let last = w.snapshot.status;
+  const unsubTimer = w.subscribe((s) => {
+    if (s.status === last) return;
+    last = s.status;
+    if (s.status === 'ready') failures = 0;
+    else if (s.status === 'error') failures++;
+    if (s.status === 'ready' || s.status === 'error') schedule();
+  });
+  const soon = () => {
+    const s = w.snapshot;
+    if (ctx.app.doc.visibilityState !== 'visible' || !w.unlocked || s.status === 'loading') return;
+    if (!s.updatedAt || Date.now() - s.updatedAt > 30_000) void w.refresh().catch(() => undefined);
+  };
+  view?.addEventListener('online', soon);
+  ctx.app.doc.addEventListener('visibilitychange', soon);
+  schedule();
+  const stopPull = pullToRefresh(ctx, () => {
+    if (w.snapshot.status !== 'loading') void w.refresh().catch(() => undefined);
+  });
+  ctx.onLeave(() => {
+    if (timer) clearTimeout(timer);
+    unsubTimer();
+    stopPull();
+    view?.removeEventListener('online', soon);
+    ctx.app.doc.removeEventListener('visibilitychange', soon);
+  });
+}
+
+/**
+ * 0.12.0: how long Home waits before its next automatic refresh: 1 minute normally; after failures
+ * 2, 4, 8 and at most 15 minutes; while the free service is paused, until it resumes (at least 1 minute).
+ */
+export function autoRefreshDelay(_s: Pick<Snapshot, 'status' | 'error'>, failures: number, retryAt?: number, now = Date.now()): number {
+  if (retryAt && retryAt > now) return Math.max(60_000, retryAt - now + 1_000);
+  if (failures <= 0) return 60_000;
+  return Math.min(15 * 60_000, 60_000 * 2 ** Math.min(failures, 4));
+}
+
+/**
+ * 0.12.0: pull down at the top of Home to refresh (touch only). A small "Release to refresh" pill
+ * follows the finger; it never moves the page itself, so scrolling stays native. Returns a stop function.
+ */
+export function pullToRefresh(ctx: ViewCtx, onPull: () => void): () => void {
+  const doc = ctx.app.doc;
+  const win = doc.defaultView;
+  if (!win) return () => undefined;
+  const pill = h('div', { class: 'ptr', 'aria-hidden': 'true' }, icon('refresh'), h('span', {}));
+  const label = pill.querySelector('span') as HTMLElement;
+  ctx.main.prepend(pill);
+  let startY: number | undefined;
+  let dist = 0;
+  const THRESHOLD = 70;
+  const onStart = (e: TouchEvent) => {
+    startY = win.scrollY <= 0 && e.touches.length === 1 && !doc.body.classList.contains('qr-open') ? e.touches[0]!.clientY : undefined;
+    dist = 0;
+  };
+  const onMove = (e: TouchEvent) => {
+    if (startY === undefined) return;
+    dist = e.touches[0]!.clientY - startY;
+    if (dist <= 0 || win.scrollY > 0) {
+      pill.classList.remove('show', 'ready');
+      return;
+    }
+    pill.classList.add('show');
+    pill.style.transform = `translate(-50%, ${Math.min(dist, 110) * 0.5}px)`;
+    pill.classList.toggle('ready', dist >= THRESHOLD);
+    label.textContent = dist >= THRESHOLD ? 'Release to refresh' : 'Pull to refresh';
+  };
+  const onEnd = () => {
+    if (startY !== undefined && dist >= THRESHOLD) {
+      onPull();
+      ctx.announce('Refreshing.');
+    }
+    startY = undefined;
+    dist = 0;
+    pill.classList.remove('show', 'ready');
+    pill.style.transform = '';
+    label.textContent = '';
+  };
+  doc.addEventListener('touchstart', onStart, { passive: true });
+  doc.addEventListener('touchmove', onMove, { passive: true });
+  doc.addEventListener('touchend', onEnd, { passive: true });
+  doc.addEventListener('touchcancel', onEnd, { passive: true });
+  return () => {
+    doc.removeEventListener('touchstart', onStart);
+    doc.removeEventListener('touchmove', onMove);
+    doc.removeEventListener('touchend', onEnd);
+    doc.removeEventListener('touchcancel', onEnd);
+  };
+}
+
+/** 0.12.0: the steps of a sent payment, as a short vertical list (words and a mark, never colour alone). */
+export function timelineEl(stepsIn: readonly TimelineStep[]): HTMLElement {
+  return h(
+    'ol',
+    { class: 'timeline', 'aria-label': 'Payment progress' },
+    ...stepsIn.map((st) =>
+      h('li', { class: `tl-${st.state}`, 'data-step': st.id, ...(st.state === 'now' ? { 'aria-current': 'step' } : {}) },
+        h('span', { class: 'tl-mark', 'aria-hidden': 'true' }, st.state === 'done' ? icon('check') : st.state === 'bad' ? icon('warn') : null),
+        h('span', { class: 'tl-t' }, h('span', {}, st.label), st.detail ? h('span', { class: 'small muted' }, ` · ${st.detail}`) : null, h('span', { class: 'sr-only' }, st.state === 'done' ? ' (done)' : st.state === 'now' ? ' (now)' : st.state === 'bad' ? ' (problem)' : ' (next)')),
+      ),
+    ),
+  );
+}
+
+/** 0.12.0: the timeline of a payment this wallet sent, from what the wallet knows right now. */
+export function sentTimeline(s: Snapshot, txid: string): HTMLElement {
+  const e = s.history.find((x) => x.txid === txid);
+  const o = s.outbox.find((x) => x.txid === txid);
+  const t = s.tracking[txid];
+  // Two sources: the txid tracker and the last refresh's history. Whichever checked last wins, so a
+  // reorganization shows as soon as either notices it, and a stale one never hides it.
+  const histNewer = e !== undefined && s.updatedAt !== undefined && (!t?.lastChecked || s.updatedAt >= t.lastChecked);
+  const conf = histNewer ? (e!.confirmed ? e!.confirmations : 0) : t?.phase === 'confirmed' ? t.confirmations : t ? 0 : e?.confirmed ? e.confirmations : 0;
+  const reorged = histNewer ? e!.flag === 'reorged' && !e!.confirmed : t?.phase === 'reorged' || (t?.phase === 'pending' && e?.confirmed === true);
+  const trouble = e?.flag === 'dropped' ? 'dropped' : reorged ? 'reorged' : undefined;
+  const el = timelineEl(paymentTimeline({
+    accepted: !!e || o?.state === 'sent' || (t !== undefined && t.phase !== 'waiting'),
+    confirmations: conf,
+    settleAt: TRACK_CONFIRMATIONS,
+    ...(trouble ? { trouble } : {}),
+    ...(o && o.state !== 'sent' ? { outbox: o.state } : {}),
+  }));
+  el.dataset.phase = `${t?.phase ?? 'none'}/${e?.flag ?? ''}/${e?.confirmed ? e.confirmations : 0}`;
+  return el;
+}
+
+/**
+ * 0.12.0: share or print a receipt of one transaction (public chain data only, lib/receipt.ts). The
+ * share sheet where the browser has one, else copy; Print shows a print-only receipt.
+ */
+function receiptActions(ctx: ViewCtx, e: HistoryEntry): HTMLElement {
+  const text = () => {
+    const q = ctx.app.fiatQuote();
+    const amt = e.kind === 'receive' ? e.received : e.toOthers;
+    const f = q && amt > 0n ? fiatText(amt, q) : undefined;
+    return receiptText(e, ctx.wallet.settings.network, f ? { extra: `Value then: about ${f}` } : {});
+  };
+  const sheet = h('section', { class: 'print-receipt', 'aria-hidden': 'true' });
+  const share = ctx.env.share;
+  return h(
+    'div',
+    { class: 'actions receipt-actions' },
+    h('button', { type: 'button', class: 'btn small', id: 'receipt-share', onclick: async () => {
+      const t = text();
+      if (share) {
+        try {
+          await share({ title: 'Payment receipt', text: t });
+          return;
+        } catch {
+          /* closed, or not allowed: fall back to copying */
+        }
+      }
+      toast((await copyText(t)) ? 'Receipt copied.' : 'Copy failed.', 'ok');
+    } }, icon('share'), share ? ' Share receipt' : ' Copy receipt'),
+    h('button', { type: 'button', class: 'btn small', id: 'receipt-print', onclick: () => {
+      sheet.replaceChildren(h('pre', {}, text()));
+      ctx.app.doc.defaultView?.print();
+    } }, icon('print'), ' Print'),
+    sheet,
+  );
 }
 
 export function txView(ctx: ViewCtx): void {
@@ -538,19 +802,23 @@ export function txView(ctx: ViewCtx): void {
           { class: 'card flush' },
           rows([
             ['Status', st.text],
-            e.kind === 'send' && e.paid && e.paid.length > 1 ? ['Paid', h('div', {}, `${e.paid.length} people in one transaction`, paidList(e.paid)), 'wide'] : e.kind === 'send' && e.counterparties.length ? ['To', h('span', { class: 'mono' }, e.counterparties.join(', ')), 'wide'] : null,
+            e.kind === 'send' && e.paid && e.paid.length > 1 ? ['Paid', h('div', {}, `${e.paid.length} people in one transaction`, paidList(e.paid)), 'wide'] : e.kind === 'send' && e.counterparties.length ? ['To', h('span', { class: 'mono to-addr' }, ...e.counterparties.map((a) => h('span', { class: 'addr-groups', 'aria-label': a }, ...groupAddress(a).map((g) => h('span', { class: 'g' }, g))))), 'wide'] : null,
             e.kind !== 'receive' && e.fee !== undefined ? ['Network fee', doge(e.fee)] : null,
             e.kind === 'receive' ? ['Received', doge(e.received)] : null,
             ['Confirmations', e.confirmed ? `${Math.max(e.confirmations, t?.confirmations ?? 0)}` : '0 (in the mempool)'],
             e.height !== undefined ? ['Block', String(e.height)] : null,
-            e.time ? ['Time', new Date(e.time * 1000).toLocaleString()] : null,
+            e.time ? ['Time', new Date(e.time * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })] : null,
             t?.lastChecked ? ['Last checked', `${timeText(t.lastChecked)}`] : null,
             t?.reorgReason ? ['Reorganization', t.reorgReason === 'unconfirmed' ? 'It left its block and is pending again.' : t.reorgReason === 'block-changed' ? 'It moved to a different block.' : 'Your server stopped listing it.', 'wide'] : null,
           ]),
         ),
       );
+      // 0.12.0: a payment this wallet sent shows where it is, step by step, until it is settled.
+      if (e.kind !== 'receive') box.insertBefore(h('div', { class: 'card tl-card' }, h('p', { class: 'label' }, 'Progress'), sentTimeline(s, txid)), box.children[1] ?? null);
+      append(box, receiptActions(ctx, e));
       if (e.flag === 'dropped') append(box, note('warn', 'Your server no longer lists this transaction. It may have been replaced, expired from the mempool, or removed by a reorganization. If you sent it, check the payment before trying again.'));
     } else if (o) {
+      append(box, h('div', { class: 'card tl-card' }, h('p', { class: 'label' }, 'Progress'), sentTimeline(s, txid)));
       append(box, h('div', { class: 'card flush' }, rows([['Status', OUTBOX_STATE[o.state]], o.payees ? ['Paid', `${o.payees} people (Pay many)`] : ['To', h('span', { class: 'mono' }, o.recipient), 'wide'], ['Amount', doge(BigInt(o.amount))], ['Network fee', doge(BigInt(o.fee))]])));
     }
     append(box, h('div', { class: 'card' }, h('p', { class: 'label' }, 'Transaction id'), h('p', { class: 'mono txid' }, txid), h('div', { class: 'actions' }, copyBtn)));

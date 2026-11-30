@@ -35,7 +35,11 @@ export function signinView(ctx: ViewCtx): void {
   const s = ctx.app.signin;
   const w = ctx.wallet;
   if (!s) return ctx.go(w.unlocked ? 'home' : w.hasVault || w.hasWatchOnly ? 'unlock' : 'welcome');
-  const close = (): void => ctx.env.closeWindow?.();
+  // 0.12.0: back to the site: bring its window forward, then close this one.
+  const close = (): void => {
+    ctx.env.focusOpener?.();
+    ctx.env.closeWindow?.();
+  };
   const host = s.request?.host ?? s.refusal?.host ?? s.refusal?.origin ?? 'A site';
 
   const head = (eyebrow: string, title: string, sub?: string): HTMLElement =>
@@ -81,7 +85,7 @@ export function signinView(ctx: ViewCtx): void {
   const req = s.request;
   if (!req) return ctx.go('welcome');
   if (s.answered) {
-    if (s.outcome === 'signed') return final('ok', 'Signed in', `You signed in to ${req.host}. You can close this window.`);
+    if (s.outcome === 'signed') return final('ok', 'Signed in', `You signed in to ${req.host}. Taking you back to the site.`);
     return final('cancel', 'Cancelled', 'Nothing was signed.');
   }
 
@@ -162,7 +166,7 @@ export function signinView(ctx: ViewCtx): void {
       const r = w.signMessage(text, index);
       if (r.address !== address) throw new Error('address changed');
       s.approve(r.address, r.signature);
-      final('ok', 'Signed in', `You signed in to ${req.host}. You can close this window.`);
+      final('ok', 'Signed in', `You signed in to ${req.host}. Taking you back to the site.`);
     } catch {
       signBtn.disabled = false;
       status.textContent = 'Signing failed. Try again.';

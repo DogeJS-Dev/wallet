@@ -4,12 +4,14 @@ import { communityOrigins } from '../lib/community.js';
 import { endpointOrigins } from '../lib/settings.js';
 import { publicOrigins, publicServiceFor } from '../lib/public-service.js';
 import { followSystemTheme } from '../lib/theme.js';
+import { FIAT_KEY, RATE_ORIGIN, readFiat } from '../lib/display.js';
 import { openBrowserStore, requestPersistence } from '../lib/storage-browser.js';
 import { Wallet } from '../lib/wallet.js';
 import { WorkerVerifier, type WorkerLike } from '../lib/verify/protocol.js';
 import { App, type AppEnv, type BarcodeDetectorCtor, type InstallSupport } from './app.js';
 import { button, h } from './dom.js';
 import { setupServiceWorker } from './sw-client.js';
+import { updateWaits } from '../lib/install.js';
 import { startSigninBridge, type BridgeWindow } from './signin-bridge.js';
 import { getWebHid } from '@dogejs/ledger';
 import { testHid } from './ledger-sim-hook.js';
@@ -124,6 +126,23 @@ async function boot(): Promise<void> {
     },
     reload: () => location.reload(),
     closeWindow: () => window.close(),
+    sendLock: (run) => {
+      const locks = (navigator as Navigator & { locks?: { request: (name: string, opts: { ifAvailable: boolean }, cb: (lock: unknown) => Promise<boolean>) => Promise<unknown> } }).locks;
+      if (!locks) return run().then(() => true);
+      return locks.request('dogejs-wallet-send', { ifAvailable: true }, async (lock) => {
+        if (!lock) return false;
+        await run();
+        return true;
+      }) as unknown as Promise<boolean>;
+    },
+    openerOpen: () => (window.opener ? !(window.opener as Window).closed : undefined),
+    focusOpener: () => {
+      try {
+        (window.opener as Window | null)?.focus();
+      } catch {
+        /* the site's window is gone */
+      }
+    },
     // 0.7.0: QR scanning with the browser's own decoder only (no decoder is bundled), and the rear
     // camera. getUserMedia and a MediaStream in a <video> are not governed by this page's CSP.
     ...(typeof (globalThis as { BarcodeDetector?: unknown }).BarcodeDetector === 'function' ? { barcodeDetector: (globalThis as unknown as { BarcodeDetector: BarcodeDetectorCtor }).BarcodeDetector } : {}),
@@ -134,6 +153,8 @@ async function boot(): Promise<void> {
     install,
     ...(typeof navigator.share === 'function' ? { share: (d: { title?: string; text?: string }) => navigator.share(d) } : {}),
     ...(navigator.clipboard && typeof navigator.clipboard.readText === 'function' ? { readClipboard: () => navigator.clipboard.readText() } : {}),
+    // 0.11.0: the optional fiat value (no cookies, no referrer); called only while a currency is chosen.
+    fetchRate: (url, init) => fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }),
   };
   // Second, stricter policy: the page may only connect to the endpoints you configured, plus (0.5.0)
   // the fixed built-in community servers for this network, so "Connect your server" can check them.
@@ -141,7 +162,9 @@ async function boot(): Promise<void> {
   // 0.10.0: on mainnet also the two fixed origins of the free public service (BlockCypher and Blockchair),
   // so its card can be checked after a reload, exactly like the community servers.
   const own = endpointOrigins(wallet.settings);
-  const extra = [...communityOrigins(wallet.settings.network), ...(publicServiceFor(wallet.settings.network) ? publicOrigins() : [])];
+  // 0.11.0: the rate source for the optional fiat value, only while a currency is chosen (More, Display).
+  const fiatOn = readFiat(await store.get(FIAT_KEY)) !== undefined;
+  const extra = [...communityOrigins(wallet.settings.network), ...(publicServiceFor(wallet.settings.network) ? publicOrigins() : []), ...(fiatOn ? [RATE_ORIGIN] : [])];
   if (own.length > 0) env.narrowConnect([...own, ...extra.filter((o, i) => !own.includes(o) && extra.indexOf(o) === i)]);
 
   const app = new App(document, wallet, env);
@@ -154,6 +177,32 @@ async function boot(): Promise<void> {
     if (handled.length <= 2000 && /^(web\+)?dogecoin:/i.test(handled) && !window.opener) app.pendingLink = handled;
   }
   await app.start();
+  // 0.12.0: notice another wallet tab or window in this browser (sites' pop-ups do not take part).
+  // BroadcastChannel is same-origin only and not governed by CSP; the messages carry no data.
+  if (!window.opener && typeof BroadcastChannel === 'function') {
+    const me = crypto.getRandomValues(new Uint32Array(2)).join('-');
+    const others = new Set<string>();
+    const ch = new BroadcastChannel('dogejs-wallet-windows');
+    const update = () => {
+      app.otherWindows = others.size;
+      app.renderTabWarning();
+    };
+    ch.onmessage = (ev: MessageEvent) => {
+      const d = ev.data as { t?: unknown; id?: unknown } | null;
+      if (!d || typeof d.id !== 'string' || d.id === me || d.id.length > 40) return;
+      if (d.t === 'hello') {
+        others.add(d.id);
+        ch.postMessage({ t: 'here', id: me });
+      } else if (d.t === 'here') others.add(d.id);
+      else if (d.t === 'bye') others.delete(d.id);
+      update();
+    };
+    ch.postMessage({ t: 'hello', id: me });
+    window.addEventListener('pagehide', () => ch.postMessage({ t: 'bye', id: me }));
+    window.addEventListener('pageshow', (e) => {
+      if ((e as PageTransitionEvent).persisted) ch.postMessage({ t: 'hello', id: me });
+    });
+  }
   // 0.6.0: when another site opened this window for a sign-in (docs/SIGNIN-REQUEST.md); 0.7.0: or
   // a payment (docs/PAY-REQUEST.md). Does nothing when there is no opener. postMessage is not
   // governed by CSP, so the policy is unchanged.
@@ -171,20 +220,41 @@ async function boot(): Promise<void> {
     },
     onUpdate: (next, running, installUpdate) => {
       if (!updateBox) return;
+      // 0.12.0: never in the middle of a payment, a site's request or the backup: the prompt waits
+      // until that screen is left (the update itself still installs only when tapped).
+      if (updateWaits(app.state.get().screen)) {
+        const stop = app.state.subscribe((st) => {
+          if (updateWaits(st.screen)) return;
+          stop();
+          showUpdate(next, running, installUpdate);
+        });
+        return;
+      }
+      showUpdate(next, running, installUpdate);
+    },
+    onError: (message) => app.announce(message),
+  });
+  function showUpdate(next: { appVersion: string; buildHash: string }, running: string | null, installUpdate: () => Promise<void> | void): void {
+      if (!updateBox) return;
       updateBox.replaceChildren(
         h(
           'div',
           { class: 'update-in' },
           h('p', { class: 'update-t' }, `Update ready: version ${next.appVersion}`),
-          h('p', { class: 'small muted' }, `It installs when you accept. You run build ${running ? `${running.slice(0, 16)}…` : 'unknown'}. You can compare the new build hash with the published build-info.json.`),
-          h('p', { class: 'mono small hash' }, next.buildHash),
+          // 0.11.0: plain words first; the build hashes for checking stay one tap away.
+          h('p', { class: 'small muted' }, 'It installs only when you tap Install. Your wallet and settings stay as they are.'),
           h('div', { class: 'actions' }, button('Install update', () => void installUpdate(), 'btn primary small'), button('Not now', () => (updateBox.hidden = true), 'btn small ghost')),
+          h(
+            'details',
+            { class: 'mini update-more' },
+            h('summary', {}, 'Check the build'),
+            h('p', { class: 'small muted' }, `You run build ${running ? `${running.slice(0, 16)}…` : 'unknown'}. Compare the new build hash with the published build-info.json.`),
+            h('p', { class: 'mono small hash' }, next.buildHash),
+          ),
         ),
       );
       updateBox.hidden = false;
-    },
-    onError: (message) => app.announce(message),
-  });
+  }
 }
 
 void boot().catch(() => fatal('The wallet failed to start. Reload the page.'));

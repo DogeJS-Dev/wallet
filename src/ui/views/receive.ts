@@ -1,6 +1,8 @@
 /** Receive: large QR, address with copy, optional amount (updates the QR), new address, share. Works offline. */
 
-import { parseOptionalAmount, paymentUri, qrMatrix, qrPath } from '../../lib/uri.js';
+import { REQUEST_NOTE_MAX, parseOptionalAmount, paymentUri, qrMatrix, qrPath, requestShareText } from '../../lib/uri.js';
+import { requestPaid } from '../../lib/activity.js';
+import { doge } from './main.js';
 import { screenHeader, type ViewCtx } from '../app.js';
 import { append, button, chip, clear, copyText, field, h, icon, setFieldError, svg, toast } from '../dom.js';
 import { deviceAddressForScript } from '@dogejs/ledger';
@@ -44,6 +46,9 @@ export function receiveView(ctx: ViewCtx): void {
   const addrEl = h('p', { class: 'address mono', id: 'recv-address' });
   const uriEl = h('p', { class: 'uri mono small' });
   const amount = field('Amount to request (optional)', h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'e.g. 25' }) as HTMLInputElement, 'In DOGE. The QR code and link include it. Leave empty to let the payer choose.');
+  // 0.12.0: a note for the payer (BIP21 "message"), in the QR code and the shared request.
+  const note = field('Note for the payer (optional)', h('input', { type: 'text', autocomplete: 'off', maxlength: String(REQUEST_NOTE_MAX), placeholder: 'e.g. Lunch on Friday', enterkeyhint: 'done' }) as HTMLInputElement);
+  const paidLine = h('p', { class: 'paid-line', id: 'req-paid', role: 'status', 'aria-live': 'polite' });
   const limitNote = h('p', { class: 'help-line', 'aria-live': 'polite' });
   const listBox = h('div', {});
   const indexEl = h('span', { class: 'chip info idx' });
@@ -62,7 +67,13 @@ export function receiveView(ctx: ViewCtx): void {
     const a = w.receiveAddress();
     const amt = parseOptionalAmount(amount.control.value);
     setFieldError(amount, amt.ok ? undefined : amt.reason);
-    uri = paymentUri(a.address, amt.ok ? amt.koinu : undefined);
+    uri = paymentUri(a.address, amt.ok ? amt.koinu : undefined, note.control.value);
+    // When the request starts (first amount or note for this address), remember it in memory for "Check if paid".
+    const asking = (amt.ok && amt.koinu !== undefined) || note.control.value.trim() !== '';
+    const req = ctx.app.request;
+    if (asking && (!req || req.address !== a.address)) ctx.app.request = { address: a.address, since: Date.now() };
+    checkBtn.hidden = !asking || noServer;
+    shareBtn && (shareLabel.textContent = asking ? 'Share request' : 'Share');
     addrEl.textContent = a.address;
     uriEl.textContent = uri;
     indexEl.textContent = `#${a.index}`;
@@ -84,6 +95,7 @@ export function receiveView(ctx: ViewCtx): void {
     );
   };
   amount.control.addEventListener('input', draw);
+  note.control.addEventListener('input', draw);
   // 0.8.0: a Ledger account can show the address on the device, to check it against this screen.
   const deviceBox = h('div', { class: 'device-check', 'aria-live': 'polite', id: 'recv-device' });
   const showOnDevice = w.hardware
@@ -111,39 +123,118 @@ export function receiveView(ctx: ViewCtx): void {
     : null;
   if (showOnDevice) showOnDevice.id = 'recv-show-device';
   const noServer = w.settings.endpoints[w.settings.network].length === 0;
-  const offline = !noServer && w.snapshot.status !== 'ready';
+  // 0.11.0: "Offline" only when the browser is offline or the last refresh failed (it was also shown
+  // while the balance was simply loading or not refreshed yet).
+  const offline = !noServer && (ctx.app.doc.defaultView?.navigator.onLine === false || (w.snapshot.status === 'error' && !w.snapshot.problem));
   const share = ctx.env.share;
+  const shareLabel = h('span', {}, 'Share');
+  const shareBtn = share
+    ? h('button', { type: 'button', class: 'btn', id: 'recv-share', onclick: async () => {
+        const amt = parseOptionalAmount(amount.control.value);
+        try {
+          await share({ title: 'Dogecoin payment request', text: requestShareText(uri, amt.ok ? amt.koinu : undefined, note.control.value) });
+        } catch {
+          /* the user closed the share sheet */
+        }
+      } }, icon('share'), shareLabel)
+    : null;
+  // 0.12.0: "Check if paid", on demand only (one refresh, then the wallet's own history is read).
+  const checkBtn = h('button', { type: 'button', class: 'btn small', id: 'req-check', hidden: true, onclick: async () => {
+    const req = ctx.app.request;
+    if (!req) return;
+    const amt = parseOptionalAmount(amount.control.value);
+    checkBtn.disabled = true;
+    paidLine.className = 'paid-line';
+    paidLine.textContent = 'Checking…';
+    try {
+      await w.refresh();
+    } catch {
+      /* the snapshot carries the error */
+    }
+    checkBtn.disabled = false;
+    if (w.snapshot.status !== 'ready') {
+      paidLine.textContent = `Could not check right now. ${w.snapshot.error ?? ''}`.trim();
+      return;
+    }
+    const used = w.receiveList().some((r) => r.address.address === req.address && r.used);
+    const hit = requestPaid(w.snapshot.history, { addressUsed: used, ...(amt.ok && amt.koinu !== undefined ? { amount: amt.koinu } : {}), sinceMs: req.since });
+    paidLine.className = `paid-line ${hit ? 'ok' : ''}`;
+    paidLine.textContent = hit ? `Paid: ${doge(hit.received)} arrived${hit.confirmed ? '.' : ' (pending, not in a block yet).'}` : `Not paid yet. Checked ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+  } }, icon('refresh'), ' Check if paid') as HTMLButtonElement;
+  // 0.11.0: the button itself says "Copied" for a moment (and the toast stays for screen readers).
+  const copyLabel = h('span', {}, 'Copy address');
+  const copyBtn = h('button', { type: 'button', class: 'btn primary big', id: 'copy-address', onclick: async () => {
+    const ok = await copyText(w.receiveAddress().address);
+    toast(ok ? 'Address copied.' : 'Copy failed: select the address and copy it.', 'ok');
+    if (!ok) return;
+    copyBtn.classList.add('copied');
+    copyLabel.textContent = 'Copied';
+    clear(copyIc);
+    copyIc.append(icon('check'));
+    setTimeout(() => {
+      copyBtn.classList.remove('copied');
+      copyLabel.textContent = 'Copy address';
+      clear(copyIc);
+      copyIc.append(icon('copy'));
+    }, 1800);
+  } }, h('span', { class: 'btn-ic' }, icon('copy')), copyLabel);
+  const copyIc = copyBtn.firstChild as HTMLElement;
   append(
     ctx.main,
     screenHeader('Receive', undefined, { label: 'Home', onClick: () => ctx.go('home') }),
     h(
       'section',
       { class: 'card receive-card', 'aria-label': 'Your address' },
-      h('div', { class: 'qr-tile' }, qrBox),
+      h('button', { type: 'button', class: 'qr-tile', id: 'qr-big', 'aria-label': 'Show the QR code larger', onclick: () => openBigQr(ctx, uri, w.receiveAddress().address) }, qrBox, h('span', { class: 'qr-zoom', 'aria-hidden': 'true' }, icon('expand'))),
       h('div', { class: 'address-row' }, h('p', { class: 'label', id: 'recv-label' }, `Your ${w.settings.network === 'mainnet' ? 'Dogecoin' : 'testnet'} address `, indexEl), addrEl),
       h(
         'div',
         { class: 'actions stack' },
-        h('button', { type: 'button', class: 'btn primary big', onclick: async () => toast((await copyText(w.receiveAddress().address)) ? 'Address copied.' : 'Copy failed: select the address and copy it.', 'ok') }, icon('copy'), ' Copy address'),
-        share
-          ? h('button', { type: 'button', class: 'btn', onclick: async () => {
-              try {
-                await share({ title: 'My Dogecoin address', text: uri });
-              } catch {
-                /* the user closed the share sheet */
-              }
-            } }, icon('share'), ' Share')
-          : null,
+        copyBtn,
+        shareBtn,
         showOnDevice,
       ),
       deviceBox,
     ),
     offline ? h('p', { class: 'help-line' }, 'Offline: this is the next unused address from the last check.') : null,
     noServer ? h('p', { class: 'help-line' }, 'Made on this device. Connect a server to see payments arrive.') : null,
-    h('div', { class: 'card' }, amount.wrap, h('p', { class: 'label' }, 'Payment link'), uriEl),
+    h('div', { class: 'card req-card' }, amount.wrap, note.wrap, h('p', { class: 'label' }, 'Payment link'), uriEl, h('div', { class: 'actions' }, checkBtn), paidLine),
     h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn small', onclick: newAddress }, icon('plus'), ' New address')),
     limitNote,
     listBox,
   );
   draw();
+}
+
+/**
+ * 0.11.0: the QR code full screen (tap the code): easier to scan from another phone, bright on white
+ * in both themes. Closes with the button, Escape, or a tap anywhere; focus returns to the code.
+ */
+export function openBigQr(ctx: ViewCtx, uri: string, address: string): void {
+  const doc = ctx.app.doc;
+  const opener = doc.activeElement as HTMLElement | null;
+  const close = () => {
+    doc.removeEventListener('keydown', onKey);
+    view.remove();
+    doc.body.classList.remove('qr-open');
+    opener?.focus?.();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+  };
+  const closeBtn = h('button', { type: 'button', class: 'btn big', onclick: close }, 'Close');
+  const view = h(
+    'div',
+    { class: 'qr-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'QR code', onclick: (e: Event) => {
+      if (e.target === view) close();
+    } },
+    h('div', { class: 'qr-full-in' }, qrSvg(uri, `QR code for ${uri}`), h('p', { class: 'mono address' }, address), closeBtn),
+  );
+  doc.addEventListener('keydown', onKey);
+  ctx.onLeave(() => {
+    if (view.isConnected) close();
+  });
+  doc.body.append(view);
+  doc.body.classList.add('qr-open');
+  closeBtn.focus();
 }

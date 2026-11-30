@@ -196,6 +196,13 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
   }, { timeout, interval: 10 });
 }
 
+/** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
+async function practise(next: string): Promise<void> {
+  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  (document.getElementById('start-practice') as HTMLButtonElement).click();
+  await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
+}
+
 async function bootUi(opts: { mainnet?: boolean } = {}) {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
@@ -216,6 +223,7 @@ async function bootUi(opts: { mainnet?: boolean } = {}) {
 async function createWithPin(): Promise<void> {
   expect(screen()).toBe('welcome');
   click('Create a new wallet');
+  if (screen() === 'start') await practise('pin');
   expect(screen()).toBe('pin');
   expect(document.querySelector('.steps')).toBeNull(); // one step: no step bar
   keypad(PIN);
@@ -348,6 +356,7 @@ describe('backup later in the UI', () => {
   it('the password path: create with a password, the phrase needs the password again', async () => {
     const { w } = await bootUi();
     click('Create a new wallet');
+    await practise('pin');
     click('Use a password instead (stronger)');
     expect(screen()).toBe('passphrase');
     const [p1, p2] = [...document.querySelectorAll<HTMLInputElement>('input[type="password"]')];

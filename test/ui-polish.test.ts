@@ -46,6 +46,13 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
     if (!cond()) throw new Error(`waiting for ${what} (screen ${screen()}): ${text().slice(0, 300)}`);
   }, { timeout, interval: 10 });
 }
+
+/** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
+async function practise(next: string): Promise<void> {
+  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  (document.getElementById('start-practice') as HTMLButtonElement).click();
+  await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
+}
 const label = (name: string) => [...document.querySelectorAll('label')].find((l) => l.textContent === name);
 
 async function boot(chain: FakeChain): Promise<{ app: App; wallet: Wallet }> {
@@ -77,6 +84,7 @@ async function boot(chain: FakeChain): Promise<{ app: App; wallet: Wallet }> {
 
 async function restore(method: 'pin' | 'password'): Promise<void> {
   click('Restore from recovery phrase');
+  if (screen() === 'start') await practise('restore');
   (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
   click('Continue');
   if (method === 'pin') {
@@ -99,6 +107,7 @@ describe('0.9.1 polish', () => {
     const { wallet } = await boot(chain);
     // Without a server neither tile is primary (the server card holds the main action).
     click('Create a new wallet');
+    await practise('pin');
     keypad(PIN);
     keypad(PIN);
     await until(() => screen() === 'home', 'home', 20_000);
@@ -150,7 +159,7 @@ describe('0.9.1 polish', () => {
   });
 
   it('one wording for a wrong PIN everywhere', () => {
-    expect(wrongPinText({ failures: 1, freeLeft: 4, waitMs: 0 })).toBe('Wrong PIN');
+    expect(wrongPinText({ failures: 1, freeLeft: 4, waitMs: 0 })).toBe('Wrong PIN. 4 tries left.');
     expect(wrongPinText({ failures: 3, freeLeft: 2, waitMs: 0 })).toBe('Wrong PIN. 2 tries left before a 1 minute wait.');
     expect(wrongPinText({ failures: 4, freeLeft: 1, waitMs: 0 })).toBe('Wrong PIN. 1 try left before a 1 minute wait.');
     expect(wrongPinText({ failures: 5, freeLeft: 0, waitMs: 60_000 })).toBe('Too many wrong PINs. Try again in 1:00.');

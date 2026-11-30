@@ -159,6 +159,12 @@ export interface Snapshot {
   verifyActive: boolean;
   /** 0.10.0: requests of the free public service in the last refresh (BlockCypher, Blockchair), for the record. */
   serviceRequests?: { blockcypher: number; blockchair: number };
+  /**
+   * 0.12.0: the balance and history shown are the last ones this page saw for the same account, at this
+   * time (ms), kept in memory only across a lock. Cleared by the next successful refresh. While set,
+   * `updatedAt` is undefined and `status` is not 'ready', so nothing can be sent from these numbers.
+   */
+  asOf?: number;
 }
 
 const ZERO: Balance = { confirmed: 0n, unconfirmed: 0n, spendable: 0n, reserved: 0n, total: 0n };
@@ -230,6 +236,8 @@ export class Wallet {
   #raw = new Map<string, string>();
   #utxos: WalletUtxo[] = [];
   #snapshot: Snapshot = emptySnapshot();
+  /** 0.12.0: the last refreshed balance and history of the account that was open (memory only). */
+  #lastSeen: { key: string; at: number; balance: Balance; history: HistoryEntry[]; tip?: number } | undefined;
   #refreshing: Promise<Snapshot> | undefined;
   #abort: AbortController | undefined;
   #failures = 0;
@@ -812,6 +820,11 @@ export class Wallet {
     const meta = meta0 ? { receive: Math.max(stored.receive, meta0.receive), change: Math.max(stored.change, meta0.change) } : stored;
     this.#health = this.#freshHealth();
     this.#snapshot = { ...emptySnapshot(), nextReceiveIndex: meta.receive, nextChangeIndex: meta.change, outbox: [...this.#outbox.list()], endpoints: this.#healthList() };
+    const seen = this.#lastSeen;
+    if (seen && seen.key === `${this.#settings.network}|${view.xpub}`) {
+      this.#snapshot = { ...this.#snapshot, balance: { ...seen.balance, spendable: 0n }, history: seen.history, asOf: seen.at, ...(seen.tip !== undefined ? { tip: seen.tip } : {}) };
+    }
+    this.#lastSeen = undefined;
     this.#receiveOffset = 0;
     for (const e of this.#outbox.list()) if (e.state === 'sent') this.#track(e.txid);
     this.#emit();
@@ -898,6 +911,12 @@ export class Wallet {
   /** Wipes keys from memory and forgets all derived and fetched data. Safe to call any time. */
   lock(): void {
     const wasUnlocked = this.#view !== undefined;
+    // 0.12.0: remember (in memory only, never stored) what the last refresh showed, so the same account
+    // shows it "as of" right after the next unlock while the fresh refresh runs.
+    const sn = this.#snapshot;
+    if (this.#view && sn.updatedAt !== undefined && !sn.problem) {
+      this.#lastSeen = { key: `${this.#settings.network}|${this.#view.xpub}`, at: sn.updatedAt, balance: sn.balance, history: sn.history, ...(sn.tip !== undefined ? { tip: sn.tip } : {}) };
+    }
     this.#abort?.abort();
     this.#abort = undefined;
     this.#refreshing = undefined;
@@ -928,6 +947,7 @@ export class Wallet {
   /** Deletes everything this wallet stored on this device. */
   async wipe(): Promise<void> {
     this.lock();
+    this.#lastSeen = undefined;
     await wipeStore(this.#d.store);
     this.#hasVault = false;
     this.#backupPending = false;
@@ -1104,6 +1124,7 @@ export class Wallet {
         ...(pub && before ? { serviceRequests: { blockcypher: pub.blockcypher.http.sent - before.bc, blockchair: (pub.blockchair?.http.sent ?? 0) - before.ch } } : {}),
       };
       if (!pub) delete this.#snapshot.serviceRequests;
+      delete this.#snapshot.asOf;
       delete this.#snapshot.error;
       delete this.#snapshot.problem;
       if (check.bad.length > 0) {
