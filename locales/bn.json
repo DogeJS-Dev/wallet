@@ -581,6 +581,7 @@
  "more.typeExactly": "হুবহু লিখুন: {phrase}",
  "more.updates": "আপডেট",
  "more.version": "সংস্করণ {version}",
+ "more.vibrateOnSuccess": "সফল হলে ভাইব্রেট করুন",
  "more.watchOnlyExport": "শুধু-দেখার এক্সপোর্ট",
  "more.whenYourServerReports": "আপনার সার্ভার কোনো কনফার্মেশন জানালে এই ডিভাইস নিজেই প্রমাণ যাচাই করে: merkle প্রমাণ, ব্লক হেডার এবং পরের ব্লকগুলোর proof of work।",
  "more.whileTheWalletIs": "ওয়ালেট আনলক থাকা অবস্থায় অ্যাকাউন্ট কী মেমোরিতে থাকে। লক করলে তা মুছে যায়, আর কয়েক মিনিট কিছু না করলে ওয়ালেট নিজেই লক হয়ে যায়।",

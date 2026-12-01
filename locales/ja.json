@@ -573,6 +573,7 @@
  "more.typeExactly": "正確に入力してください: {phrase}",
  "more.updates": "アップデート",
  "more.version": "バージョン {version}",
+ "more.vibrateOnSuccess": "成功時にバイブレーション",
  "more.watchOnlyExport": "閲覧専用エクスポート",
  "more.whenYourServerReports": "サーバーが承認を報告すると、この端末が自分で証明を確認します。確認するのは、マークル証明、ブロックヘッダー、そして後続ブロックのプルーフ・オブ・ワークです。",
  "more.whileTheWalletIs": "ウォレットのロック解除中は、アカウントの鍵がメモリに保持されます。ロックすると消去されます。また、数分間操作がないとウォレットは自動でロックされます。",

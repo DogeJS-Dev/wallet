@@ -69,7 +69,7 @@ The full description of every screen, the safety model and the file formats is i
 
 ## Status
 
-Version 0.15.0. The package is private and not published to npm: the app is served as static files. It has had no external security review. It was tested with unit and jsdom tests and in headless Chrome against fake local servers. It has not been used against a real Esplora or electrs-doge server or the real Dogecoin network, on real phones, or with a real Ledger (the hardware support is a beta built to Ledger's published protocol). It starts on the test network; the main network needs a typed confirmation.
+Version 0.15.1. The package is private and not published to npm: the app is served as static files. It has had no external security review. It was tested with unit and jsdom tests and in headless Chrome against fake local servers. It has not been used against a real Esplora or electrs-doge server or the real Dogecoin network, on real phones, or with a real Ledger (the hardware support is a beta built to Ledger's published protocol). It starts on the test network; the main network needs a typed confirmation.
 
 On the main network the wallet can use a free public service (BlockCypher, cross-checked with Blockchair) that you choose with one tap. It is free and public, not run by DogeJS, and limited: the wallet keeps its own request budget so it does not exceed the free limits. That path was built from responses captured from the real services (read endpoints only); no real payment has been sent through it. Your balance and the addresses you look up are visible to the service you pick, as with any server. For real money, use your own server.
 

@@ -589,6 +589,7 @@
  "more.typeExactly": "Tape exactement : {phrase}",
  "more.updates": "Mises à jour",
  "more.version": "Version {version}",
+ "more.vibrateOnSuccess": "Vibrer en cas de réussite",
  "more.watchOnlyExport": "Export en lecture seule",
  "more.whenYourServerReports": "Quand ton serveur annonce une confirmation, cet appareil vérifie lui-même la preuve : la preuve de Merkle, l'en-tête du bloc et la preuve de travail des blocs suivants.",
  "more.whileTheWalletIs": "Tant que le portefeuille est déverrouillé, la clé du compte est gardée en mémoire. Le verrouillage l'efface, et le portefeuille se verrouille seul après quelques minutes d'inactivité.",

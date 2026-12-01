@@ -581,6 +581,7 @@
  "more.typeExactly": "بالکل یہی لکھیں: {phrase}",
  "more.updates": "اپ ڈیٹس",
  "more.version": "ورژن {version}",
+ "more.vibrateOnSuccess": "کامیابی پر وائبریٹ کریں",
  "more.watchOnlyExport": "صرف دیکھنے والا ایکسپورٹ",
  "more.whenYourServerReports": "جب آپ کا سرور کسی تصدیق کی اطلاع دیتا ہے، تو یہ آلہ خود ثبوت جانچتا ہے: merkle ثبوت، بلاک ہیڈر اور اگلے بلاکس کا proof of work۔",
  "more.whileTheWalletIs": "جب تک والیٹ ان لاک ہے، اکاؤنٹ کی چابی میموری میں رہتی ہے۔ لاک کرنے سے یہ مٹ جاتی ہے، اور چند منٹ استعمال نہ ہونے پر والیٹ خود لاک ہو جاتا ہے۔",

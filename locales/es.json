@@ -589,6 +589,7 @@
  "more.typeExactly": "Escribe exactamente: {phrase}",
  "more.updates": "Actualizaciones",
  "more.version": "Versión {version}",
+ "more.vibrateOnSuccess": "Vibrar al completar",
  "more.watchOnlyExport": "Exportar solo lectura",
  "more.whenYourServerReports": "Cuando tu servidor indica una confirmación, este dispositivo comprueba la prueba por sí mismo: la prueba de Merkle, la cabecera del bloque y la prueba de trabajo de los bloques siguientes.",
  "more.whileTheWalletIs": "Mientras la billetera está desbloqueada, la clave de la cuenta se guarda en la memoria. Al bloquearla se borra, y la billetera se bloquea sola tras unos minutos sin uso.",

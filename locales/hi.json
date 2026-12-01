@@ -581,6 +581,7 @@
  "more.typeExactly": "ठीक यही लिखें: {phrase}",
  "more.updates": "अपडेट",
  "more.version": "वर्ज़न {version}",
+ "more.vibrateOnSuccess": "सफल होने पर वाइब्रेट करें",
  "more.watchOnlyExport": "केवल देखने वाला एक्सपोर्ट",
  "more.whenYourServerReports": "जब आपका सर्वर कोई कन्फ़र्मेशन बताता है, तो यह डिवाइस खुद सबूत जाँचता है: merkle proof, ब्लॉक हेडर और अगले ब्लॉक का proof of work।",
  "more.whileTheWalletIs": "जब तक वॉलेट अनलॉक है, अकाउंट की कुंजी मेमोरी में रहती है। लॉक करने से यह मिट जाती है, और कुछ मिनट कुछ न करने पर वॉलेट अपने-आप लॉक हो जाता है।",

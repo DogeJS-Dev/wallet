@@ -581,6 +581,7 @@
  "more.typeExactly": "Gib genau ein: {phrase}",
  "more.updates": "Updates",
  "more.version": "Version {version}",
+ "more.vibrateOnSuccess": "Bei Erfolg vibrieren",
  "more.watchOnlyExport": "Nur-Ansicht-Export",
  "more.whenYourServerReports": "Wenn dein Server eine Bestätigung meldet, prüft dieses Gerät den Nachweis selbst: den Merkle-Nachweis, den Block-Header und den Proof of Work der nächsten Blöcke.",
  "more.whileTheWalletIs": "Solange das Wallet entsperrt ist, liegt der Kontoschlüssel im Speicher. Beim Sperren wird er gelöscht. Nach einigen Minuten ohne Aktivität sperrt sich das Wallet selbst.",

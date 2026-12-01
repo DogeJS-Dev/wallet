@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1 (2026-11-30)
+
+- Languages: the string added in 0.15.0 is translated in all 12 languages.
+- Translation script: applying reviews no longer writes empty files for languages that are not translated yet.
+
 ## 0.15.0 (2026-11-30)
 
 A GUI round: the wallet should feel like a finished phone app. Unchanged: cryptography, the vault and every

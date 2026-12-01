@@ -573,6 +573,7 @@
  "more.typeExactly": "请准确输入：{phrase}",
  "more.updates": "更新",
  "more.version": "版本 {version}",
+ "more.vibrateOnSuccess": "成功时振动",
  "more.watchOnlyExport": "仅观察导出",
  "more.whenYourServerReports": "当你的服务器报告确认时，这台设备会自己检查证明：默克尔证明、区块头以及后续区块的工作量证明。",
  "more.whileTheWalletIs": "钱包解锁期间，账户密钥保存在内存中。锁定会清除它；闲置几分钟后，钱包也会自动锁定。",

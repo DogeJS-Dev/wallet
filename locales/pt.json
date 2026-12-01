@@ -589,6 +589,7 @@
  "more.typeExactly": "Digite exatamente: {phrase}",
  "more.updates": "Atualizações",
  "more.version": "Versão {version}",
+ "more.vibrateOnSuccess": "Vibrar ao concluir",
  "more.watchOnlyExport": "Exportação somente leitura",
  "more.whenYourServerReports": "Quando seu servidor informa uma confirmação, este dispositivo verifica a prova por conta própria: a prova de Merkle, o cabeçalho do bloco e a prova de trabalho dos blocos seguintes.",
  "more.whileTheWalletIs": "Enquanto a carteira está desbloqueada, a chave da conta fica na memória. Bloquear apaga essa chave, e a carteira se bloqueia sozinha após alguns minutos sem uso.",

@@ -573,6 +573,7 @@
  "more.typeExactly": "Ketik persis: {phrase}",
  "more.updates": "Pembaruan",
  "more.version": "Versi {version}",
+ "more.vibrateOnSuccess": "Getar saat berhasil",
  "more.watchOnlyExport": "Ekspor hanya pantau",
  "more.whenYourServerReports": "Saat server Anda melaporkan konfirmasi, perangkat ini memeriksa buktinya sendiri: bukti merkle, header blok, dan proof of work dari blok-blok berikutnya.",
  "more.whileTheWalletIs": "Selama kunci dompet terbuka, kunci akun disimpan di memori. Mengunci dompet akan menghapusnya, dan dompet terkunci sendiri setelah beberapa menit tidak dipakai.",

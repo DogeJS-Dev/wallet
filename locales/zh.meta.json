@@ -2809,6 +2809,11 @@
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
   },
+  "more.vibrateOnSuccess": {
+   "src": "80e7390eb76a69c0",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-01"
+  },
   "more.watchOnlyExport": {
    "src": "d7ea5276d68a7e4c",
    "by": "claude-opus-5-5",
