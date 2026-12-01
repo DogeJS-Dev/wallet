@@ -166,6 +166,7 @@ export function receiveView(ctx: ViewCtx): void {
   const copyLabel = h('span', {}, t('receive.copyAddress'));
   const copyBtn = h('button', { type: 'button', class: 'btn primary big', id: 'copy-address', onclick: async () => {
     const ok = await copyText(w.receiveAddress().address);
+    if (ok) ctx.app.haptic('tick');
     toast(ok ? t('receive.addressCopied') : t('receive.copyFailedSelectThe'), 'ok');
     if (!ok) return;
     copyBtn.classList.add('copied');

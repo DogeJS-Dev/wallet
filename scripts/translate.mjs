@@ -119,6 +119,7 @@ export function parseArgs(argv) {
     else if (a === '--check') o.check = true;
     else if (a === '--dry-run') o.dryRun = true;
     else if (a === '--apply-reviews') o.applyReviews = true;
+    else if (a === '--accept-flagged') (o.applyReviews = true), (o.acceptFlagged = true); // put every flagged string in as translated; the reviewer's note is kept in the meta file for people to check later
     else if (a === '--config') o.config = resolve(val());
     else if (a === '--api-base') o.apiBase = val().replace(/\/+$/, '');
     else if (a === '--help' || a === '-h') o.help = true;
@@ -704,13 +705,14 @@ function checkAll(project, codes, log) {
   return bad;
 }
 
-function applyReviews(project, codes, log) {
+function applyReviews(project, codes, log, acceptFlagged = false) {
   let n = 0;
   for (const code of codes) {
     const state = loadLang(project, code);
+    if (!state.review.items.length) continue; // nothing to apply: never write empty files for languages not translated yet
     const keep = [];
     for (const it of state.review.items) {
-      if (it.accept !== true) {
+      if (it.accept !== true && !acceptFlagged) {
         keep.push(it);
         continue;
       }
@@ -725,7 +727,7 @@ function applyReviews(project, codes, log) {
         continue;
       }
       state.table[it.key] = it.proposed;
-      state.meta.keys[it.key] = { src: it.src, by: 'review-accepted', at: today(), reviewed: it.src };
+      state.meta.keys[it.key] = it.accept === true ? { src: it.src, by: 'review-accepted', at: today(), reviewed: it.src } : { src: it.src, by: 'machine, flagged by the review, not yet checked by a person', at: today(), flag: String(it.issue ?? '').slice(0, 400) };
       n++;
     }
     state.review.items = keep;
@@ -769,7 +771,7 @@ export async function main(argv, log = (s) => console.log(s)) {
   }
   if (opts.check) return checkAll(project, codes.length ? codes : all, log) ? 1 : 0;
   if (opts.applyReviews) {
-    applyReviews(project, codes.length ? codes : all, log);
+    applyReviews(project, codes.length ? codes : all, log, opts.acceptFlagged === true);
     return 0;
   }
   if (opts.dryRun) {

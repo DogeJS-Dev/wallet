@@ -86,6 +86,21 @@ Words used everywhere in the app: **recovery phrase** (the 24 words), **PIN** (6
 
 ## Features in detail
 
+### Look and feel (0.15.0)
+
+- **Pull to refresh** on Home and on a transaction (touch): the screen follows the finger, a round indicator
+  fills, "Release to refresh", spins, then a tick and the update time or "Could not refresh.". Only a one-finger,
+  mostly downward pull from the very top counts. The browser's own pull-to-refresh (it would reload, and lock,
+  the wallet), sideways "back" overscroll and the bounce are off for the page (`overscroll-behavior: none`).
+- Placeholders instead of "Loading…"; the activity as one card with day headings; an empty list with the Doge and
+  a Receive button; the app icon on the first and lock screens and in the top bar; press states; the active tab in
+  a soft yellow pill; a rounded window with two columns on Home on wide screens; the balance rolls to a new value.
+  All motion is off with the system's reduced-motion setting.
+- **Optional**: a short vibration on success (Android; More, Display, "Vibrate on success"); a payment on its way
+  as a number on the installed app's icon (where supported) and in the page title, never while locked or with the
+  balance hidden; home-screen shortcuts Receive, Send and Scan (manifest `shortcuts`, `?go=receive|send|scan`);
+  after an automatic lock, unlocking returns to the open tab.
+
 ### Languages (0.13.0; 0.14.0: 13 languages shipped)
 
 0.14.0: the owner's run made Spanish, French, Chinese (Simplified), Hindi, Arabic, Bengali, Portuguese, Russian,
@@ -180,7 +195,7 @@ Everyday use:
   unlocked, marked "As of 10:42 · updating…", until the refresh replaces them. They cannot be used to
   send (`sendBlocker` still says NOT_LOADED; no coins are known until the refresh). Removing the wallet
   forgets them; another account never sees them.
-- **Pull to refresh** on Home (touch). Automatic refresh every minute, backing off to 2, 4, 8 and at most
+- **Pull to refresh** on Home (touch; 0.15.0: also on a transaction, see "Look and feel"). Automatic refresh every minute, backing off to 2, 4, 8 and at most
   15 minutes after failures, waiting for the free service's pause to end, and refreshing at once when
   the browser comes back online or the app comes back to the front.
 - **Free-service allowance**: out of sight until a quarter or less of the hour is left, or paused.
@@ -799,8 +814,8 @@ npm test            # vitest (unit tests and jsdom tests of the real app)
 npm run typecheck
 npm run build       # production build (WALLET_OUT to choose the folder)
 WALLET_OUT=/tmp/wallet-test/wallet/app node build.mjs --test-rules regtest-for-testnet   # TEST build, never publish
-python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9261-9269, WALLET_E2E_PORT to move them); upgrades from the built 0.13.1 (WALLET_OLD_APP)
-python3 e2e/i18n_e2e.py  # 0.13.0: languages: every shipped language (0.14.0) and the pseudo-locales at 320/390/820/1280, a hostile locale, a changed file, offline (port 9261)
+python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9281-9289, WALLET_E2E_PORT to move them); upgrades from the built 0.14.2 (WALLET_OLD_APP)
+python3 e2e/i18n_e2e.py  # 0.13.0: languages: every shipped language (0.14.0) and the pseudo-locales at 320/390/820/1280, a hostile locale, a changed file, offline (port 9281)
 node scripts/pseudo-locales.mjs DIR   # 0.13.0: en-XA (accented, +40%) and ar-XB (right to left) for TEST builds (--test-locales DIR)
 node scripts/translate.mjs --dry-run --all   # 0.13.0: translation plan and cost estimate (docs/TRANSLATING.md)
 python3 e2e/public_e2e.py  # 0.10.0: the free public service against a FAKE BlockCypher/Blockchair (ports 8981, 8984; WALLET_PUBLIC_E2E_PORT to move them)
@@ -813,14 +828,14 @@ sizes and uses in `/path/to/dogejs`. (1) `python3 /path/to/dogejs
 (2) `node build.mjs` copies them into `site/wallet/app/icons/` and updates SHA256SUMS, build-info.json,
 the build hash and sw.js (installed copies are offered the update); (3) `sha256sum -c SHA256SUMS` in
 `site/wallet/app`, and a second build gives the same hash. Never copy icons into `site/wallet/app/` by
-hand. `icon-180.png` (Apple) is opaque and full bleed; `coin-96/128.png` are the in-app coin mark.
+hand. `icon-180.png` (Apple) is opaque and full bleed; `coin-96/128.png` are the coin mark (0.15.0: the top bar, first and lock screens show `icon-192.png`, the app icon).
 
 A test build checks testnet block headers against regtest proof-of-work rules so a fake server can
 mine a real chain; the build refuses to write it into the site folder and marks it everywhere.
 
 ## Status
 
-Version 0.14.0, not published to npm (the package is private: the app is served as static files).
+Version 0.15.0, not published to npm (the package is private: the app is served as static files).
 Not audited. Tested with unit and jsdom tests and in headless Chrome against fake local servers;
 it has not been used against a real Esplora or electrs-doge server or the real Dogecoin network
 (the free public service was built from responses captured from BlockCypher and Blockchair, read

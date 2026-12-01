@@ -587,6 +587,7 @@
  "more.yourRecoveryPhraseIs": "之后只能用助记词恢复钱包。请把写有单词的纸准备好。",
  "more.yourRecoveryPhraseIs2": "助记词是不依赖本设备的备份。",
  "more.yourServers": "你的服务器",
+ "msg.enterTheText": "请输入要签名的文字。",
  "msg.theTextContainsInvisible": "文本包含不可见字符或控制字符（显示为 \\u200B 这样的代码）。请小心：你在别处看到的内容可能与你签名的内容不同。",
  "msg.theTextMentionsPayments": "文本提到了付款或协议。签名证明你认可这段文本。只有确实同意时才签名。",
  "msg.theTextStartsOr": "文本开头或结尾有空格或换行。它们也是签名内容的一部分。",
@@ -909,6 +910,7 @@
  "send.how": "方式",
  "send.howMuch": "发送多少？",
  "send.ifAnythingOnThe": "如果 Ledger 上的任何内容与此屏幕不同，请在 Ledger 上拒绝。签名后的付款通过这里的检查之前，不会发送任何内容。",
+ "send.isSent": "= 将发送 {amount}",
  "send.label": "标签",
  "send.last": "上次 {amount}{v}",
  "send.light": "低",
@@ -1348,10 +1350,12 @@
  "txfile.fromYourServerChecked": "来自你的服务器，已核对",
  "txfile.iCheckedTheOutputs": "我已检查输出和手续费。为这个钱包的输入签名。",
  "txfile.inTheFileChecked": "来自文件，已核对",
+ "txfile.inputLine": "{state}；上一笔交易：{prev}",
  "txfile.inputsCoinsSpent": "输入（花费的币）",
  "txfile.inputsSignedByThis": {
   "other": "这个钱包已签名 {n} 个输入。{v} 文件中只包含签名和公钥，没有私钥。"
  },
+ "txfile.missing": "缺失",
  "txfile.noAddressDataOr": "（无地址：数据或非标准输出）",
  "txfile.noChecksum": "，无校验和",
  "txfile.notYours": "不是你的",

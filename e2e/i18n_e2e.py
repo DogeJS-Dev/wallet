@@ -26,7 +26,7 @@ language list (own names, English names, search by either, the current choice ti
 wallet exists); "Show in English" on Send in every shipped language; the strings held back for review shown in
 English and marked lang="en" (German: the unfinished-backup note on Remove; Japanese: the delete words, accepted
 in English); values in right-to-left rows read left to right. Shots: WALLET_I18N_SHOTS (default
-./reports/ad2-shots/i18n). Ports 9261 and +1 by default.
+./reports/ae1-shots/i18n). Ports 9281 and +1 by default (0.15.0).
 """
 import json
 import os
@@ -40,15 +40,17 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
 WORK = os.environ.get('WALLET_I18N_WORK', '/tmp/dogejs-wallet-i18n-e2e')
-SHOTS = os.environ.get('WALLET_I18N_SHOTS', './reports/ad2-shots/i18n')
-PORT = int(os.environ.get('WALLET_I18N_PORT', '9261'))
+SHOTS = os.environ.get('WALLET_I18N_SHOTS', './reports/ae1-shots/i18n')
+PORT = int(os.environ.get('WALLET_I18N_PORT', '9281'))
 APP = f'http://127.0.0.1:{PORT}/wallet/app/'
 STRICT = 'tools/strict_server.py'
 PIN = '382915'
 PHRASE = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
 SIZES = [(320, 640), (390, 844), (820, 1180), (1280, 800)]
 # 0.14.0: the languages this package ships (locale files next to it), checked like the pseudo-locales.
-SHIPPED = sorted(f[:-5] for f in os.listdir(os.path.join(PKG, 'locales')) if f.endswith('.json') and not f.endswith('.meta.json'))
+# 0.15.0: the languages the production build ships (its build-info.json), not every file in locales/: the owner's
+# translation run makes an empty placeholder file for each language it has not done yet, which the build leaves out.
+SHIPPED = sorted(json.load(open(os.path.join(PKG, '../../../dogejs/site/wallet/app/build-info.json'))).get('locales', {}))
 RTL = {'ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ar-XB'}
 procs = []
 n = {'ok': 0}

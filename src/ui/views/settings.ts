@@ -176,6 +176,9 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
     bigBox.checked = ctx.app.textLarge;
     const conBox = h('input', { type: 'checkbox', id: 'contrast-set' }) as HTMLInputElement;
     conBox.checked = ctx.app.contrastMore;
+    // 0.15.0: only where the device can vibrate (Android); iPhones have no vibration for web pages.
+    const buzzBox = ctx.env.vibrate ? (h('input', { type: 'checkbox', id: 'haptics-set' }) as HTMLInputElement) : null;
+    if (buzzBox) buzzBox.checked = ctx.app.haptics;
     // Shown at once, so the person can see the effect before saving.
     const preview = () => {
       ctx.app.doc.documentElement.classList.toggle('text-large', bigBox.checked);
@@ -189,9 +192,11 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
       curField.wrap,
       h('div', { class: 'check' }, bigBox, h('label', { for: 'text-large-set' }, t('more.largerText'))),
       h('div', { class: 'check' }, conBox, h('label', { for: 'contrast-set' }, t('more.strongerContrastDarkerText'))),
+      buzzBox ? h('div', { class: 'check' }, buzzBox, h('label', { for: 'haptics-set' }, t('more.vibrateOnSuccess'))) : null,
       h('div', { class: 'actions' }, button(t('more.save'), async () => {
         await ctx.app.setDisplayOptions({ textLarge: bigBox.checked, contrastMore: conBox.checked });
         await ctx.app.setHideBalance(hideBox.checked);
+        if (buzzBox) await ctx.app.setHaptics(buzzBox.checked);
         const cur = readFiat(curSel.value);
         await ctx.app.setFiat(cur);
         // The page's connection list was fixed at start; adding the rate source needs a reload.

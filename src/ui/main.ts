@@ -159,6 +159,16 @@ async function boot(): Promise<void> {
     languages: navigator.languages ?? [navigator.language],
     fetchLocale: (url, init) => fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer' }),
     fetchRate: (url, init) => fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }),
+    // 0.15.0: a short vibration on success (Android) and the installed app's icon badge, where the browser has them.
+    ...(typeof navigator.vibrate === 'function' ? { vibrate: (p: number | number[]) => navigator.vibrate(p) } : {}),
+    ...(typeof (navigator as Navigator & { setAppBadge?: unknown }).setAppBadge === 'function'
+      ? {
+          setBadge: (n: number) => {
+            const nav = navigator as Navigator & { setAppBadge: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+            void (n > 0 ? nav.setAppBadge(n) : nav.clearAppBadge ? nav.clearAppBadge() : nav.setAppBadge(0)).catch(() => undefined);
+          },
+        }
+      : {}),
   };
   // Second, stricter policy: the page may only connect to the endpoints you configured, plus (0.5.0)
   // the fixed built-in community servers for this network, so "Connect your server" can check them.
@@ -179,6 +189,13 @@ async function boot(): Promise<void> {
   if (handled !== null) {
     history.replaceState(null, '', location.pathname);
     if (handled.length <= 2000 && /^(web\+)?dogecoin:/i.test(handled) && !window.opener) app.pendingLink = handled;
+  }
+  // 0.15.0: a home-screen shortcut of the installed app (manifest "shortcuts": Receive, Send, Scan). Only these
+  // three words are accepted; the address bar is cleaned at once; the screen opens after unlock.
+  const goTo = new URLSearchParams(location.search).get('go');
+  if (goTo !== null) {
+    if (handled === null) history.replaceState(null, '', location.pathname);
+    if ((goTo === 'receive' || goTo === 'send' || goTo === 'scan') && !window.opener) app.pendingGo = goTo;
   }
   await app.start();
   // 0.12.0: notice another wallet tab or window in this browser (sites' pop-ups do not take part).

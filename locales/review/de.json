@@ -1,15 +1,5 @@
 {
  "language": "de",
  "note": "Safety-critical strings whose review found a problem. They are NOT in the locale file (the app shows English for them). Fix \"proposed\" if needed, set \"accept\": true, then run: node scripts/translate.mjs --apply-reviews",
- "items": [
-  {
-   "key": "more.itsRecoveryPhraseExists",
-   "src": "c0f77d974a470004",
-   "english": "Its recovery phrase exists only on this device. If it holds coins, removing it loses them. ",
-   "proposed": "Seine Wiederherstellungsphrase gibt es nur auf diesem Gerät. Wenn es Coins enthält, gehen sie beim Entfernen verloren. ",
-   "backTranslation": "Its recovery phrase exists only on this device. If it contains coins, they are lost when removing.",
-   "issue": "The neuter pronouns 'Seine' and 'es' most naturally refer to the nearest neuter noun, 'Gerät' (device), rather than the wallet, so 'if it holds coins' reads as being about the device and the wallet reference is unclear.",
-   "accept": false
-  }
- ]
+ "items": []
 }

@@ -16,7 +16,7 @@ import type { ProbeResult } from '../lib/wallet.js';
 import { button, clear, h, icon, toast } from './dom.js';
 import { VIEWS, type Screen } from './views/index.js';
 import { LedgerConnection } from './ledger.js';
-import { CONTRAST_KEY, FIAT_KEY, HIDE_BALANCE_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
+import { CONTRAST_KEY, FIAT_KEY, HAPTICS_KEY, HIDE_BALANCE_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
 import { RateFeed, type FetchFn } from '../../shared/rate.js';
 import { availableLanguages, chosenLocale, dirOf, intlLocale, languageInfo, LANGUAGE_KEY, pickFromBrowser, retranslate, setLanguage, setShowEnglish, showingEnglish, t, type Fetcher } from '../lib/i18n.js';
 import type { HidLike } from '@dogejs/ledger';
@@ -89,6 +89,10 @@ export interface AppEnv {
   languages?: readonly string[];
   /** 0.13.0: fetch for this build's locale files (same origin). Tests pass a fake; default: fetch. */
   fetchLocale?: Fetcher;
+  /** 0.15.0: navigator.vibrate, where the device has it (Android; not iPhone). */
+  vibrate?: (pattern: number | number[]) => boolean;
+  /** 0.15.0: the installed app's icon badge (navigator.setAppBadge), where the browser has it. 0 clears it. */
+  setBadge?: (n: number) => void;
 }
 
 /** The parts of the browser's BarcodeDetector the app uses. */
@@ -149,6 +153,14 @@ export class App {
   readonly probeCache = new Map<string, { at: number; result: ProbeResult }>();
   /** 0.7.0: a payment link to open after unlock (from a web+dogecoin: link, see main.ts). */
   pendingLink: string | undefined;
+  /** 0.15.0: a home-screen shortcut of the installed app (Receive, Send, Scan) to open after unlock. */
+  pendingGo: 'receive' | 'send' | 'scan' | undefined;
+  /** 0.15.0: the tab that was open when the wallet locked by itself (idle or hidden); unlocking returns to it. */
+  #resumeTab: Screen | undefined;
+  /** 0.15.0: a short vibration on success (where the device has one); More, Display can turn it off. */
+  haptics = true;
+  /** The page title as index.html has it (a waiting payment puts a count in front of it). */
+  #title = '';
   /**
    * 0.11.0: the person chose "Real Dogecoin" on the first-run question; once the wallet is open, Home
    * connects the free public service once by itself (the question's screen says it does).
@@ -189,12 +201,18 @@ export class App {
       timeoutMs: s.autoLockMinutes * 60_000,
       lockOnHide: s.lockOnHide,
       onLock: (reason) => {
+        const tab = TAB_OF[this.state.get().screen];
+        this.#resumeTab = tab === 'home' || tab === 'receive' || tab === 'send' || tab === 'settings' ? tab : undefined;
         this.lastLockReason = reason === 'idle' ? t('app.lockedAfterMinuteS', { autoLockMinutes: this.wallet.settings.autoLockMinutes }) : t('app.lockedBecauseTheApp');
         this.wallet.lock();
       },
     });
     wallet.onLock(() => this.#onLocked());
-    wallet.subscribe((snap) => this.#renderHealth(snap));
+    wallet.subscribe((snap) => {
+      this.#renderHealth(snap);
+      this.#renderBadge(snap);
+    });
+    this.#title = doc.title;
     for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) doc.addEventListener(ev, () => this.#autolock.activity(), { passive: true });
     doc.addEventListener('visibilitychange', () => this.#autolock.visibility(doc.visibilityState === 'hidden'));
     // 0.12.0: while typing on a touch screen the on-screen keyboard is up: the bottom tabs step aside so
@@ -223,6 +241,7 @@ export class App {
     });
     doc.getElementById('lock-btn')?.addEventListener('click', () => {
       this.lastLockReason = undefined;
+      this.#resumeTab = undefined;
       this.wallet.lock();
     });
     for (const tab of doc.querySelectorAll<HTMLButtonElement>('#tabbar [data-go]')) {
@@ -240,6 +259,7 @@ export class App {
     this.installFirstSkipped = (await this.env.uiStore?.get(INSTALL_FIRST_SKIPPED_KEY)) === '1';
     this.textLarge = (await this.env.uiStore?.get(TEXT_LARGE_KEY)) === '1';
     this.contrastMore = (await this.env.uiStore?.get(CONTRAST_KEY)) === '1';
+    this.haptics = (await this.env.uiStore?.get(HAPTICS_KEY)) !== '0';
     this.applyDisplay();
     // 0.12.0: with a wallet on this device, ask the browser again to keep its storage (Chrome and Safari
     // decide silently and may say yes later, e.g. once installed). Waits at most half a second.
@@ -279,9 +299,19 @@ export class App {
       this.pendingLink = undefined;
       return this.go('send', { link });
     }
+    // 0.15.0: a home-screen shortcut (Receive, Send, Scan) opens its screen.
+    if (this.pendingGo && this.wallet.unlocked) {
+      const go = this.pendingGo;
+      this.pendingGo = undefined;
+      this.#resumeTab = undefined;
+      return go === 'scan' ? this.go('send', { scan: true }) : this.go(go);
+    }
     // 0.7.0: no blocking server step after creation; the home screen offers the community servers.
     void opts;
-    this.go('home');
+    // 0.15.0: after the wallet locked by itself, unlocking returns to the tab that was open.
+    const back = this.#resumeTab;
+    this.#resumeTab = undefined;
+    this.go(back && this.wallet.unlocked ? back : 'home');
   }
 
   /** 0.7.0: the screen of a sign-in or payment request that still waits for an answer. */
@@ -461,6 +491,42 @@ export class App {
     return h('p', { class: 'lang-en-wrap' }, btn);
   }
 
+  /** 0.15.0: a short vibration: 'tick' (pull armed, address copied) or 'ok' (unlocked, payment sent, refreshed). */
+  haptic(kind: 'tick' | 'ok'): void {
+    if (!this.haptics || !this.env.vibrate) return;
+    try {
+      this.env.vibrate(kind === 'tick' ? 8 : [14, 60, 20]);
+    } catch {
+      /* not allowed here (no tap yet, or a frame): nothing to do */
+    }
+  }
+
+  async setHaptics(on: boolean): Promise<void> {
+    this.haptics = on;
+    if (on) await this.env.uiStore?.delete(HAPTICS_KEY);
+    else await this.env.uiStore?.set(HAPTICS_KEY, '0');
+  }
+
+  /**
+   * 0.15.0: payments on their way (sent and not yet in a block, or seen arriving and not yet in a block): the
+   * count on the installed app's icon and in front of the page title, so a waiting payment shows from the
+   * home screen or another tab. Nothing while locked or while the balance is hidden.
+   */
+  #renderBadge(snap: Snapshot): void {
+    const open = this.wallet.unlocked && !this.hideBalance;
+    const n = open ? waitingPayments(snap) : 0;
+    if (n === this.#badge) return;
+    this.#badge = n;
+    this.doc.title = n > 0 ? `(${n}) ${this.#title}` : this.#title;
+    try {
+      this.env.setBadge?.(n);
+    } catch {
+      /* no badge here */
+    }
+  }
+
+  #badge = 0;
+
   /** 0.12.0: Display options (More, Display): larger text, stronger contrast. */
   textLarge = false;
   contrastMore = false;
@@ -502,6 +568,7 @@ export class App {
   /** 0.11.0: "Hide balance" on Home, remembered on this device. */
   async setHideBalance(on: boolean): Promise<void> {
     this.hideBalance = on;
+    this.#renderBadge(this.wallet.snapshot);
     if (on) await this.env.uiStore?.set(HIDE_BALANCE_KEY, '1');
     else await this.env.uiStore?.delete(HIDE_BALANCE_KEY);
   }
@@ -540,6 +607,7 @@ export class App {
 
   #onLocked(): void {
     this.#autolock.stop();
+    this.#renderBadge(this.wallet.snapshot);
     this.request = undefined;
     void this.ledger.close();
     this.state.set({ locked: true });
@@ -775,4 +843,11 @@ export function screenHeader(title: string, eyebrow?: string, back?: { label: st
     eyebrow ? h('p', { class: 'eyebrow' }, eyebrow) : null,
     h('h1', {}, title),
   );
+}
+
+/** 0.15.0: payments not in a block yet: unconfirmed history entries, plus sent payments the server does not list yet. */
+export function waitingPayments(s: Pick<Snapshot, 'history' | 'outbox'>): number {
+  const pending = s.history.filter((e) => !e.confirmed && e.flag !== 'dropped').length;
+  const notListed = s.outbox.filter((o) => (o.state === 'sent' || o.state === 'signed' || o.state === 'unknown') && !s.history.some((e) => e.txid === o.txid)).length;
+  return pending + notListed;
 }

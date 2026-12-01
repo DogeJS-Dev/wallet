@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.15.0 (2026-11-30)
+
+A GUI round: the wallet should feel like a finished phone app. Unchanged: cryptography, the vault and every
+storage format, the request protocols and the pop-up sign-in/pay messages, every safety check, the KDF costs, the
+build-time CSP, SRI, the service-worker model, the verification worker (byte-identical), the locale files.
+
+- **Pull to refresh**, reworked after testing it by touch on Android and iPhone profiles. The browser's own
+  pull-to-refresh (which reloaded the page and so locked the wallet), the sideways "go back" overscroll and the
+  bounce are turned off for the page (`overscroll-behavior: none`). The screen follows the finger with resistance
+  and a round indicator comes out from under the top bar: its ring fills, "Release to refresh" (with a short
+  vibration where the phone has one), it spins while refreshing, then a tick and "Updated 21:14 · block …" or a
+  warning and "Could not refresh.", and goes back up. Only a one-finger, mostly downward pull that starts at the
+  very top counts. Also on a transaction's screen. Reduced motion: no spinning or sliding, every state still shown.
+- **Loading** shows grey placeholders the size of what is coming (the balance, three activity rows) instead of a
+  "Loading…" line and a spinner that made the screen jump.
+- **Activity** is one card with the days as small headings inside it (was one card per day); a payment not yet in a
+  block says "Not in a block yet" under its title instead of "Pending" twice. A new wallet's empty list shows the
+  Doge of the app icon, one line and a Receive button.
+- **The balance** card is warmer (soft yellow), and a new balance rolls from the old number to the new one in half a
+  second (same decimals all the way; off under reduced motion). The refresh icon turns while it works.
+- **The app icon** (the orange Doge) on the first and lock screens and in the top bar, instead of the coin mark.
+  The lock screen's keypad sits on the page (no box around it); keys, buttons, tiles and rows answer the finger.
+- **Bottom tabs**: the active tab's icon sits in a soft yellow pill (was a thin line on the top edge). The lock in the
+  top bar is a quiet round button; More's icons are in the brand's soft yellow.
+- **Desktop and tablet** (720 px and wider): the wallet is a rounded window on the soft background with the tabs at
+  its bottom edge; from 1100 px Home has two columns (balance left, activity right) and other screens keep a reading
+  width.
+- **Small things**: screens fade in, toasts and the full-screen QR/scanner slide in; the Receive QR code is a little
+  larger.
+- **New, optional**: a short vibration when the wallet unlocks, a payment is sent, a pull finishes or the address is
+  copied (Android; More, Display, "Vibrate on success" turns it off; iPhones have no vibration for web pages). A
+  payment on its way (not in a block yet) shows as a number on the installed app's icon (where the system supports
+  badges) and in front of the page title; never while locked or with the balance hidden. Home-screen shortcuts of
+  the installed app: Receive, Send, Scan (`?go=receive|send|scan`; only these three words are accepted, the address
+  bar is cleaned at once, the screen opens after unlock; "Scan" opens the camera where the browser can scan). After
+  the wallet locked by itself (idle or hidden), unlocking returns to the tab that was open; the lock button still
+  goes to Home.
+- **One new English string** (shown in English in other languages until translated): `more.vibrateOnSuccess`
+  ("Vibrate on success"). Owner: `node scripts/translate.mjs --lang es,fr,zh,hi,ar,bn,pt,ru,ur,id,de,ja` (dry run:
+  24 requests, about $0.11). `home.translate50Px` is no longer used (a CSS value that should never have been a
+  string) but stays in the table, because the shipped locale files hold it.
+- Tests: new `test/ui-ae.test.ts` (10); `e2e/run.py` upgrades from the built 0.14.2 and checks the app icon in the
+  top bar; default ports 9281-9289.
+
+## 0.14.2 (2026-11-30)
+
+- Languages: the three strings held back by the review (Portuguese, German, Japanese) were corrected and are now shown in their language.
+- Translation script: `--accept-flagged` puts flagged strings in and keeps the reviewer's note in the meta file for people to check later.
+
+## 0.14.1 (2026-11-30)
+
+- Languages: the four strings added in 0.14.0 are now translated in all 12 languages.
+
 ## 0.14.0 (2026-11-30)
 
 Languages polish and a small sweep. Unchanged: cryptography, the vault and every storage format, the request

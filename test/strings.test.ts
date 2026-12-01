@@ -22,6 +22,12 @@ const root = new URL('../', import.meta.url);
 const NOT_UI = new Set(['src/lib/i18n.ts', 'src/strings/languages.ts', 'src/lib/verify/engine.ts', 'src/lib/verify/protocol.ts', 'src/lib/verify/policy.ts', 'src/worker/verify-worker.ts', 'src/ui/ledger-sim-hook.test-build.ts', 'src/lib/bytes.ts', 'src/lib/storage-browser.ts']);
 const files = execSync('find src -name "*.ts"', { cwd: root }).toString().trim().split('\n').filter((f) => !NOT_UI.has(f)).sort();
 const read = (f: string) => readFileSync(new URL(f, root), 'utf8');
+/**
+ * 0.15.0: keys no longer used by the code but kept in the table, because the translated locale files already
+ * hold them and a locale entry whose key is not in the English table fails the build's check (the whole
+ * language would stop being built). Remove one only together with a translation run that drops it.
+ */
+const RETIRED = new Set(['home.translate50Px']);
 
 describe('the string table', () => {
   it('no visible text is hard-coded in the code', () => {
@@ -59,7 +65,9 @@ describe('the string table', () => {
     const used = new Set([...all.matchAll(/\b(?:t|tEn)\(\s*'([\w.]+)'/g)].map((m) => m[1] as string));
     const keys = Object.keys(EN);
     expect([...used].filter((k) => !(k in EN))).toEqual([]);
-    expect(keys.filter((k) => !used.has(k))).toEqual([]);
+    expect(keys.filter((k) => !used.has(k) && !RETIRED.has(k))).toEqual([]);
+    // A retired key really is unused (else it must leave the list).
+    expect([...RETIRED].filter((k) => used.has(k) || !(k in EN))).toEqual([]);
     expect(keys.filter((k) => typeof (NOTES as Record<string, unknown>)[k] !== 'string')).toEqual([]);
     expect(Object.keys(NOTES).filter((k) => !(k in EN))).toEqual([]);
   });

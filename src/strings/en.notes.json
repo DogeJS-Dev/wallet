@@ -557,6 +557,7 @@
  "more.typeExactly": "More (settings): error under a form field. {phrase} = the words the person must type (from the key more.deleteThisWallet). Error when the typed delete-confirmation words are wrong.",
  "more.updates": "More (settings): text.",
  "more.version": "More (settings): text on screen. {version} = filled in by the app with: ctx.env.version.",
+ "more.vibrateOnSuccess": "Checkbox in More > Display (Android only): a short vibration when a payment is sent, the wallet unlocks or a refresh finishes. Keep it short, like a phone setting.",
  "more.watchOnlyExport": "More (settings): row in a settings list, screen title.",
  "more.whenYourServerReports": "More (settings): text on screen.",
  "more.whileTheWalletIs": "More (settings): text.",

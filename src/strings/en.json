@@ -581,6 +581,7 @@
  "more.typeExactly": "Type exactly: {phrase}",
  "more.updates": "Updates",
  "more.version": "Version {version}",
+ "more.vibrateOnSuccess": "Vibrate on success",
  "more.watchOnlyExport": "Watch-only export",
  "more.whenYourServerReports": "When your server reports a confirmation, this device checks the proof itself: the merkle proof, the block header and the proof of work of the next blocks.",
  "more.whileTheWalletIs": "While the wallet is unlocked, the account key is held in memory. Locking clears it, and the wallet locks itself after a few idle minutes.",

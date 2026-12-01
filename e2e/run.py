@@ -74,15 +74,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
 SITE = os.path.abspath(os.path.join(os.environ.get('SITE_DIR', os.path.join(PKG, '..', 'website')), 'site'))  # a website checkout with the wallet built into it: SITE_DIR=../website npm run build:site
 OLD_APP = os.environ.get('WALLET_OLD_APP', '/path/to/dogejs')
-# 0.14.0: the build that was in site/wallet/app before this round (wallet 0.13.1: twelve languages, the new icon).
-OLD_VER = '0.13.1'
-OLD_HASH = '4bec59fbdb6dfcfd418792aa9bd9893b1c791db208be22bde1116cb20f04373d'
+# 0.15.0: the build that was in site/wallet/app before this round (wallet 0.14.2: twelve languages, all strings
+# translated), copied as found; the 0.14.2 source rebuilds it byte for byte.
+OLD_VER = '0.14.2'
+OLD_HASH = '70ef5c9ec2730cc29d4a85b3135c93dc54f5a9e0c6a3151eb0c1f47a1d7a2bed'
 TEST_ROOT = os.environ.get('WALLET_TEST_ROOT', '/tmp/dogejs-wallet-e2e-build')
 REPORTS = os.path.join(HERE, 'out')
 # 0.6.0: eight ports (0.7.0: 8900-8907 by default, WALLET_E2E_PORT to move them). The upgrade copy reuses the
 # site port: it starts only after the site server was stopped (offline test), in a fresh browser context.
 VER = __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'package.json')))['version']
-_P = int(os.environ.get('WALLET_E2E_PORT', '9261'))  # 0.14.0: 9261-9269 (0.13.0: 9241-9249)
+_P = int(os.environ.get('WALLET_E2E_PORT', '9281'))  # 0.15.0: 9281-9289 (0.14.0: 9261-9269)
 SITE_PORT, A_PORT, B_PORT, WRONG_PORT, TEST_PORT, LIE_PORT, C_PORT = _P, _P + 1, _P + 2, _P + 3, _P + 4, _P + 5, _P + 6
 # 0.6.0: the sign-in test page (a relying party on a DIFFERENT origin than the wallet).
 RP_PORT = _P + 7
@@ -396,7 +397,7 @@ def run():
         check(dark_meta == '#16110A' and dark_bg != light_bg, f'dark theme follows the system setting (theme-color {dark_meta}, body {dark_bg} vs {light_bg})')
         check(page.eval_on_selector('meta[name="theme-color"]', 'm => m.content') == '#FFFBEF', 'light theme-color is the top bar colour (#FFFBEF)')
         mark = page.eval_on_selector('.bar .brand img', 'i => ({src: i.getAttribute("src"), w: i.naturalWidth, h: i.naturalHeight})')
-        check(mark['src'] == 'icons/coin-96.png' and mark['w'] == 96 and mark['h'] == 96, f'the top bar shows the coin mark (icons/coin-96.png, loaded {mark["w"]}x{mark["h"]})')
+        check(mark['src'] == 'icons/icon-192.png' and mark['w'] == 192 and mark['h'] == 192, f'the top bar shows the app icon (0.15.0; icons/icon-192.png, loaded {mark["w"]}x{mark["h"]})')
         shot(page, '01-welcome')
 
         # 2. 0.7.0 create: Welcome -> choose a PIN (twice) -> the wallet is ready. No phrase yet, no server step.
@@ -531,7 +532,8 @@ def run():
         vault_now = json.loads([x for x in stored2.split('\n') if 'dogejs-wallet-vault' in x][0])
         check(len(base64.b64decode(vault_now['ct'])) == 1 + 64 + 16 and vault_now['kdf'] == vault_before['kdf'] and vault_now['cipher']['iv'] != vault_before['cipher']['iv'], 'after the check the vault is rewritten without the phrase (payload 0x01, same key, fresh nonce)')
         tokens2 = set((stored + stored2).split('"')) - {'format', 'dogejs-wallet-vault', 'v', 'method', 'pin', 'kdf', 'name', 'PBKDF2', 'hash', 'SHA-256', 'iterations', 'salt', 'cipher', 'AES-GCM', 'iv', 'ct'}
-        check(not any(w in tokens2 for w in words) and ' '.join(words[:2]) not in stored + stored2 and PIN not in stored + stored2, 'IndexedDB holds no phrase words and no PIN (before or after the backup)')
+        _bad = [w for w in words if w in tokens2] + (['two words'] if ' '.join(words[:2]) in stored + stored2 else []) + [(stored + stored2)[max(0, i - 60):i + 20] for i in [(stored + stored2).find(PIN)] if i >= 0]
+        check(not _bad, f'IndexedDB holds no phrase words and no PIN (before or after the backup) {_bad[:3]}')
         page.click('button:text-is("Done")')
         wait_screen(page, 'home')
         check(not page.query_selector('.seed-words') and not page.query_selector('.print-sheet'), 'seed words and the print sheet removed from the DOM after the check')

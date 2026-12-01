@@ -6,7 +6,7 @@ import type { HistoryEntry } from '../../lib/history.js';
 import type { OutboxEntry } from '../../lib/outbox.js';
 import { TRACK_CONFIRMATIONS, type Snapshot, type TrackState } from '../../lib/wallet.js';
 import { screenHeader, type ViewCtx } from '../app.js';
-import { append, button, chip, clear, copyText, field, h, icon, note, rows, saveFile, stateBox, stateCard, toast, usernameField } from '../dom.js';
+import { append, button, chip, clear, copyText, field, h, icon, note, rows, saveFile, stateBox, stateCard, svg, toast, usernameField } from '../dom.js';
 import { activityCsv, activityFileName, filterActivity, groupByDay, type ActivityFilter } from '../../lib/activity.js';
 import { fiatText } from '../../lib/display.js';
 import { PUBLIC_SERVICE_URL } from '../../lib/public-service.js';
@@ -22,8 +22,57 @@ import { backupUrgent } from '../../lib/durability.js';
 import { paymentTimeline, receiptText, type TimelineStep } from '../../lib/receipt.js';
 import { groupAddress } from '../../lib/pay-request.js';
 
-/** The coin mark on the welcome and unlock screens. */
-export const heroMark = (): HTMLElement => h('div', { class: 'hero-mark', 'aria-hidden': 'true' }, h('img', { class: 'mark big', src: 'icons/coin-128.png', alt: '', width: 64, height: 64 }));
+/** The app icon on the welcome and unlock screens (0.15.0: the orange Doge app icon, was the coin mark). */
+export const heroMark = (): HTMLElement => h('div', { class: 'hero-mark', 'aria-hidden': 'true' }, h('img', { class: 'app-icon big', src: 'icons/icon-192.png', alt: '', width: 72, height: 72 }));
+
+/** 0.15.0: the friendly picture of an empty state (the app icon's Doge, no new asset). */
+export const emptyArt = (): HTMLElement => h('span', { class: 'empty-art', 'aria-hidden': 'true' }, h('img', { src: 'icons/icon-192.png', alt: '', width: 72, height: 72, loading: 'lazy' }));
+
+/** 0.15.0: grey placeholder rows while the activity loads (the words stay for screen readers). */
+export function skeletonRows(label: string, n = 3): HTMLElement {
+  return h(
+    'div',
+    { class: 'skel-list', role: 'status' },
+    h('span', { class: 'sr-only' }, label),
+    ...Array.from({ length: n }, () => h('div', { class: 'skel-row', 'aria-hidden': 'true' }, h('span', { class: 'skel skel-ic' }), h('span', { class: 'skel-mid' }, h('span', { class: 'skel skel-a' }), h('span', { class: 'skel skel-b' })), h('span', { class: 'skel skel-amt' }))),
+  );
+}
+
+/** 0.15.0: whether the person asked for less motion (false where the browser cannot say, e.g. in tests). */
+export const reducedMotion = (win: Window | null | undefined): boolean => win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== false;
+
+/**
+ * 0.15.0: the big number moves smoothly from the old balance to the new one (about half a second), with the
+ * same number of decimals all the way so it does not jitter. Display only: the text ends exactly on the new
+ * amount; screen readers get the announcement as before. Off under reduced motion and where there is no
+ * animation frame (tests).
+ */
+export function rollAmount(num: HTMLElement, from: bigint, to: bigint, win: Window | null | undefined, ms = 520): void {
+  if (from === to || !win?.requestAnimationFrame || reducedMotion(win)) return;
+  const final = groupThousands(formatDoge(to, { minDecimals: 2 }));
+  const decimals = (final.split('.')[1] ?? '').length;
+  const step = 10n ** BigInt(Math.max(0, 8 - decimals));
+  const fmt = (k: bigint) => {
+    const r = (k / step) * step;
+    const txt = groupThousands(formatDoge(r, { minDecimals: 2 }));
+    const [w, f = ''] = txt.split('.');
+    return decimals ? `${w}.${f.padEnd(decimals, '0').slice(0, decimals)}` : w!;
+  };
+  const t0 = win.performance?.now?.() ?? Date.now();
+  num.textContent = fmt(from);
+  const tick = (now: number) => {
+    if (!num.isConnected) return;
+    const p = Math.min(1, (now - t0) / ms);
+    if (p >= 1) {
+      num.textContent = final;
+      return;
+    }
+    const e = 1 - (1 - p) ** 3;
+    num.textContent = fmt(from + ((to - from) * BigInt(Math.round(e * 1000))) / 1000n);
+    win.requestAnimationFrame(tick);
+  };
+  win.requestAnimationFrame(tick);
+}
 
 /** "1 minute", "5 minutes", "30 minutes", "2 hours". */
 export const waitName = (ms: number): string => (ms >= 3_600_000 ? t('home.hour', { n: ms / 3_600_000 }) : t('home.minute', { n: ms / 60_000 }));
@@ -238,6 +287,7 @@ function pinUnlockView(ctx: ViewCtx, reason: string | undefined): void {
         return;
       }
       pad.ok();
+      ctx.app.haptic('ok');
       ctx.announce(t('home.pinCorrectOpeningThe'));
       setTimeout(() => {
         if (alive) ctx.app.unlocked();
@@ -276,6 +326,11 @@ function activityItem(ctx: ViewCtx, e: HistoryEntry, tq: TrackState | undefined,
   // 0.11.0: under a day heading the row shows the time of day; elsewhere the date.
   const when = e.time ? (grouped ? timeText(e.time * 1000) : fmtDate(e.time * 1000)) : grouped ? t('home.notInABlock') : t('activity.today');
   const statusBad = st.kind === 'bad';
+  // 0.15.0: the chip on the right already says "Pending"; the line under the title says something else then
+  // (when, or "Not in a block yet") instead of the same word twice.
+  const chipText = vb && !statusBad ? undefined : st.kind === 'ok' ? t('home.confirmed') : statusBad ? t('home.check') : t('home.pending2');
+  const state = rowState(e, st);
+  const sub = state === chipText ? (e.time || !grouped ? when : t('home.notInABlock')) : e.time || !grouped ? `${when} · ${state}` : state;
   return h(
     'li',
     {},
@@ -283,8 +338,8 @@ function activityItem(ctx: ViewCtx, e: HistoryEntry, tq: TrackState | undefined,
       'button',
       { type: 'button', class: `tx-row ${e.kind}${vb?.kind === 'bad' ? ' vfailed' : ''}`, onclick: () => ctx.go('tx', { txid: e.txid }), 'aria-label': t('home.details2', { txLabel: txLabel(e), v: ctx.app.hideBalance ? t('home.amountHidden') : txAmount(e), text: st.text, v2: vb ? `, ${vb.long}` : '' }) },
       h('span', { class: `tx-ic ${e.kind}` }, icon(e.kind === 'receive' ? 'in' : e.kind === 'send' ? 'out' : 'self')),
-      h('span', { class: 'tx-mid' }, h('span', { class: 'tx-kind' }, txLabel(e)), h('span', { class: 'tx-sub' }, e.time || !grouped ? `${when} · ${rowState(e, st)}` : rowState(e, st))),
-      h('span', { class: 'tx-end' }, h('span', { class: `tx-amt ${e.kind}` }, ctx.app.hideBalance ? '••• DOGE' : txAmount(e)), vb && !statusBad ? verifyChip(vst, net, s.verifyActive) : chip(st.kind === 'ok' ? t('home.confirmed') : statusBad ? t('home.check') : t('home.pending2'), st.kind)),
+      h('span', { class: 'tx-mid' }, h('span', { class: 'tx-kind' }, txLabel(e)), h('span', { class: 'tx-sub' }, sub)),
+      h('span', { class: 'tx-end' }, h('span', { class: `tx-amt ${e.kind}${st.kind === 'wait' && !e.confirmed ? ' unconf' : ''}` }, ctx.app.hideBalance ? '••• DOGE' : txAmount(e)), vb && !statusBad ? verifyChip(vst, net, s.verifyActive) : chip(st.kind === 'ok' ? t('home.confirmed') : statusBad ? t('home.check') : t('home.pending2'), st.kind)),
     ),
     e.kind === 'send' && e.paid && e.paid.length > 1 ? h('details', { class: 'tx-paid' }, h('summary', {}, t('home.showThePayments', { count: e.paid.length })), paidList(e.paid)) : null,
   );
@@ -384,6 +439,7 @@ export function homeView(ctx: ViewCtx): void {
   const statusLine = h('p', { class: 'refresh-status' });
   const refreshBtn = h('button', { type: 'button', class: 'btn small ghost refresh', onclick: () => void w.refresh() }, icon('refresh'), h('span', {}, t('home.refresh')));
   let showAll = false;
+  let lastShown: bigint | undefined;
   let serverCard: HTMLElement | undefined;
   // 0.12.0: while the urgent backup card shows, it is the one main action (Send is not yellow).
   const bkUrgent = w.canSign && w.backupPending && backupUrgent(ctx.app.device(), { mainnet: w.settings.network === 'mainnet', backupPending: true });
@@ -432,13 +488,22 @@ export function homeView(ctx: ViewCtx): void {
     append(
       balanceBox,
       h('div', { class: 'bal-head' }, h('h2', { id: 'bal-h', class: 'label' }, watchOnly ? t('home.balanceWatchOnly') : w.hardware ? t('home.balanceLedger') : t('home.balance')), hideToggle()),
-      shown ? (hidden ? h('p', { class: 'big hidden-amt', 'aria-label': t('home.balanceHidden') }, h('span', { class: 'num' }, '••••••'), h('span', { class: 'unit' }, ' DOGE')) : bigAmount(s.balance.confirmed, cached ? 'as-of' : '')) : h('p', { class: 'big unknown' }, s.status === 'loading' ? t('home.loading2') : '—'),
+      shown ? (hidden ? h('p', { class: 'big hidden-amt', 'aria-label': t('home.balanceHidden') }, h('span', { class: 'num' }, '••••••'), h('span', { class: 'unit' }, ' DOGE')) : bigAmount(s.balance.confirmed, cached ? 'as-of' : ''))
+        // 0.15.0: a placeholder the size of the number while it loads, so nothing jumps when it arrives.
+        : s.status === 'loading' ? h('p', { class: 'big unknown skel-big' }, h('span', { class: 'sr-only' }, t('home.loading2')), h('span', { class: 'skel', 'aria-hidden': 'true' })) : h('p', { class: 'big unknown' }, '—'),
       cached ? h('p', { class: 'sub as-of-line', id: 'bal-asof' }, s.status === 'loading' ? t('home.asOfUpdating', { time: timeText(s.asOf!) }) : t('home.asOf', { time: timeText(s.asOf!) })) : null,
       fiat ? h('p', { class: 'sub fiat', id: 'bal-fiat', title: t('home.rateFrom', { source: quote!.source, time: timeText(quote!.fetchedAt) }) }, t('home.about', { fiat })) : null,
       s.balance.unconfirmed > 0n && !hidden && shown ? h('p', { class: 'sub' }, t('home.pending', { amount: doge(s.balance.unconfirmed, true) })) : null,
       s.balance.reserved > 0n ? h('p', { class: 'sub' }, t('home.reservedForAPayment', { amount: doge(s.balance.reserved) })) : null,
       s.balance.held && s.balance.held > 0n ? h('p', { class: 'sub held' }, t('home.notCountedFailedConfirmation', { amount: doge(s.balance.held), v: failedN > 1 ? 's' : '' })) : null,
     );
+    // 0.15.0: a new balance rolls from the one shown before (only between two loaded, visible amounts).
+    const nowShown = loaded && !hidden ? s.balance.confirmed : undefined;
+    if (nowShown !== undefined && lastShown !== undefined && nowShown !== lastShown) {
+      const num = balanceBox.querySelector<HTMLElement>('.big .num');
+      if (num) rollAmount(num, lastShown, nowShown, ctx.app.doc.defaultView);
+    }
+    lastShown = nowShown ?? (hidden ? undefined : lastShown);
     clear(problemBox);
     const pc = problemCard(ctx, s);
     if (pc) problemBox.append(pc);
@@ -480,10 +545,16 @@ export function homeView(ctx: ViewCtx): void {
       if (hadFocus) search.focus();
     }
     if (s.history.length === 0) {
-      if (!shown && s.status === 'loading') append(activityBox, stateBox('loading', t('home.loadingYourActivity')));
+      if (!shown && s.status === 'loading') append(activityBox, skeletonRows(t('home.loadingYourActivity')));
       else if (!shown && s.status === 'error') append(activityBox, stateBox('offline', t('home.activityAppearsOnceYour'), h('p', { class: 'small' }, t('home.youCanStillReceive'))));
       else if (!shown) append(activityBox, stateBox('empty', t('home.activityAppearsAfterThe')));
-      else append(activityBox, stateBox('empty', t('home.noActivityYet'), h('p', { class: 'small' }, t('home.tapReceiveToGet'))));
+      else {
+        // 0.15.0: a friendly first screen: the Doge, one line, and the one thing to do (Receive).
+        const box = stateBox('empty', t('home.noActivityYet'), h('p', { class: 'small' }, t('home.tapReceiveToGet')), h('p', { class: 'empty-act' }, button(t('home.receive'), () => ctx.go('receive'), 'btn small')));
+        box.prepend(emptyArt());
+        box.classList.add('friendly');
+        append(activityBox, box);
+      }
     } else {
       activityBox.append(listBox);
       drawList(s);
@@ -513,9 +584,12 @@ export function homeView(ctx: ViewCtx): void {
       return;
     }
     const list = showAll || searching ? all : all.slice(0, 8);
+    // 0.15.0: one card for the whole list, the days as small headings inside it (was one card per day).
+    const card = h('div', { class: 'act-card' });
     for (const g of groupByDay(list)) {
-      append(listBox, h('h3', { class: 'day-t' }, g.label), h('ul', { class: 'tx-list' }, ...g.entries.map((e) => activityItem(ctx, e, s.tracking[e.txid], true))));
+      append(card, h('h3', { class: 'day-t' }, g.label), h('ul', { class: 'tx-list' }, ...g.entries.map((e) => activityItem(ctx, e, s.tracking[e.txid], true))));
     }
+    listBox.append(card);
     if (!searching && all.length > 8) {
       append(listBox, button(showAll ? t('home.showFewer') : t('home.showAll', { count: all.length }), () => {
         showAll = !showAll;
@@ -623,9 +697,7 @@ export function homeView(ctx: ViewCtx): void {
   view?.addEventListener('online', soon);
   ctx.app.doc.addEventListener('visibilitychange', soon);
   schedule();
-  const stopPull = pullToRefresh(ctx, () => {
-    if (w.snapshot.status !== 'loading') void w.refresh().catch(() => undefined);
-  });
+  const stopPull = pullToRefresh(ctx, pullRefresh(ctx));
   ctx.onLeave(() => {
     if (timer) clearTimeout(timer);
     unsubTimer();
@@ -645,56 +717,174 @@ export function autoRefreshDelay(_s: Pick<Snapshot, 'status' | 'error'>, failure
   return Math.min(15 * 60_000, 60_000 * 2 ** Math.min(failures, 4));
 }
 
+/** 0.15.0: what a pull-to-refresh reports when its refresh is over. */
+export interface PullResult {
+  ok: boolean;
+  text: string;
+}
+
+/** Shown text without a closing full stop ("Refreshing." is a sentence elsewhere). */
+const noStop = (s: string): string => s.replace(/[.\u3002\u0964\u06d4]+$/u, '');
+
 /**
- * 0.12.0: pull down at the top of Home to refresh (touch only). A small "Release to refresh" pill
- * follows the finger; it never moves the page itself, so scrolling stays native. Returns a stop function.
+ * 0.12.0: pull down at the top of a screen to refresh (touch only). 0.15.0: the screen follows the finger down
+ * (with resistance) and a round indicator comes out from under the top bar; its ring fills until "Release to
+ * refresh", then it spins while refreshing (the screen waits a little lower) and shows a tick or a warning with
+ * one short line before everything goes back up.
+ * Only a pull that starts with the page scrolled to the very top, with one finger, and mostly downwards counts
+ * (a sideways swipe or a pinch is left alone); scrolling itself stays native (passive listeners), and the
+ * browser's own pull-to-refresh (which would reload, and so lock, the wallet) and the bounce are turned off
+ * for the page by CSS (overscroll-behavior). Under reduced motion it does not spin or slide back; it still
+ * shows each state. Returns a stop function.
  */
-export function pullToRefresh(ctx: ViewCtx, onPull: () => void): () => void {
+export function pullToRefresh(ctx: ViewCtx, onPull: () => Promise<PullResult>): () => void {
   const doc = ctx.app.doc;
   const win = doc.defaultView;
   if (!win) return () => undefined;
-  const pill = h('div', { class: 'ptr', 'aria-hidden': 'true' }, icon('refresh'), h('span', {}));
-  const label = pill.querySelector('span') as HTMLElement;
-  ctx.main.prepend(pill);
+  const ring = svg('svg', { viewBox: '0 0 36 36', class: 'ptr-ring', 'aria-hidden': 'true' }, svg('circle', { cx: 18, cy: 18, r: 15, pathLength: 100, class: 'ptr-track' }), svg('circle', { cx: 18, cy: 18, r: 15, pathLength: 100, class: 'ptr-fill' }));
+  const ic = h('span', { class: 'ptr-ic' }, icon('refresh'));
+  const label = h('span', { class: 'ptr-t' });
+  const pill = h('div', { class: 'ptr', 'aria-hidden': 'true' }, h('span', { class: 'ptr-puck' }, ring, ic), label);
+  const fill = ring.querySelector('.ptr-fill') as SVGElement;
+  // In <body>, not in the screen: the screen itself moves down during a pull.
+  doc.body.append(pill);
+  const main = ctx.main;
+  const THRESHOLD = 72; // finger travel (px) that arms the refresh
+  const REST = 56; // how far down the screen waits while refreshing (px)
+  let startX = 0;
   let startY: number | undefined;
   let dist = 0;
-  const THRESHOLD = 70;
+  let decided = false;
+  let armed = false;
+  let busy = false;
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
+  const offset = (d: number) => Math.round(Math.min(d, THRESHOLD) * 0.75 + Math.max(0, d - THRESHOLD) * 0.2); // resistance
+  const place = (y: number, follow: boolean) => {
+    const yy = Math.min(y, 110);
+    pill.style.transform = `translate(-50%, ${yy - 50}px)`; // i18n-ignore (a CSS value, not text)
+    main.classList.toggle('ptr-follow', follow);
+    main.classList.toggle('ptr-hold', !follow && yy > 0);
+    main.style.transform = yy > 0 ? `translateY(${yy}px)` : ''; // i18n-ignore (a CSS value, not text)
+  };
+  const setIcon = (name: string) => {
+    ic.replaceChildren(icon(name));
+  };
+  const reset = () => {
+    pill.className = 'ptr';
+    pill.style.transform = '';
+    main.style.transform = '';
+    main.classList.remove('ptr-follow', 'ptr-hold');
+    fill.style.strokeDashoffset = '';
+    ic.style.transform = '';
+    label.textContent = '';
+    setIcon('refresh');
+  };
+  const blocked = () => doc.body.classList.contains('qr-open') || doc.body.classList.contains('scanning') || doc.body.classList.contains('typing');
   const onStart = (e: TouchEvent) => {
-    startY = win.scrollY <= 0 && e.touches.length === 1 && !doc.body.classList.contains('qr-open') ? e.touches[0]!.clientY : undefined;
+    startY = undefined;
+    if (busy || e.touches.length !== 1 || win.scrollY > 0 || blocked()) return;
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = undefined;
+      reset();
+    }
+    startX = e.touches[0]!.clientX;
+    startY = e.touches[0]!.clientY;
     dist = 0;
+    decided = false;
+    armed = false;
   };
   const onMove = (e: TouchEvent) => {
     if (startY === undefined) return;
+    const dx = e.touches[0]!.clientX - startX;
     dist = e.touches[0]!.clientY - startY;
-    if (dist <= 0 || win.scrollY > 0) {
-      pill.classList.remove('show', 'ready');
+    if (e.touches.length !== 1 || win.scrollY > 0) return cancel();
+    if (!decided) {
+      if (Math.abs(dx) < 8 && Math.abs(dist) < 8) return;
+      decided = true;
+      // Sideways or upwards: not a pull (a swipe on the filters, an ordinary scroll).
+      if (dist <= 0 || Math.abs(dx) > Math.abs(dist)) return cancel();
+    }
+    if (dist <= 0) {
+      pill.className = 'ptr';
+      place(0, true);
+      armed = false;
       return;
     }
-    pill.classList.add('show');
-    pill.style.transform = t('home.translate50Px', { v: Math.min(dist, 110) * 0.5 });
-    pill.classList.toggle('ready', dist >= THRESHOLD);
-    label.textContent = dist >= THRESHOLD ? t('home.releaseToRefresh') : t('home.pullToRefresh');
+    const p = Math.min(1, dist / THRESHOLD);
+    const ready = p >= 1;
+    pill.className = `ptr show pulling${ready ? ' ready' : ''}`;
+    place(offset(dist), true);
+    fill.style.strokeDashoffset = String(100 - p * 100);
+    ic.style.transform = `rotate(${Math.round(p * 270)}deg)`; // i18n-ignore (a CSS value, not text)
+    label.textContent = ready ? t('home.releaseToRefresh') : t('home.pullToRefresh');
+    if (ready && !armed) ctx.app.haptic('tick');
+    armed = ready;
+  };
+  const cancel = () => {
+    startY = undefined;
+    armed = false;
+    if (!busy) reset();
   };
   const onEnd = () => {
-    if (startY !== undefined && dist >= THRESHOLD) {
-      onPull();
-      ctx.announce(t('home.refreshing'));
-    }
+    if (startY === undefined) return;
     startY = undefined;
-    dist = 0;
-    pill.classList.remove('show', 'ready');
-    pill.style.transform = '';
-    label.textContent = '';
+    if (!armed) return reset();
+    armed = false;
+    busy = true;
+    pill.className = 'ptr show busy';
+    place(REST, false);
+    fill.style.strokeDashoffset = '70';
+    ic.style.transform = '';
+    label.textContent = noStop(t('home.refreshing'));
+    ctx.announce(t('home.refreshing'));
+    const finish = (r: PullResult) => {
+      busy = false;
+      if (!pill.isConnected) return;
+      pill.className = `ptr show ${r.ok ? 'ok' : 'bad'}`;
+      fill.style.strokeDashoffset = '0';
+      setIcon(r.ok ? 'check' : 'warn');
+      label.textContent = r.text;
+      if (r.ok) ctx.app.haptic('ok');
+      hideTimer = setTimeout(() => {
+        hideTimer = undefined;
+        pill.classList.add('leaving');
+        main.style.transform = '';
+        hideTimer = setTimeout(() => {
+          hideTimer = undefined;
+          reset();
+        }, 260);
+      }, r.ok ? 900 : 2200);
+    };
+    onPull().then(finish, () => finish({ ok: false, text: t('home.couldNotRefresh') }));
   };
   doc.addEventListener('touchstart', onStart, { passive: true });
   doc.addEventListener('touchmove', onMove, { passive: true });
   doc.addEventListener('touchend', onEnd, { passive: true });
-  doc.addEventListener('touchcancel', onEnd, { passive: true });
+  doc.addEventListener('touchcancel', cancel, { passive: true });
   return () => {
+    if (hideTimer) clearTimeout(hideTimer);
+    busy = false;
+    reset();
+    pill.remove();
     doc.removeEventListener('touchstart', onStart);
     doc.removeEventListener('touchmove', onMove);
     doc.removeEventListener('touchend', onEnd);
-    doc.removeEventListener('touchcancel', onEnd);
+    doc.removeEventListener('touchcancel', cancel);
+  };
+}
+
+/** 0.15.0: the refresh a pull starts, and the short line it ends with ("Updated 10:42 · block …" or why not). */
+export function pullRefresh(ctx: ViewCtx): () => Promise<PullResult> {
+  const w = ctx.wallet;
+  return async () => {
+    try {
+      const s = await w.refresh();
+      if (s.status === 'ready' && s.updatedAt) return { ok: true, text: t('home.updatedBlock', { time: timeText(s.updatedAt), tip: s.tip, v: '' }) };
+      return { ok: false, text: t('home.couldNotRefresh') };
+    } catch {
+      return { ok: false, text: t('home.couldNotRefresh') };
+    }
   };
 }
 
@@ -828,4 +1018,6 @@ export function txView(ctx: ViewCtx): void {
   append(ctx.main, screenHeader(t('home.transaction'), undefined, back), box);
   render(w.snapshot);
   ctx.onLeave(w.subscribe(render));
+  // 0.15.0: pull down here too to ask again (the wallet refreshes; the state and confirmations follow).
+  if (w.settings.endpoints[w.settings.network].length > 0) ctx.onLeave(pullToRefresh(ctx, pullRefresh(ctx)));
 }

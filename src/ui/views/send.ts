@@ -578,7 +578,13 @@ export function sendView(ctx: ViewCtx): void {
   };
 
   /* ---------------------------------------------------------------- step 5: done */
+  let buzzedFor: string | undefined;
   const doneStep = (txid: string, r: Review | undefined, alreadyKnown: boolean): HTMLElement => {
+    // 0.15.0: one short vibration when a payment has just gone out (once per payment, where the device can).
+    if (!alreadyKnown && buzzedFor !== txid) {
+      buzzedFor = txid;
+      ctx.app.haptic('ok');
+    }
     const track = h('div', { class: 'track', role: 'status', 'aria-live': 'polite' });
     const update = () => {
       const tq = w.snapshot.tracking[txid];
@@ -628,6 +634,9 @@ export function sendView(ctx: ViewCtx): void {
     if (typeof ctx.params.link === 'string') {
       const err = useCode(ctx.params.link);
       if (err) toast(err, 'warn');
+    } else if (ctx.params.scan === true) {
+      // 0.15.0: the "Scan" shortcut of the installed app opens the camera at once (where the browser can scan).
+      box.querySelector<HTMLButtonElement>('#scan-qr')?.click();
     }
   }
   /**

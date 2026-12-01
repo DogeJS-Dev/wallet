@@ -587,6 +587,7 @@
  "more.yourRecoveryPhraseIs": "Frasa pemulihan adalah satu-satunya cara memulihkan dompet setelahnya. Siapkan kertas berisi kata-kata Anda.",
  "more.yourRecoveryPhraseIs2": "Frasa pemulihan adalah cadangan yang tidak bergantung pada perangkat ini.",
  "more.yourServers": "Server Anda",
+ "msg.enterTheText": "Masukkan teks yang akan ditandatangani.",
  "msg.theTextContainsInvisible": "Teks ini berisi karakter tak terlihat atau karakter kontrol (ditampilkan sebagai kode seperti \\u200B). Hati-hati: yang Anda lihat di tempat lain mungkin berbeda dengan yang Anda tanda tangani.",
  "msg.theTextMentionsPayments": "Teks ini menyebut pembayaran atau perjanjian. Tanda tangan membuktikan bahwa Anda menyetujui teks ini. Tanda tangani hanya jika Anda bersungguh-sungguh.",
  "msg.theTextStartsOr": "Teks ini diawali atau diakhiri spasi atau baris baru. Itu termasuk bagian yang Anda tanda tangani.",
@@ -909,6 +910,7 @@
  "send.how": "Cara",
  "send.howMuch": "Berapa banyak?",
  "send.ifAnythingOnThe": "Jika ada yang berbeda antara Ledger dan layar ini, tolak di Ledger. Tidak ada yang dikirim sebelum pembayaran yang ditandatangani lolos pemeriksaan di sini.",
+ "send.isSent": "= {amount} yang dikirim",
  "send.label": "Label",
  "send.last": "terakhir {amount}{v}",
  "send.light": "Ringan",
@@ -1348,10 +1350,12 @@
  "txfile.fromYourServerChecked": "dari server Anda, sudah diperiksa",
  "txfile.iCheckedTheOutputs": "Saya sudah memeriksa output dan biayanya. Tanda tangani input dompet ini.",
  "txfile.inTheFileChecked": "di dalam file, sudah diperiksa",
+ "txfile.inputLine": "{state}; transaksi sebelumnya {prev}",
  "txfile.inputsCoinsSpent": "Input (koin yang dibelanjakan)",
  "txfile.inputsSignedByThis": {
   "other": "{n} input ditandatangani oleh dompet ini. {v} File hanya berisi tanda tangan dan kunci publik, tanpa kunci privat."
  },
+ "txfile.missing": "tidak ada",
  "txfile.noAddressDataOr": "(tanpa alamat: data atau output non-standar)",
  "txfile.noChecksum": ", tanpa checksum",
  "txfile.notYours": "Bukan milik Anda",

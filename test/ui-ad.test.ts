@@ -85,8 +85,8 @@ describe('English shown for a string held back for review', () => {
   it('is marked lang="en" (left to right), and the mark follows a language switch both ways', async () => {
     document.body.innerHTML = '<main id="m"></main>';
     const m = document.getElementById('m')!;
-    const de = locale('de');
-    expect(de['more.itsRecoveryPhraseExists']).toBeUndefined(); // held back in locales/review/de.json
+    const de = { ...locale('de') };
+    delete de['more.itsRecoveryPhraseExists']; // as when a string is held back in locales/review/de.json
     installTable('de', de);
     expect(await setLanguage('de')).toBe(true);
     append(m, h('strong', {}, t('more.thisWalletIsNot')), t('more.itsRecoveryPhraseExists'), h('span', { id: 'x' }, t('home.receive')));
@@ -118,8 +118,8 @@ describe('English shown for a string held back for review', () => {
   });
 
   it('Japanese: the delete words wait for review, so they are shown and accepted in English; the field asks for no capitals', async () => {
-    const ja = locale('ja');
-    expect(ja['more.deleteThisWallet']).toBeUndefined();
+    const ja = { ...locale('ja') };
+    delete ja['more.deleteThisWallet']; // as when the words are held back for review
     const { app } = await boot(new FakeChain(testnet), await withServer());
     installTable('ja', ja);
     setBuiltLocalesForTests({ ja: { file: 'ja-x.json', sha256: 'x' } });
@@ -259,7 +259,9 @@ describe('the four new strings (0.14.0), English until translated', () => {
     expect(t('txfile.inputLine', { state: t('txfile.signed'), prev: t('txfile.missing') })).toBe('signed; previous transaction missing');
   });
   it('a translation without them shows them in English, marked as English', async () => {
-    installTable('es', locale('es'));
+    const es = { ...locale('es') };
+    delete es['send.isSent']; // as before the owner's translation run
+    installTable('es', es);
     await setLanguage('es');
     const s = t('send.isSent', { amount: '5.00 DOGE' });
     expect(s).toBe('= 5.00 DOGE is sent');

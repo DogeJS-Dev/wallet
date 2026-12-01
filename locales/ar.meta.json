@@ -2881,6 +2881,11 @@
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
   },
+  "msg.enterTheText": {
+   "src": "48abfa19d422d6f8",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-01"
+  },
   "msg.theTextContainsInvisible": {
    "src": "f9d46f4e5f470f28",
    "by": "claude-opus-5-5",
@@ -4396,6 +4401,11 @@
    "src": "339e8f4c17845e51",
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
+  },
+  "send.isSent": {
+   "src": "d2885e567f93adc3",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-01"
   },
   "send.label": {
    "src": "6e740e51f8ad2d95",
@@ -6616,6 +6626,11 @@
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
   },
+  "txfile.inputLine": {
+   "src": "c7a1c36cc45c17ac",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-01"
+  },
   "txfile.inputsCoinsSpent": {
    "src": "db5b3d3e3f81d0a4",
    "by": "claude-opus-5-5",
@@ -6625,6 +6640,11 @@
    "src": "937d8a3b156284f4",
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
+  },
+  "txfile.missing": {
+   "src": "4b62d186290abd56",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-01"
   },
   "txfile.noAddressDataOr": {
    "src": "746730f109916bd2",
@@ -7715,7 +7735,7 @@
   "form of address": "المخاطَب المفرد المذكر بصيغة محايدة (أنت)، دون صيغ الاحترام الرسمية"
  },
  "model": "claude-opus-5-5",
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "created": "2026-11-30",
  "note": "Written by scripts/translate.mjs (machine translation, checked; safety-critical strings reviewed by a second request). English is the original."
 }
