@@ -260,6 +260,17 @@ function dateLocale(): string | undefined {
 /** Recently produced texts and how they were made, so a language switch can rewrite them in place. */
 const registry = new Map<string, { key: StringKey; vars: Vars | undefined }>();
 const REGISTRY_MAX = 6000;
+/**
+ * 0.14.0: texts shown in English because the chosen language does not have that key (a string held back for
+ * review, or a key added after the last translation run). The DOM helpers mark them lang="en".
+ */
+const fallbacks = new Set<string>();
+const LETTERS = /\p{L}{2}/u;
+
+/** 0.14.0: `s` is English shown in place of a missing translation (never true while the page is in English). */
+export function isEnglishFallback(s: string): boolean {
+  return getLocale() !== 'en' && fallbacks.has(s);
+}
 
 function lookup(key: StringKey): { e: Entry; translated: boolean } {
   if (!english) {
@@ -303,6 +314,10 @@ export function t(key: StringKey, vars?: Vars): string {
   }
   if (registry.size >= REGISTRY_MAX) registry.delete(registry.keys().next().value as string);
   registry.set(s, { key, vars });
+  if (!translated && !english && locale !== 'en' && LETTERS.test(s)) {
+    if (fallbacks.size >= REGISTRY_MAX) fallbacks.clear();
+    fallbacks.add(s);
+  }
   return s;
 }
 
@@ -343,6 +358,7 @@ export function retranslate(root: Node): number {
           (n as Text).data = now;
           changed++;
         }
+        markFallback(n as Text, now);
       }
     } else if (n.nodeType === 1) {
       const el = n as Element;
@@ -360,6 +376,28 @@ export function retranslate(root: Node): number {
     }
   }
   return changed;
+}
+
+/** 0.14.0: keeps the lang="en" mark of a text node right after its text changed language. */
+function markFallback(n: Text, now: string): void {
+  const p = n.parentElement;
+  const fb = isEnglishFallback(now);
+  if (p?.classList.contains('en-fallback')) {
+    if (fb) {
+      p.lang = 'en';
+      p.dir = 'ltr';
+    } else {
+      p.removeAttribute('lang');
+      p.removeAttribute('dir');
+    }
+  } else if (fb && p && !p.matches('option, title, textarea, style, script')) {
+    const s = n.ownerDocument.createElement('span');
+    s.className = 'en-fallback';
+    s.lang = 'en';
+    s.dir = 'ltr';
+    p.insertBefore(s, n);
+    s.append(n);
+  }
 }
 
 /**
@@ -417,5 +455,6 @@ export function resetI18nForTests(): void {
   numFmt = null;
   loaded.clear();
   registry.clear();
+  fallbacks.clear();
   listeners.clear();
 }

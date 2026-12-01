@@ -147,6 +147,24 @@ describe('scan to pay', () => {
     expect(([...document.querySelectorAll('button')].find((b) => b.textContent === 'Confirm and send') as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('0.14.0: a refresh finishing while the camera is open does not close it; the form is redrawn when it closes', async () => {
+    const det = fakeDetector([]);
+    const { wallet, cam } = await boot({ detector: det });
+    scanBtn().click();
+    await until(() => cam.asked === 1, 'camera asked');
+    const view = document.querySelector('.scan-view')!;
+    // The balance changes status while the person points the camera (the refresh Send starts, or any other).
+    await wallet.refresh();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.querySelector('.scan-view')).toBe(view);
+    expect(cam.track.stopped).toBe(false);
+    (view.querySelector('.scan-actions button:last-child') as HTMLButtonElement).click();
+    await until(() => document.querySelector('.scan-view') === null, 'camera closed');
+    expect(cam.track.stopped).toBe(true);
+    expect(scanBtn()).not.toBeNull();
+    expect(document.activeElement).toBe(scanBtn());
+  });
+
   it('a plain address goes to the amount step; other schemes and wrong-network addresses are refused and scanning goes on', async () => {
     const det = fakeDetector([`bitcoin:${TO}?amount=1`, `dogecoin:${mainnetAddress()}`, TO]);
     const { cam } = await boot({ detector: det });

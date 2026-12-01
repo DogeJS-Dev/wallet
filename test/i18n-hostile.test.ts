@@ -81,7 +81,7 @@ describe('a hostile locale file', () => {
     const app = new App(document, wallet, env);
     await app.start();
     expect(document.documentElement.dir).toBe('rtl');
-    const allowedTags = new Set(['DIV', 'SECTION', 'P', 'SPAN', 'H1', 'H2', 'H3', 'BUTTON', 'UL', 'OL', 'LI', 'A', 'SVG', 'PATH', 'INPUT', 'TEXTAREA', 'LABEL', 'FORM', 'DL', 'DT', 'DD', 'STRONG', 'DETAILS', 'SUMMARY', 'SELECT', 'OPTION', 'NAV', 'MAIN', 'HEADER', 'IMG', 'CODE', 'EM', 'SMALL', 'BR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'FIELDSET', 'LEGEND', 'CANVAS', 'VIDEO', 'CIRCLE', 'RECT', 'G', 'KBD', 'NOSCRIPT', 'B', 'I', 'TIME', 'FIGURE', 'FIGCAPTION', 'HR', 'PRE', 'ABBR', 'MARK', 'OUTPUT', 'PROGRESS', 'METER']);
+    const allowedTags = new Set(['DIV', 'SECTION', 'P', 'SPAN', 'H1', 'H2', 'H3', 'BUTTON', 'UL', 'OL', 'LI', 'A', 'SVG', 'PATH', 'INPUT', 'TEXTAREA', 'LABEL', 'FORM', 'DL', 'DT', 'DD', 'BDI', 'WBR', 'STRONG', 'DETAILS', 'SUMMARY', 'SELECT', 'OPTION', 'NAV', 'MAIN', 'HEADER', 'IMG', 'CODE', 'EM', 'SMALL', 'BR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'FIELDSET', 'LEGEND', 'CANVAS', 'VIDEO', 'CIRCLE', 'RECT', 'G', 'KBD', 'NOSCRIPT', 'B', 'I', 'TIME', 'FIGURE', 'FIGCAPTION', 'HR', 'PRE', 'ABBR', 'MARK', 'OUTPUT', 'PROGRESS', 'METER']);
     const inspect = (where: string) => {
       expect(w.__pwned, where).toBeUndefined();
       expect(document.querySelectorAll('script, iframe, object, embed').length, where).toBe(0);
@@ -95,7 +95,8 @@ describe('a hostile locale file', () => {
       expect(document.body.textContent!.length, where).toBeGreaterThan(0);
     };
     inspect('welcome');
-    expect(document.body.innerHTML).toContain('&lt;img src=x onerror=');
+    // (0.14.0: which payload lands on the first screen depends on the key order; any of the markup payloads, as text.)
+    expect(['&lt;img src=x onerror=', '&lt;script&gt;window.__pwned=2', '&gt;&lt;svg onload=', '&lt;/p&gt;&lt;iframe'].some((x) => document.body.innerHTML.includes(x))).toBe(true);
     // Through restore and PIN to an open wallet, then every main screen.
     (document.querySelectorAll('.actions.stack button')[1] as HTMLButtonElement).click();
     await vi.waitFor(() => expect(document.getElementById('start-practice')).not.toBeNull());

@@ -206,6 +206,21 @@ export class App {
     };
     doc.addEventListener('focusin', typing);
     doc.addEventListener('focusout', typing);
+    // 0.14.0: when the on-screen keyboard opens (the visible area shrinks), the field being typed in is brought
+    // into view, so the person sees what they type and its error line (iPhone shrinks only the visual viewport).
+    // Touch screens only, and only when the visible area got clearly shorter (a window resized on a computer, or a
+    // full-page screenshot, never scrolls anything).
+    const vv = doc.defaultView?.visualViewport;
+    let vvHeight = vv?.height ?? 0;
+    vv?.addEventListener('resize', () => {
+      const shorter = vv.height < vvHeight - 120;
+      vvHeight = vv.height;
+      const touch = doc.defaultView?.matchMedia?.('(pointer: coarse)').matches === true;
+      const a = doc.activeElement as HTMLElement | null;
+      if (!shorter || !touch || !a || !doc.body.classList.contains('typing') || !this.#main.contains(a)) return;
+      const r = a.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > vv.height) a.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    });
     doc.getElementById('lock-btn')?.addEventListener('click', () => {
       this.lastLockReason = undefined;
       this.wallet.lock();
@@ -541,7 +556,8 @@ export class App {
       badge.className = `net ${s.network}`;
       badge.setAttribute('aria-label', s.network === 'mainnet' ? t('app.networkDogecoinMainnet') : t('app.networkDogecoinTestnet'));
       // 0.11.0: no network word on the first screens, before the person chose real or practice coins.
-      const first = ['welcome', 'start', 'storage'].includes(this.state.get().screen) && !this.wallet.hasVault && !this.wallet.hasWatchOnly;
+      // 0.14.0: also the language list opened from the first screen.
+      const first = ['welcome', 'start', 'storage', 'language'].includes(this.state.get().screen) && !this.wallet.hasVault && !this.wallet.hasWatchOnly;
       badge.hidden = first;
     }
     const watch = this.doc.getElementById('watch-badge');

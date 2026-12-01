@@ -14,7 +14,7 @@ import { qrSvg } from './receive.js';
 import { FIAT_CURRENCIES, RATE_ORIGIN, RATE_SOURCE, readFiat } from '../../lib/display.js';
 import { deviceFactsRows } from './storage.js';
 import { protection } from '../../lib/durability.js';
-import { chosenLocale, languageInfo, fmtNum, lazy, t, tEn } from '../../lib/i18n.js';
+import { chosenLocale, isEnglishFallback, languageInfo, fmtNum, lazy, t, tEn } from '../../lib/i18n.js';
 
 /** The words typed to delete the wallet: in the chosen language; the English words are always accepted too. */
 export const wipePhrase = (): string => t('more.deleteThisWallet');
@@ -313,7 +313,9 @@ export function xpubView(ctx: ViewCtx): void {
 
 export function wipeView(ctx: ViewCtx): void {
   const w = ctx.wallet;
-  const input = field(t('more.type', { phrase: wipePhrase() }), h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement);
+  // 0.14.0: no capital letter forced by the phone; when the words are shown in English (their translation is
+  // waiting for review), the field asks for an English keyboard where the phone supports it.
+  const input = field(t('more.type', { phrase: wipePhrase() }), h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', lang: isEnglishFallback(wipePhrase()) ? 'en' : undefined }) as HTMLInputElement);
   append(
     ctx.main,
     screenHeader(w.hasVault ? t('more.removeThisWallet') : w.hasLedger ? t('ledger.removeTheLedgerAccount') : t('more.removeTheWatchOnly'), undefined, { label: t('ledger.back'), onClick: () => ctx.go(w.unlocked ? 'settings' : 'unlock') }),
@@ -322,7 +324,9 @@ export function wipeView(ctx: ViewCtx): void {
     w.hasVault ? h('p', { class: 'help-line' }, t('more.yourRecoveryPhraseIs')) : null,
     // 0.7.0: a wallet whose phrase was never written down cannot be restored after removal.
     w.backupPending && w.canSign
-      ? h('div', { class: 'note danger', role: 'note' }, h('strong', {}, t('more.thisWalletIsNot')), t('more.itsRecoveryPhraseExists'), button(t('receive.backUpFirst'), () => ctx.go('backup'), 'btn small'))
+      ? // 0.14.0: one text block with the button under it (the note is a flex row: before, the heading, the sentence
+        // and the button were drawn as three narrow columns).
+        h('div', { class: 'note danger', role: 'note' }, h('div', { class: 'note-body' }, h('p', {}, h('strong', {}, t('more.thisWalletIsNot')), t('more.itsRecoveryPhraseExists')), button(t('receive.backUpFirst'), () => ctx.go('backup'), 'btn small')))
       : null,
     h(
       'form',

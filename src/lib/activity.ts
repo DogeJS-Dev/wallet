@@ -108,7 +108,8 @@ export function recentRecipients(entries: readonly HistoryEntry[], max = 4): { a
 
 /** "D7rF…7GJk": the start and end of an address, for short lines (the full address is always shown before sending). */
 export function shortAddress(a: string): string {
-  return a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a;
+  // 0.14.0: word joiners (U+2060, invisible) around the ellipsis: a sentence never wraps the address in two.
+  return a.length > 14 ? `${a.slice(0, 6)}\u2060…\u2060${a.slice(-4)}` : a;
 }
 
 /**

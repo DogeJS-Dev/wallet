@@ -856,6 +856,13 @@ html.contrast-more .muted, html.contrast-more .help-line, html.contrast-more .hi
 .tl-checked { margin: 8px 0 0; text-align: start; }
 .tl-card .label { margin-top: 0; }
 .addr-groups { display: inline-flex; flex-wrap: wrap; gap: 0 0.45em; }
+/* 0.14.0: the review shows the recipient in groups of four too (easier to compare with what you were given). The
+   groups are inline spans with a line-break chance (<wbr>) between them and a margin, not spaces, so the text
+   (selected and copied, or read by a test) is still exactly the address. */
+.review-hero .to.grouped { text-wrap: balance; }
+.review-hero .to.grouped .g { white-space: nowrap; }
+.review-hero .to.grouped wbr + .g { margin-inline-start: 0.5em; }
+.addr-groups .g { white-space: nowrap; }
 .receipt-actions { margin: 4px 0 16px; }
 .print-receipt { display: none; }
 @media print {
@@ -897,8 +904,26 @@ html.contrast-more .muted, html.contrast-more .help-line, html.contrast-more .hi
 [dir='rtl'] * { letter-spacing: normal; }
 html.tall-script body { line-height: 1.75; }
 html.tall-script h1, html.tall-script h2, html.tall-script .screen-head h1, html.tall-script .state-t, html.tall-script .btn, html.tall-script .tab { line-height: 1.6; }
+/* 0.14.0: Devanagari, Bengali and the other tall scripts look about two sizes smaller than Latin letters at the
+   same font size, so the smallest text (12-13 px captions, chips, tab names) gets one or two pixels more, and
+   loses the capitals-style letter spacing that only suits Latin. Amounts, addresses and digits are unchanged. */
+html.tall-script .eyebrow, html.tall-script .label, html.tall-script .group-t, html.tall-script .steps-cap, html.tall-script .refresh-status,
+html.tall-script .tx-sub, html.tall-script .day-t, html.tall-script .act-note, html.tall-script .fee-hint, html.tall-script .cs-quiet,
+html.tall-script .pm-head, html.tall-script .pm-review th, html.tall-script .pm-err, html.tall-script .pm-rnote, html.tall-script .tx-paid > summary,
+html.tall-script .update-more > summary, html.tall-script .balance .sub.as-of-line, html.tall-script .signin-head .eyebrow { font-size: 14px; letter-spacing: normal; }
+html.tall-script .small, html.tall-script .hint, html.tall-script .help-line, html.tall-script .field-error, html.tall-script .form-status, html.tall-script .btn.small { font-size: 15px; }
+html.tall-script .chip { font-size: 13px; line-height: 1.7; }
+html.tall-script .tab { font-size: 13px; }
+html.tall-script .list-row, html.tall-script .lang-opt { font-size: 17px; }
+/* Values next to a label (review rows, transaction details, settings): an amount such as "50.00 DOGE" keeps its
+   own direction inside a right-to-left row (rows() puts plain-text values in <bdi>). */
+.rows dd > bdi, .list-v > bdi { unicode-bidi: isolate; }
 .btn { padding-block: 6px; line-height: 1.25; }
-:where(main, .tabbar, .bar, .update, .tabwarn, .toasts) :where(p, span, strong, em, li, label, h1, h2, h3, dt, dd, summary, button, a, legend, th, td) { overflow-wrap: anywhere; hyphens: auto; }
+:where(main, .tabbar, .bar, .update, .tabwarn, .toasts) :where(p, span, strong, em, li, label, h1, h2, h3, dt, dd, summary, button, a, legend, th, td) { overflow-wrap: anywhere; hyphens: manual; }
+/* 0.14.0: hyphenation only where it helps: long words (10+ letters) in languages with long compounds written in
+   Latin or Cyrillic letters (German, Russian, French...). Never in English (as before 0.13.0), never in Indic,
+   Arabic-script or CJK text, where a hyphen inside a word reads as a mistake ("डि-वाइस"). */
+html:not([lang='en']):not(.tall-script):not([dir='rtl']):not(:lang(zh)):not(:lang(ja)):not(:lang(ko)) :where(main, .tabbar, .bar, .update, .tabwarn, .toasts) :where(p, span, strong, em, li, label, h1, h2, h3, dt, dd, summary, button, a, legend, th, td) { hyphens: auto; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 10 4 4; }
 .points li > span, .choice > span, .state-main, .list-row > span, .recent-row > span { min-width: 0; }
 .tab span { max-width: 100%; text-align: center; line-height: 1.15; }
 .list-row .list-t { min-width: 0; flex: 1 1 auto; }
@@ -917,6 +942,26 @@ html:not([lang='en']) .list-v { min-width: 0; max-width: 50%; white-space: norma
 .lang-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 16px; border: 0; background: transparent; color: var(--text); font: 500 17px var(--sans); text-align: start; cursor: pointer; }
 .lang-opt:hover { background: var(--surface-2); }
 .lang-opt.on { font-weight: 700; }
+/* 0.14.0: settings rows: label and value wrap as a pair (the value moves under the label when both do not fit). */
+.list-tv { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 0; }
+.list-tv .list-t { flex: 1 1 auto; }
+.list-tv .list-v { margin-inline-start: auto; }
+html:not([lang='en']) .list-tv .list-v { max-width: 100%; }
+/* Activity rows: a translated kind or detail wraps instead of being cut ("Reçu", "1 sur 6"). */
+html:not([lang='en']) .tx-kind, html:not([lang='en']) .tx-sub { white-space: normal; }
+/* Tab names are never hyphenated; a long one may use two lines. */
+.tab span { hyphens: manual !important; overflow-wrap: normal !important; word-break: normal; }
+/* A narrow phone in a long language: the header's "Server OK" keeps its dot (its full text is its label) so the
+   network badge is not cut. Problems (warn/bad) keep their words. (Up to 420 px: Russian "Тестовая сеть" at 390.) */
+@media (max-width: 420px) { html:not([lang='en']) .health.ok .health-text { display: none; } }
+/* The word next to the coin keeps its size; the network badge is the one that shortens (with an ellipsis). */
+.bar-in .brand { flex: none; }
+/* 0.14.0: each language in its own name, with its English name under it (searchable either way). */
+.lang-names { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.lang-en-name { font-size: 13px; font-weight: 400; color: var(--text-soft); }
+.lang-name:lang(hi), .lang-name:lang(bn), .lang-name:lang(mr), .lang-name:lang(ne), .lang-name:lang(ta), .lang-name:lang(te), .lang-name:lang(th), .lang-name:lang(kn), .lang-name:lang(ml), .lang-name:lang(gu), .lang-name:lang(pa), .lang-name:lang(si), .lang-name:lang(my), .lang-name:lang(km), .lang-name:lang(lo), .lang-name:lang(or), .lang-name:lang(as) { font-size: 1.12em; line-height: 1.5; }
+/* 0.14.0: a string still waiting for its reviewed translation is shown in English, marked as English. */
+.en-fallback { unicode-bidi: isolate; }
 .lang-check { width: 20px; height: 20px; color: var(--ok-text); flex: none; }
 .lang-none { padding: 14px 16px; }
 .lang-search { width: 100%; font: 16px var(--sans); min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); }

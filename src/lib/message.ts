@@ -38,7 +38,7 @@ function revealInvisible(text: string): string {
 }
 
 export function previewMessage(message: string): MessagePreview {
-  if (typeof message !== 'string' || message.length === 0) throw new RangeError('Enter the text to sign.');
+  if (typeof message !== 'string' || message.length === 0) throw new RangeError(t('msg.enterTheText'));
   if (message.length > MAX_MESSAGE_LENGTH) throw new RangeError(`The text is longer than ${MAX_MESSAGE_LENGTH} characters.`);
   const warnings: string[] = [];
   const visible = revealInvisible(message);

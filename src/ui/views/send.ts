@@ -17,6 +17,7 @@ import { screenHeader, type BarcodeDetectorCtor, type ViewCtx } from '../app.js'
 import { focusStep as focusFirstStep, append, button, chip, clear, copyText, field, h, icon, note, rows, saveFile, setFieldError, stateBox, stateCard, steps, toast } from '../dom.js';
 import { bigAmount, doge, sentTimeline, timeText } from './main.js';
 import { recentRecipients, shortAddress } from '../../lib/activity.js';
+import { groupAddress } from '../../lib/pay-request.js';
 import { fiatCents, fiatText, fiatToKoinu } from '../../lib/display.js';
 import { fmtDate, lazy, t } from '../../lib/i18n.js';
 
@@ -60,6 +61,8 @@ export function sendView(ctx: ViewCtx): void {
   /** What is typed in the recipient field, kept when the step is redrawn (the balance arriving redraws it). */
   let recipientDraft: string | undefined;
   let stopScan: (() => void) | undefined;
+  // 0.14.0: a redraw (the balance arriving) waits while the camera is open, instead of closing it under the person.
+  let redrawAfterScan = false;
   ctx.onLeave(() => stopScan?.());
   // 0.8.0: a Ledger account signs on the device; the connection is opened after "Confirm on your Ledger".
   const flow: SendFlow = w.newSendFlow((s) => render(s), w.hardware ? { device: () => ctx.app.ledger.get({ request: true }) } : {});
@@ -89,6 +92,7 @@ export function sendView(ctx: ViewCtx): void {
   const focusStep = () => focusFirstStep(box, ctx.announce);
 
   const render = (s: SendState): void => {
+    redrawAfterScan = false; // this is the redraw
     stopScan?.();
     clear(box);
     const blocked = w.sendBlocker();
@@ -247,7 +251,9 @@ export function sendView(ctx: ViewCtx): void {
         stopScan?.();
         stopScan = openScanner(ctx, Detector, useCode, () => {
           stopScan = undefined;
-          scanBtn.focus();
+          if (redrawAfterScan && scanBtn.isConnected) renderKeepingTyping();
+          redrawAfterScan = false;
+          (scanBtn.isConnected ? scanBtn : box.querySelector<HTMLButtonElement>('#scan-qr'))?.focus();
         });
       });
       scanArea = h('div', { class: 'scan-area' }, scanBtn);
@@ -310,7 +316,7 @@ export function sendView(ctx: ViewCtx): void {
       let tq: string | undefined;
       if (fiatMode) {
         const k = converted();
-        tq = k !== undefined ? `= ${doge(k)} is sent` : input.value.trim() ? t('send.typeAnAmountIn2', { v: q?.currency ?? '' }) : undefined;
+        tq = k !== undefined ? t('send.isSent', { amount: doge(k) }) : input.value.trim() ? t('send.typeAnAmountIn2', { v: q?.currency ?? '' }) : undefined;
       } else {
         try {
           tq = q && input.value.trim() ? t('paymany.about', { amount: fiatText(parseAmountInput(input.value), q) }) : undefined;
@@ -379,6 +385,11 @@ export function sendView(ctx: ViewCtx): void {
       try {
         if (fiatMode && converted() === undefined) throw new WalletError('INVALID_AMOUNT', t('send.typeAnAmountIn', { fiat: ctx.app.fiat }));
         const v = parseAmountInput(dogeValue());
+        // 0.14.0: before the balance has loaded (just after unlocking), say so instead of "at most 0.00 DOGE".
+        if (!snap.updatedAt) {
+          setFieldError(f, final ? t('payout.theBalanceIsNot') : undefined);
+          return false;
+        }
         if (v > total) throw new WalletError('INSUFFICIENT_FUNDS', t('send.youCanSpendAt', { amount: doge(total), v: form.subtractFee ? '' : t('sending.beforeTheFee') }));
         if (!form.subtractFee && max && v > max.amount && v <= total) throw new WalletError('INSUFFICIENT_FUNDS', t('send.withTheFeeOn', { amount: doge(max.amount) }));
         setFieldError(f, undefined);
@@ -521,7 +532,7 @@ export function sendView(ctx: ViewCtx): void {
       h(
         'div',
         { class: 'card sheet' },
-        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, t('send.theRecipientGets')), bigAmount(r.recipientGets), h('p', { class: 'mono small to' }, r.recipient), r.toSelf ? chip(t('send.oneOfYourOwn2'), 'info') : null),
+        h('div', { class: 'review-hero' }, h('p', { class: 'label' }, t('send.theRecipientGets')), bigAmount(r.recipientGets), h('p', { class: 'mono small to grouped', 'aria-label': r.recipient }, ...groupAddress(r.recipient).flatMap((g, i) => [i ? h('wbr') : null, h('span', { class: 'g' }, g)])), r.toSelf ? chip(t('send.oneOfYourOwn2'), 'info') : null),
         reviewSentence(r, ctx.app.fiatQuote()),
         rows([
           [t('send.recipientGets'), doge(r.recipientGets)],
@@ -666,7 +677,8 @@ export function sendView(ctx: ViewCtx): void {
     w.subscribe((s) => {
       if (s.status !== lastStatus && (flow.state.step === 'idle' || flow.state.step === 'error') && s.status !== 'loading') {
         lastStatus = s.status;
-        renderKeepingTyping();
+        if (stopScan) redrawAfterScan = true;
+        else renderKeepingTyping();
       }
       lastStatus = s.status;
     }),

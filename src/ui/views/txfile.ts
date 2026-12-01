@@ -132,7 +132,7 @@ export function txFileView(ctx: ViewCtx): void {
             {},
             h('div', { class: 'io-top' }, h('span', {}, `#${i.index + 1} `, i.ours ? chip((i.ours.chain === 0 ? t('txfile.yoursReceive', { index: i.ours.index }) : t('txfile.yoursChange', { index: i.ours.index })), 'ok') : chip(t('txfile.notYours'), 'info')), h('span', { class: 'strong' }, doge(i.value))),
             h('p', { class: 'mono small' }, i.address ?? t('txfile.script')),
-            h('p', { class: 'small muted' }, `${i.complete ? 'signed' : t('txfile.ofSignatures', { n: i.required, signatures: i.signatures })}; previous transaction ${i.prevTx === 'file' ? t('txfile.inTheFileChecked') : i.prevTx === 'server' ? t('txfile.fromYourServerChecked') : 'missing'}`),
+            h('p', { class: 'small muted' }, t('txfile.inputLine', { state: i.complete ? t('txfile.signed') : t('txfile.ofSignatures', { n: i.required, signatures: i.signatures }), prev: i.prevTx === 'file' ? t('txfile.inTheFileChecked') : i.prevTx === 'server' ? t('txfile.fromYourServerChecked') : t('txfile.missing') })),
           ),
         ),
       ),

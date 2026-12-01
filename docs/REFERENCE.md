@@ -86,7 +86,15 @@ Words used everywhere in the app: **recovery phrase** (the 24 words), **PIN** (6
 
 ## Features in detail
 
-### Languages (0.13.0)
+### Languages (0.13.0; 0.14.0: 13 languages shipped)
+
+0.14.0: the owner's run made Spanish, French, Chinese (Simplified), Hindi, Arabic, Bengali, Portuguese, Russian,
+Urdu, Indonesian, German and Japanese; three safety strings (pt, de, ja) wait in `locales/review/` and show in
+English, marked `lang="en"`. Layout is checked in every shipped language at 320/390/820/1280 (`e2e/i18n_e2e.py`).
+Right-to-left rows keep amounts left to right (`<bdi>`); hyphenation only for long Latin/Cyrillic words (never
+English, Indic, Arabic-script or CJK); slightly larger small text for tall scripts; the language list shows
+English names too. Four strings were added in 0.14.0 (`send.isSent`, `msg.enterTheText`, `txfile.inputLine`,
+`txfile.missing`); they show in English until the next `node scripts/translate.mjs --lang ...` run.
 
 - **Every word in one table.** All visible text (every screen, the pop-up sign-in and payment sheets, errors,
   the recovery phrase paper, receipts, screen-reader labels) is in `src/strings/en.json` under stable keys,
@@ -791,8 +799,8 @@ npm test            # vitest (unit tests and jsdom tests of the real app)
 npm run typecheck
 npm run build       # production build (WALLET_OUT to choose the folder)
 WALLET_OUT=/tmp/wallet-test/wallet/app node build.mjs --test-rules regtest-for-testnet   # TEST build, never publish
-python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9241-9249, WALLET_E2E_PORT to move them)
-python3 e2e/i18n_e2e.py  # 0.13.0: languages: pseudo-locales (long, right to left) at 320/390/820/1280, a hostile locale, a changed file, offline (port 9241)
+python3 e2e/run.py  # headless Chrome end-to-end run against FAKE local Esplora servers (ports 9261-9269, WALLET_E2E_PORT to move them); upgrades from the built 0.13.1 (WALLET_OLD_APP)
+python3 e2e/i18n_e2e.py  # 0.13.0: languages: every shipped language (0.14.0) and the pseudo-locales at 320/390/820/1280, a hostile locale, a changed file, offline (port 9261)
 node scripts/pseudo-locales.mjs DIR   # 0.13.0: en-XA (accented, +40%) and ar-XB (right to left) for TEST builds (--test-locales DIR)
 node scripts/translate.mjs --dry-run --all   # 0.13.0: translation plan and cost estimate (docs/TRANSLATING.md)
 python3 e2e/public_e2e.py  # 0.10.0: the free public service against a FAKE BlockCypher/Blockchair (ports 8981, 8984; WALLET_PUBLIC_E2E_PORT to move them)
@@ -812,15 +820,16 @@ mine a real chain; the build refuses to write it into the site folder and marks 
 
 ## Status
 
-Version 0.13.0, not published to npm (the package is private: the app is served as static files).
+Version 0.14.0, not published to npm (the package is private: the app is served as static files).
 Not audited. Tested with unit and jsdom tests and in headless Chrome against fake local servers;
 it has not been used against a real Esplora or electrs-doge server or the real Dogecoin network
 (the free public service was built from responses captured from BlockCypher and Blockchair, read
 endpoints only; no real payment has been sent through it),
 on real phones, or with a real Ledger (the hardware wallet support is a beta built to Ledger's
 published protocol). It asks first whether to use real Dogecoin or practise on the test network; switching an existing wallet to mainnet needs a typed confirmation.
-0.13.0: the app is ready for translations; none are shipped yet (they are made with `scripts/translate.mjs`,
-tested only against a fake of the Claude API here, and no translation has been read by a native speaker).
+0.14.0: 13 languages (English and the twelve made by the owner's run of `scripts/translate.mjs`). They are
+machine translations with a machine back-translation review of the safety texts; none has been read by a
+native speaker yet, and they have been looked at here only in headless Chrome, not on real phones.
 
 ## Licence
 

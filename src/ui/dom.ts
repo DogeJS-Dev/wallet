@@ -1,4 +1,4 @@
-import { t } from '../lib/i18n.js';
+import { isEnglishFallback, t } from '../lib/i18n.js';
 /**
  * DOM helpers. Text is always set with text nodes (never innerHTML), so nothing from a server or
  * from user input can become markup or script. Event handlers are attached with addEventListener
@@ -33,8 +33,24 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<s
 export function append(el: Element, ...children: Child[]): void {
   for (const c of children) {
     if (c === null || c === undefined || c === false) continue;
+    if (typeof c === 'string' && isEnglishFallback(c)) {
+      // 0.14.0: a string the chosen language does not have yet (held back for review) is shown in English,
+      // marked as English (screen readers, hyphenation, fonts) and kept left to right inside a right-to-left page.
+      el.append(enFallback(c));
+      continue;
+    }
     el.append(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
   }
+}
+
+/** 0.14.0: English text inside a translated page. retranslate() keeps the marks right after a language switch. */
+export function enFallback(text: string): HTMLElement {
+  const s = document.createElement('span');
+  s.className = 'en-fallback';
+  s.lang = 'en';
+  s.dir = 'ltr';
+  s.append(document.createTextNode(text));
+  return s;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -252,7 +268,8 @@ export function rows(pairs: readonly (readonly [string, string | Node, string?] 
   const dl = h('dl', { class: 'rows' });
   for (const p of pairs) {
     if (!p) continue;
-    dl.append(h('div', { class: `row ${p[2] ?? ''}` }, h('dt', {}, p[0]), h('dd', {}, p[1])));
+    // 0.14.0: a plain-text value is a <bdi>, so "50.00 DOGE" reads the same in a right-to-left row.
+    dl.append(h('div', { class: `row ${p[2] ?? ''}` }, h('dt', {}, p[0]), h('dd', {}, typeof p[1] === 'string' ? h('bdi', {}, p[1]) : p[1])));
   }
   return dl;
 }
@@ -271,8 +288,14 @@ export function listRow(label: string, onClick: () => void, opts: { icon?: strin
       'button',
       { type: 'button', class: `list-row${opts.danger ? ' danger' : ''}`, onclick: onClick, ...(opts.id ? { id: opts.id } : {}) },
       opts.icon ? h('span', { class: 'list-ic' }, icon(opts.icon)) : null,
-      h('span', { class: 'list-t' }, label),
-      opts.value !== undefined ? h('span', { class: 'list-v' }, opts.value) : null,
+      // 0.14.0: label and value share one line when they fit; a long translated pair puts the value on its own
+      // line (end-aligned) instead of squeezing both into narrow hyphenated columns.
+      h(
+        'span',
+        { class: 'list-tv' },
+        h('span', { class: 'list-t' }, label),
+        opts.value !== undefined ? h('span', { class: 'list-v' }, typeof opts.value === 'string' ? h('bdi', {}, opts.value) : opts.value) : null,
+      ),
       icon('chevron', 'ic chev'),
     ),
   );

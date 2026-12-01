@@ -49,8 +49,14 @@ export function languageView(ctx: ViewCtx): void {
             else ctx.go('language', { from });
           },
         },
-        // The name in its own language and direction, whatever the page's direction is.
-        h('span', { class: 'lang-name', lang: l.code, dir: l.rtl ? 'rtl' : 'ltr' }, l.name),
+        // The name in its own language and direction, whatever the page's direction is; 0.14.0: with its English
+        // name under it (for someone helping, or a phone set to a language that is not in the list).
+        h(
+          'span',
+          { class: 'lang-names' },
+          h('span', { class: 'lang-name', lang: l.code, dir: l.rtl ? 'rtl' : 'ltr' }, l.name),
+          l.code !== 'en' && l.english !== l.name ? h('span', { class: 'lang-en-name', lang: 'en', dir: 'ltr', translate: 'no' }, l.english) : null,
+        ),
         on ? icon('check', 'ic lang-check') : null,
       ),
     );

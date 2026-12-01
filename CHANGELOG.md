@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.14.0 (2026-11-30)
+
+Languages polish and a small sweep. Unchanged: cryptography, the vault and every storage format, the request
+protocols, every safety check, the KDF costs, the build-time CSP, SRI, the service-worker pinning and update model,
+the verification worker (byte-identical), the locale files (as made by the owner's run) and the app icon.
+
+- **Four new English strings** (shown in English in every other language until the next translation run; nothing
+  else in the English table changed): `send.isSent` ("= {amount} is sent", was hard-coded English under the amount
+  typed in USD), `msg.enterTheText` (was hard-coded), `txfile.inputLine` and `txfile.missing` (the transaction
+  file's input line was assembled from English fragments). Owner: `node scripts/translate.mjs --lang
+  es,fr,zh,hi,ar,bn,pt,ru,ur,id,de,ja` (dry run: 24 requests, about $0.14).
+- **English shown in a translated page** (a string held back in `locales/review/`, or a key newer than the
+  translation) is marked `lang="en"`, left to right, and the mark follows a language switch both ways. The
+  delete-words field asks for no capitals, and for an English keyboard while those words are shown in English
+  (Japanese today).
+- **Right to left**: plain-text values of review, transaction and settings rows are `<bdi>`, so "50.00 DOGE"
+  no longer reads "DOGE 50.00" in Arabic or Urdu. A shortened address ("DAtWKu…bSat") never wraps in two
+  (word joiners around the ellipsis), in every language.
+- **Hyphenation** only where it helps: words of 10+ letters in languages written in Latin or Cyrillic letters;
+  never in English (as before 0.13.0), Hindi, Bengali, Arabic-script or CJK text ("डि-वाइस" is gone).
+  Tab names are never hyphenated.
+- **Tall scripts** (Hindi, Bengali and the other Indic scripts, Thai...): the smallest text (captions, chips,
+  tab names, hints) is one or two pixels larger and without Latin letter spacing.
+- **Settings rows**: label and value wrap as a pair (the value moves under the label) instead of two narrow
+  hyphenated columns. Activity rows let a translated kind or detail wrap instead of cutting it. On a phone of
+  420 px or less in a translated language, the header keeps "Server OK" as its dot (its words stay in its label)
+  and the word next to the coin keeps its size, so a long network badge ("Тестовая сеть") shortens instead of
+  covering it; problems keep their words.
+- **Language list**: each language's English name under its own name (searchable by either), and no network
+  word on the list opened from the first screen.
+- **Send**: before the balance has loaded (just after unlocking), the amount step says "The balance is not loaded
+  yet." instead of "You can spend at most 0.00 DOGE", and does not go on; the review shows the recipient's address
+  in groups of four, as the transaction screen does.
+- **Scan to pay**: the camera view closed by itself when the balance finished loading just after Send was opened
+  (the form's redraw stopped the camera; seen as a rare timeout in the end-to-end run since 0.12.0). The redraw
+  now waits until the camera view closes.
+- **Remove this wallet**: the red "not backed up" note was drawn as three narrow columns (heading, sentence,
+  button squeezed to one letter per line in German or Japanese); now one paragraph with the button under it.
+- **Keyboard**: when the on-screen keyboard opens, the field being typed in is brought into view.
+- Tests: new `test/ui-ad.test.ts`; `e2e/i18n_e2e.py` runs the layout checks in every shipped language at
+  320/390/820/1280, checks the list (own names, English names, search, current choice), "Show in English" on
+  Send in every language and the held-back strings; `e2e/run.py` upgrades from the built 0.13.1 (a language
+  chosen there survives the update). Default ports 9261-9269.
+
 ## 0.13.1 (2026-11-30)
 
 - Send: when the balance arrives while someone is typing, the form is redrawn without taking the field away: what is typed, the field in use and the cursor position are kept. Before, the cursor left the field and the next keystrokes went nowhere.

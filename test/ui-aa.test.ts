@@ -208,7 +208,7 @@ describe('activity, display and send helpers', () => {
     // Recent recipients: sends to one address, newest first, no repeats; a payout is not one person.
     expect(recentRecipients(list).map((r) => r.address)).toEqual([A, B]);
     expect(recentRecipients(list)[0]!.lastAmount).toBe(5000000000n);
-    expect(shortAddress(A)).toBe(`${A.slice(0, 6)}…${A.slice(-4)}`);
+    expect(shortAddress(A)).toBe(`${A.slice(0, 6)}\u2060…\u2060${A.slice(-4)}`);
     const csv = activityCsv(list, 'testnet').split('\n');
     expect(csv[1]).toBe(ACTIVITY_CSV_HEADER);
     expect(csv[2]).toBe(`,received,12.5,,pending,0,,${'aa'.repeat(32)}`);
