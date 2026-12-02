@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.2 (2026-12-02)
+
+- Desktop: the cards, forms and the tab bar fill the width of the window. Home uses two columns only when there is activity to show beside the balance.
+
 ## 0.15.1 (2026-11-30)
 
 - Languages: the string added in 0.15.0 is translated in all 12 languages.
