@@ -53,7 +53,7 @@ import { previewMessage, signWithKey } from './message.js';
 import { Outbox, type OutboxEntry } from './outbox.js';
 import { GAP_LIMIT, scanChain, type ScannedAddress } from './scan.js';
 import { DEFAULT_FEE_RATE, SendFlow, type DeviceProgress, type PrepareContext, type Review, type SendState } from './send.js';
-import { defaultSettings, validateSettings, type Settings, type WalletNetwork } from './settings.js';
+import { defaultSettings, newDeviceSettings, validateSettings, type Settings, type WalletNetwork } from './settings.js';
 import { STORE_KEYS, wipeStore, type KeyValueStore } from './storage.js';
 import { reviewTxFile, signTxFile, type OwnAddress, type SignedFile, type TxFileContext, type TxFileReview } from './txfile.js';
 import { computeBalance, spendableUtxos, verifyUtxos, type Balance, type WalletUtxo } from './utxos.js';
@@ -374,12 +374,18 @@ export class Wallet {
 
   async init(): Promise<{ hasVault: boolean; settings: Settings; watchOnly: boolean }> {
     const raw = await this.#d.store.get(STORE_KEYS.settings);
+    // 0.16.0: a device with no wallet of any kind starts on mainnet; with a wallet, missing or unreadable
+    // settings mean testnet, the default of every earlier version (a wallet never changes network by itself).
+    let anyWallet = false;
+    for (const k of [STORE_KEYS.vault, STORE_KEYS.watch, STORE_KEYS.ledger]) if ((await this.#d.store.get(k)) !== undefined) anyWallet = true;
+    const fallback = anyWallet ? defaultSettings() : newDeviceSettings();
+    this.#settings = fallback;
     if (raw) {
       try {
         const c = validateSettings(JSON.parse(raw));
-        this.#settings = c.ok ? c.settings : defaultSettings();
+        this.#settings = c.ok ? c.settings : fallback;
       } catch {
-        this.#settings = defaultSettings();
+        this.#settings = fallback;
       }
     }
     const env = await this.#d.store.get(STORE_KEYS.vault);
@@ -604,6 +610,7 @@ export class Wallet {
     const entropy = opts.backupLater ? mnemonicToEntropy(phrase) : undefined;
     try {
       const env = await this.#sealSeed(seed, passphrase, method, entropy);
+      await this.#keepNetwork();
       await this.#d.store.set(STORE_KEYS.vault, env);
       this.#lockMethod = method;
       this.#backupPending = entropy !== undefined;
@@ -619,6 +626,14 @@ export class Wallet {
       wipe(seed);
       if (entropy) wipe(entropy);
     }
+  }
+
+  /**
+   * 0.16.0: before the first wallet of this device is written, the network it is made on is saved, so it
+   * opens on the same network later (with a wallet, missing settings would read as testnet).
+   */
+  async #keepNetwork(): Promise<void> {
+    if ((await this.#d.store.get(STORE_KEYS.settings)) === undefined) await this.#d.store.set(STORE_KEYS.settings, JSON.stringify(this.#settings));
   }
 
   /** Encrypts the seed (and, 0.7.0, the phrase entropy) with a new secret and checks the result decrypts to the same bytes. */
@@ -842,6 +857,7 @@ export class Wallet {
       throw new WalletError('FILE', t('wallet.thisWatchOnlyFile', { network: info.network, network2: this.#settings.network, v: info.network === 'mainnet' ? t('wallet.turnOnMainnetFirst') : t('wallet.switchBackToTestnet') }));
     }
     // Stored as the canonical file text, so init() re-checks it with the same reader.
+    await this.#keepNetwork();
     await this.#d.store.set(STORE_KEYS.watch, exportWatchOnly(new AccountView(info.xpub, coreNetwork(info.network)), info.network, info.receiveIndex, info.changeIndex));
     this.#watchInfo = info;
     await this.openWatchOnly();
@@ -878,6 +894,7 @@ export class Wallet {
     const info: LedgerAccountInfo = { network: this.#settings.network, xpub: account.xpub, path: account.path, app: String(app).slice(0, 60), receiveIndex: 0, changeIndex: 0 };
     const text = serializeLedgerAccount(info);
     parseLedgerAccount(text); // the same reader as at start-up
+    await this.#keepNetwork();
     await this.#d.store.set(STORE_KEYS.ledger, text);
     this.#ledgerInfo = info;
     await this.openWatchOnly();
@@ -955,7 +972,7 @@ export class Wallet {
     this.#lockMethod = undefined;
     this.#watchInfo = undefined;
     this.#ledgerInfo = undefined;
-    this.#settings = defaultSettings();
+    this.#settings = newDeviceSettings();
     this.#dropBackend();
   }
 

@@ -16,12 +16,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App, type AppEnv } from '../src/ui/app.js';
-import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet, withEndpoints } from '../src/lib/settings.js';
 import { privacySentence } from '../src/ui/views/paymany.js';
 import { FakeChain } from './fake-chain.js';
-import { PHRASE, externalAddress, mainnetAddress } from './helpers.js';
+import { PHRASE, externalAddress, mainnetAddress, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/static/index.html'), 'utf8');
@@ -78,7 +77,7 @@ async function boot(opts: { fund?: string[]; net?: Network; pair?: boolean } = {
   const net = opts.net ?? testnet;
   const chain = new FakeChain(net, 'a');
   const b2 = new FakeChain(net, 'b', chain);
-  const store = new MemoryStore();
+  const store = testnetStore();
   const vault = { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 };
   const setup = new Wallet({ store, vault, sleep: async () => undefined, healthPollSeconds: 0, trackPollSeconds: 0 });
   await setup.init();
@@ -350,8 +349,8 @@ describe('Pay many is not offered where it cannot work', () => {
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
     window.scrollTo = () => undefined;
     const chain = new FakeChain(testnet);
-    const store = new MemoryStore();
-    const src = new Wallet({ store: new MemoryStore(), vault: { iterations: 1000, minIterations: 1000 }, sleep: async () => undefined, healthPollSeconds: 0, trackPollSeconds: 0 });
+    const store = testnetStore();
+    const src = new Wallet({ store: testnetStore(), vault: { iterations: 1000, minIterations: 1000 }, sleep: async () => undefined, healthPollSeconds: 0, trackPollSeconds: 0 });
     await src.init();
     await src.createFromPhrase(PHRASE, 'violet tractor puzzle ember lagoon');
     const exported = src.exportWatchOnly();
@@ -376,7 +375,7 @@ describe('Pay many is not offered where it cannot work', () => {
     document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
     window.scrollTo = () => undefined;
     const chain = new FakeChain(testnet);
-    const wallet = new Wallet({ store: new MemoryStore(), vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 }, sleep: async () => undefined, endpointFactory: () => chain, healthPollSeconds: 0, trackPollSeconds: 0 });
+    const wallet = new Wallet({ store: testnetStore(), vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 }, sleep: async () => undefined, endpointFactory: () => chain, healthPollSeconds: 0, trackPollSeconds: 0 });
     await wallet.init();
     await wallet.saveSettings({ ...withEndpoints(defaultSettings(), 'testnet', ['https://fake.example']), hardwareWallet: true });
     const hid = new FakeHid(new SimulatedLedger({ mnemonic: generateMnemonic(256) }));

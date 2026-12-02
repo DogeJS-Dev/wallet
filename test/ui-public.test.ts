@@ -21,7 +21,7 @@ import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet } from '../src/l
 import { PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
 // @ts-expect-error plain JavaScript test helper without types
 import { createFakePublic } from './vendor/fake-public.mjs';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/static/index.html'), 'utf8');
@@ -46,7 +46,7 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
 
 /** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
 async function practise(next: string): Promise<void> {
-  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  if ((document.getElementById('main') as HTMLElement).dataset.screen !== 'start') return; // 0.16.0: no question (testnet store)
   (document.getElementById('start-practice') as HTMLButtonElement).click();
   await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
 }
@@ -61,7 +61,7 @@ interface Boot {
 async function boot(opts: { store?: MemoryStore; backend: (url: string) => ChainBackend; now?: () => number; community?: AppEnv['communityServers'] }): Promise<Boot> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
-  const store = opts.store ?? new MemoryStore();
+  const store = opts.store ?? testnetStore();
   const wallet = new Wallet({
     store,
     vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 },
@@ -80,7 +80,7 @@ async function boot(opts: { store?: MemoryStore; backend: (url: string) => Chain
     persisted: async () => false,
     canConnect: () => true,
     narrowConnect: () => undefined,
-    reload: () => void b.reloads++,
+    uiStore: store, reload: () => void b.reloads++,
     communityServers: opts.community ?? { testnet: [{ url: 'https://community.example', operator: 'QED' }], mainnet: [] },
   };
   b.app = new App(document, wallet, env);
@@ -88,8 +88,11 @@ async function boot(opts: { store?: MemoryStore; backend: (url: string) => Chain
   return b;
 }
 
-async function restoreWithPin(): Promise<void> {
+async function restoreWithPin(app?: App): Promise<void> {
   click('Restore from recovery phrase');
+  // 0.16.0: a new wallet on mainnet connects the free service by itself; `app` turns that off, for a mainnet
+  // wallet with no server (as after the typed MAINNET switch), where it is used only after "Use this".
+  if (app) app.autoFree = false;
   if (screen() === 'start') await practise('restore');
   const ta = document.querySelector('textarea.phrase-input') as HTMLTextAreaElement;
   ta.value = PHRASE;
@@ -102,7 +105,7 @@ async function restoreWithPin(): Promise<void> {
 
 
 async function mainnetStore(): Promise<MemoryStore> {
-  const store = new MemoryStore();
+  const store = testnetStore();
   const m = enableMainnet(defaultSettings(), MAINNET_CONFIRM_PHRASE);
   if (!m.ok) throw new Error('mainnet');
   await store.set('settings', JSON.stringify(m.settings));
@@ -117,7 +120,7 @@ describe('the free public service on the server screens', () => {
     const pub = new PublicServiceBackend({ blockcypher: { fetch: fake.fetch() }, blockchair: { fetch: fake.fetch() } });
     const own = new FakeChain(testnet);
     const b = await boot({ store: await mainnetStore(), backend: (url) => (isPublicUrl(url) ? pub : own), community: { testnet: [], mainnet: [{ url: 'https://community.example', operator: 'QED' }] } });
-    await restoreWithPin();
+    await restoreWithPin(b.app);
     await until(() => document.querySelector('.free-service .cs-use') !== null, 'free service online');
     const card = document.querySelector('.free-service') as HTMLElement;
     expect(card.querySelector('h2')!.textContent).toBe('Free public service (BlockCypher)');
@@ -149,16 +152,18 @@ describe('the free public service on the server screens', () => {
     expect(document.getElementById('verify-free')!.textContent).toMatch(/Not available with the free public service/);
   });
 
-  it('testnet: nothing changes; the screen says there is no free service and keeps "Set up later" and your own server', async () => {
+  it('testnet: no free service; Home says calmly that practice needs a community server (0.16.0), "Connect your server" says there is no free one', async () => {
     const chain = new FakeChain(testnet);
-    const b = await boot({ backend: () => chain });
+    const down = new Proxy({}, { get: () => async () => { throw new Error('down'); } }) as unknown as FakeChain;
+    const b = await boot({ backend: (url) => (url.includes('community') ? down : chain) });
     await restoreWithPin();
-    await until(() => document.getElementById('no-free') !== null, 'no free line');
-    expect(document.getElementById('no-free')!.textContent).toBe('There is no free public service for the test network. Use a community server, add your own, or set this up later.');
+    await until(() => /Practice coins need a community server, and none is answering right now\./.test(main().textContent ?? ''), 'calm practice line');
+    expect(document.getElementById('no-free')).toBeNull();
+    expect(main().textContent).not.toMatch(/No community server is answering/);
     expect(document.querySelector('.free-service')).toBeNull();
     click('Use your own server');
     expect(screen()).toBe('endpoint');
-    expect(document.getElementById('no-free')).not.toBeNull();
+    expect(document.getElementById('no-free')!.textContent).toBe('There is no free public service for the test network. Use a community server, add your own, or set this up later.');
     expect(main().textContent).toMatch(/Your server|Or use your own server/);
     void b;
   });

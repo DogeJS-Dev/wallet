@@ -21,7 +21,7 @@ import { App, SEED_SCREENS, type AppEnv } from '../src/ui/app.js';
 import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { FakeChain } from './fake-chain.js';
-import { externalAddress } from './helpers.js';
+import { externalAddress, testnetStore } from './helpers.js';
 
 const PASS = 'violet tractor puzzle ember lagoon';
 
@@ -119,7 +119,7 @@ async function until(cond: () => boolean, what: string): Promise<void> {
 
 /** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
 async function practise(next: string): Promise<void> {
-  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  if ((document.getElementById('main') as HTMLElement).dataset.screen !== 'start') return; // 0.16.0: no question (testnet store)
   (document.getElementById('start-practice') as HTMLButtonElement).click();
   await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
 }
@@ -172,7 +172,7 @@ describe('UI never leaks the recovery phrase or keys', () => {
   });
 
   it('runs the full flow', async () => {
-    const store = new MemoryStore();
+    const store = testnetStore();
     storeRef = store;
     // Every call to the server, with its arguments, is recorded and scanned.
     const recorded = new Proxy(chain, {
@@ -202,7 +202,7 @@ describe('UI never leaks the recovery phrase or keys', () => {
       persisted: async () => false,
       canConnect: () => true,
       narrowConnect: (o) => narrowed.push(o),
-      reload: () => undefined,
+      uiStore: store, reload: () => undefined,
       communityServers: { testnet: [{ url: 'https://community.example', operator: 'Volunteers' }], mainnet: [] },
     };
     const app = new App(document, wallet, env);

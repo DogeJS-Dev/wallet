@@ -1606,5 +1606,9 @@
  "watch.thisWatchOnlyFile": "This watch-only file is for {network}, but the wallet is on {expectNetwork}. Switch network in Settings first.",
  "watch.thisWatchOnlyFile2": "This watch-only file comes from a newer version of the wallet.",
  "watch.unknownFieldInThe": "Unknown field \"{v}\" in the watch-only file.",
- "watch.unknownNetworkInThe": "Unknown network in the watch-only file."
+ "watch.unknownNetworkInThe": "Unknown network in the watch-only file.",
+ "start.advanced": "Advanced",
+ "start.practiceNetwork": "Practice network (testnet)",
+ "home.thisWalletIsOnPractice": "This wallet is on the practice network.",
+ "home.practiceNeedsAServer": "Practice coins need a community server, and none is answering right now. Tap Check to try again, or Use your own server to add one."
 }

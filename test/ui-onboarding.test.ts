@@ -18,7 +18,7 @@ import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { LIMITER_KEY } from '../src/lib/limiter.js';
 import { FakeChain } from './fake-chain.js';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/static/index.html'), 'utf8');
@@ -43,7 +43,7 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
 
 /** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
 async function practise(next: string): Promise<void> {
-  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  if ((document.getElementById('main') as HTMLElement).dataset.screen !== 'start') return; // 0.16.0: no question (testnet store)
   (document.getElementById('start-practice') as HTMLButtonElement).click();
   await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
 }
@@ -58,7 +58,7 @@ interface Boot {
 async function boot(opts: { store?: MemoryStore; backend: (url: string) => ChainBackend; now?: () => number; community?: AppEnv['communityServers'] }): Promise<Boot> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
-  const store = opts.store ?? new MemoryStore();
+  const store = opts.store ?? testnetStore();
   const wallet = new Wallet({
     store,
     vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 },
@@ -77,7 +77,7 @@ async function boot(opts: { store?: MemoryStore; backend: (url: string) => Chain
     persisted: async () => false,
     canConnect: () => true,
     narrowConnect: () => undefined,
-    reload: () => void b.reloads++,
+    uiStore: store, reload: () => void b.reloads++,
     communityServers: opts.community ?? { testnet: [{ url: 'https://community.example', operator: 'QED' }], mainnet: [] },
   };
   b.app = new App(document, wallet, env);
@@ -109,7 +109,7 @@ describe('Connect your server: community servers', () => {
     const real = b.wallet.probeServer.bind(b.wallet);
     b.wallet.probeServer = (url: string) => real(url, 60);
     await restoreWithPin();
-    await until(() => /No community server is answering right now\. You can add your own, or set this up later\./.test(main().textContent ?? ''), 'none answering', 15_000);
+    await until(() => /Practice coins need a community server, and none is answering right now\. Tap Check to try again, or Use your own server to add one\./.test(main().textContent ?? ''), 'none answering', 15_000);
     expect(main().textContent).toMatch(/Not answering right now/);
     expect(document.querySelector('.cs-use')).toBeNull();
     expect(main().textContent).not.toMatch(/Enter at least one/);
@@ -173,7 +173,7 @@ describe('Connect your server: community servers', () => {
     await restoreWithPin();
     await until(() => /Not usable: serves mainnet/.test(main().textContent ?? ''), 'wrong network');
     expect(document.querySelector('.cs-use')).toBeNull();
-    expect(main().textContent).toMatch(/No community server is answering right now/);
+    expect(main().textContent).toMatch(/Practice coins need a community server/); // 0.16.0: the calm practice line
     click('Use your own server');
     expect(screen()).toBe('endpoint');
     const area = document.querySelector('textarea') as HTMLTextAreaElement;
@@ -199,7 +199,7 @@ describe('PIN unlock with the stored limiter', () => {
     let t = 1_900_000_000_000;
     const now = () => t;
     const chain = new FakeChain(testnet);
-    const store = new MemoryStore();
+    const store = testnetStore();
     let b = await boot({ store, backend: () => chain, now });
     await restoreWithPin();
     b.wallet.lock();

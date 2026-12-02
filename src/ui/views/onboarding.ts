@@ -73,23 +73,45 @@ export function welcomeView(ctx: ViewCtx): void {
       'ul',
       { class: 'points card' },
       h('li', {}, h('span', { class: 'pt-ic' }, icon('key')), h('span', {}, h('strong', {}, t('start.yourKeysOnThis')), h('span', { class: 'muted small' }, t('start.lockedWithYourPin')))),
-      h('li', {}, h('span', { class: 'pt-ic' }, icon('server')), h('span', {}, h('strong', {}, t('start.yourChoiceOfServer')), h('span', { class: 'muted small' }, t('start.startWithACommunity')))),
+      h('li', {}, h('span', { class: 'pt-ic' }, icon('server')), h('span', {}, h('strong', {}, t('start.yourChoiceOfServer')), h('span', { class: 'muted small' }, t('start.theFreeServiceBlockcypher')))),
       h('li', {}, h('span', { class: 'pt-ic' }, icon('shield')), h('span', {}, h('strong', {}, t('start.checkedOnThisDevice')), h('span', { class: 'muted small' }, t('start.feesCoinsAndConfirmations')))),
     ),
     h(
       'div',
       { class: 'actions stack' },
       // 0.7.0: create = choose a PIN. The phrase is made now and kept, encrypted, until the backup.
-      // 0.11.0: first the one plain question "Use real Dogecoin or practise first?" (startView).
-      button(t('start.createANewWallet'), () => (askNetwork(ctx) ? ctx.go('start', { next: 'create' }) : startCreate(ctx)), installCard ? 'btn big' : 'btn primary big'),
-      button(t('start.restoreFromRecoveryPhrase'), () => ctx.go(askNetwork(ctx) ? 'start' : 'restore', { next: 'restore' }), 'btn big'),
+      // 0.16.0: no first-run question any more: a new wallet is on the real network (the practice network
+      // is under "Advanced" below and in More, Network).
+      button(t('start.createANewWallet'), () => {
+        firstRunFree(ctx);
+        startCreate(ctx);
+      }, installCard ? 'btn big' : 'btn primary big'),
+      button(t('start.restoreFromRecoveryPhrase'), () => {
+        firstRunFree(ctx);
+        ctx.go('restore');
+      }, 'btn big'),
     ),
     restoreHintLine(ctx),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('watch') }, t('start.setUpWatchOnly2'))),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-hardware', onclick: () => ctx.go('hardware') }, t('ledger.hardwareWalletBeta'))),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('about') }, t('home.aboutThisWallet'))),
     installCard ? null : h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', id: 'welcome-storage', onclick: () => ctx.go('storage') }, t('start.whereIsMyWallet'))),
+    // 0.16.0: the practice network for people who want to start there (developers, a first try).
+    noWalletYet(ctx) ? h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish small', id: 'welcome-advanced', onclick: () => ctx.go('start') }, t('start.advanced'))) : null,
   );
+}
+
+/** 0.16.0: no wallet of any kind on this device yet (the first-run network choice is allowed). */
+function noWalletYet(ctx: ViewCtx): boolean {
+  return !ctx.wallet.hasVault && !ctx.wallet.hasWatchOnly;
+}
+
+/**
+ * 0.11.0 behaviour kept for 0.16.0's default: a wallet made or restored on the real network outside a site's
+ * pop-up connects the free public service once, when Home opens (the same path as its "Use this" button).
+ */
+function firstRunFree(ctx: ViewCtx): void {
+  ctx.app.autoFree = noWalletYet(ctx) && ctx.wallet.settings.network === 'mainnet' && !ctx.app.signin && !ctx.app.pay;
 }
 
 /** 0.7.0: create = choose a PIN; the phrase is made now and kept, encrypted, until the backup. */
@@ -99,52 +121,42 @@ function startCreate(ctx: ViewCtx): void {
 }
 
 /**
- * 0.11.0: the first-run question is asked when the device holds no wallet, the wallet is still on the
- * test network (someone who already switched to mainnet chose real coins), and this window is not a
- * site's sign-in or payment pop-up (the site's request names its network; the person is in the middle
- * of something else).
- */
-function askNetwork(ctx: ViewCtx): boolean {
-  const w = ctx.wallet;
-  return !w.hasVault && !w.hasWatchOnly && w.settings.network === 'testnet' && !ctx.app.signin && !ctx.app.pay;
-}
-
-/**
- * 0.11.0: "Use real Dogecoin or practise first?" instead of "testnet/mainnet". Real Dogecoin switches
- * this (empty) wallet to mainnet and, once the wallet exists, connects the free public service by itself
- * (the screen says so). Practise keeps the test network. Allowed only before any wallet exists
- * (chooseStartNetwork); switching an existing wallet still needs the typed MAINNET confirmation.
+ * 0.16.0: "Advanced" on the first screen: which network a new wallet uses. Real Dogecoin is the default;
+ * the practice network (testnet: free test coins, no value) is the opt-in. Allowed only while the device
+ * holds no wallet (chooseStartNetwork); an existing wallet switches in More, Network, and to mainnet only
+ * with the typed MAINNET confirmation. Choosing returns to the first screen.
  */
 export function startView(ctx: ViewCtx): void {
-  const next = ctx.params.next === 'restore' ? 'restore' : 'create';
+  if (!noWalletYet(ctx)) return ctx.go(ctx.wallet.unlocked ? 'settings' : ctx.wallet.hasVault ? 'unlock' : 'welcome');
   const status = h('p', { class: 'form-status', role: 'alert' });
+  const current = ctx.wallet.settings.network;
   const pick = async (network: WalletNetwork) => {
-    const r = chooseStartNetwork(ctx.wallet.settings, network, ctx.wallet.hasVault || ctx.wallet.hasWatchOnly);
+    const r = chooseStartNetwork(ctx.wallet.settings, network, !noWalletYet(ctx));
     if (!r.ok) {
       status.textContent = r.reason;
       return;
     }
     await ctx.wallet.saveSettings(r.settings);
-    ctx.app.autoFree = network === 'mainnet';
+    // Chosen on purpose: Home will not suggest switching to real Dogecoin.
+    if (network === 'testnet') await ctx.app.practiceCardDone();
     ctx.app.refreshChrome();
-    if (next === 'restore') ctx.go('restore');
-    else startCreate(ctx);
+    ctx.go('welcome');
   };
-  const choice = (id: string, title: string, text: string, ic: string, network: WalletNetwork, primary: boolean) =>
-    h('button', { type: 'button', class: `choice${primary ? ' primary' : ''}`, id, onclick: () => void pick(network) },
+  const choice = (id: string, title: string, text: string, ic: string, network: WalletNetwork) =>
+    h('button', { type: 'button', class: `choice${network === current ? ' primary' : ''}`, id, 'aria-pressed': String(network === current), onclick: () => void pick(network) },
       h('span', { class: 'choice-ic', 'aria-hidden': 'true' }, icon(ic)),
       h('span', { class: 'choice-t' }, h('strong', {}, title), h('span', { class: 'small' }, text)),
-      icon('chevron', 'ic chev'),
+      network === current ? icon('check', 'ic chev') : icon('chevron', 'ic chev'),
     );
   append(
     ctx.main,
-    screenHeader(t('start.useRealDogecoinOr'), undefined, { label: t('ledger.back'), onClick: () => ctx.go('welcome') }),
-    h('p', { class: 'lead' }, next === 'restore' ? t('start.chooseWhereTheWallet') : t('start.youCanChangeThis')),
+    screenHeader(t('start.advanced'), undefined, { label: t('ledger.back'), onClick: () => ctx.go('welcome') }),
+    h('p', { class: 'lead' }, t('start.youCanChangeThis')),
     h(
       'div',
       { class: 'choices', role: 'group', 'aria-label': t('start.chooseRealOrPractice') },
-      choice('start-real', t('start.realDogecoin'), t('start.coinsWithRealValue'), 'coin', 'mainnet', true),
-      choice('start-practice', t('start.practiseFirst'), t('start.freeTestCoinsWith'), 'flask', 'testnet', false),
+      choice('start-real', t('start.realDogecoin'), t('start.coinsWithRealValue'), 'coin', 'mainnet'),
+      choice('start-practice', t('start.practiceNetwork'), t('start.freeTestCoinsWith'), 'flask', 'testnet'),
     ),
     status,
     h('p', { class: 'help-line center' }, t('start.theFreeServiceBlockcypher')),
@@ -629,6 +641,25 @@ export function communityCard(ctx: ViewCtx, servers: CommunityServer[], use: (ur
     none: t('start.noCommunityServerIs'),
     top: extra[0] ?? null,
     end: extra.slice(1),
+    id: 'cs-h',
+  });
+}
+
+/**
+ * 0.16.0: Home of a practice (testnet) wallet without a server: the community servers, and when none answers,
+ * one calm line (practice needs a community server; check again or add your own) instead of "not answering"
+ * plus "no free public service": nothing is wrong with the wallet.
+ */
+export function practiceServerCard(ctx: ViewCtx, servers: CommunityServer[], use: (url: string, report: (msg: string) => void) => Promise<void>, lead: Node, own: Node, primary = true): HTMLElement {
+  const operators = [...new Set(servers.map((s) => s.operator))];
+  return serverListCard(ctx, servers, use, {
+    title: t('home.connectAServer'),
+    primary,
+    quiet: t('start.runByVolunteersAt', { v: operators.join(', ') }),
+    useLabel: t('start.useThisServer'),
+    none: t('home.practiceNeedsAServer'),
+    top: lead,
+    end: [own],
     id: 'cs-h',
   });
 }

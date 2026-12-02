@@ -4,14 +4,13 @@ import { testnet } from '@dogejs/core';
 import { describe, expect, it } from 'vitest';
 import { COMMUNITY_SERVERS } from '../src/lib/community-servers.js';
 import { communityOrigins, communityServers } from '../src/lib/community.js';
-import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { FakeChain } from './fake-chain.js';
-import { FAST_VAULT } from './helpers.js';
+import { FAST_VAULT, testnetStore } from './helpers.js';
 import type { ChainBackend } from '@dogejs/backends';
 
 async function walletWith(factory: (url: string) => ChainBackend) {
-  const w = new Wallet({ store: new MemoryStore(), vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0, endpointFactory: (url) => factory(url) });
+  const w = new Wallet({ store: testnetStore(), vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0, endpointFactory: (url) => factory(url) });
   await w.init();
   return w;
 }

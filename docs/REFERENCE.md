@@ -12,7 +12,7 @@ files), `@dogejs/backends` (Esplora client, network check, agreement between sev
 `@dogejs/node/verify` (merkle-proof, header and proof-of-work checks, in a Web Worker) and
 `@dogejs/ledger` (hardware wallet, beta). There is no DogeJS server: you choose the server that
 reads the chain. On mainnet the wallet offers the free public service (BlockCypher, cross-checked with
-Blockchair, 0.10.0) above the community servers; you choose it with one tap.
+Blockchair, 0.10.0) above the community servers: a new wallet connects it by itself (0.16.0), and you can change server at any time.
 
 ## Install
 
@@ -41,16 +41,18 @@ python3 -m http.server 8000                          # then open http://localhos
 
 The build is reproducible: the same sources give the same `buildHash` (printed by the build and
 stored in `build-info.json`; the About screen shows it too), so you can compare a downloaded copy
-with the published one. The wallet starts on the Dogecoin **test network**; choose a PIN and it is
-ready.
+with the published one. The wallet starts on the real Dogecoin network (since 0.16.0); choose a PIN and
+it is ready. The test network ("Practice network (testnet)": free test coins with no value) is an option
+under **Advanced** on the first screen and in More, Network.
 
 ## API overview
 
 There is no programming interface: the package is the app. What it does, screen by screen:
 
-- **Set up**: one plain question first, "Use real Dogecoin or practise first?" (0.11.0); then create a
-  wallet by choosing a 6-digit PIN (or a password), or restore one from a 12 to 24-word recovery
-  phrase, or set up watch-only from a file. "Real Dogecoin" connects the free public service by itself. A **Back up your wallet** card on
+- **Set up**: create a wallet by choosing a 6-digit PIN (or a password), or restore one from a 12 to
+  24-word recovery phrase, or set up watch-only from a file. A new wallet is on the real Dogecoin network
+  and connects the free public service by itself (0.16.0; the first screen says the service sees your
+  addresses). "Advanced" on the first screen chooses the practice network instead. A **Back up your wallet** card on
   Home leads to the recovery phrase (Print, Save a copy) and a 4-word check. On mainnet, no receive
   address is shown before the backup.
 - **Home**: balance (with "Hide balance" and, if you choose a currency, its value), Receive and Send,
@@ -67,8 +69,8 @@ There is no programming interface: the package is the app. What it does, screen 
   format), with a receipt.
 - **Pop-ups for sites**: a payment request from `<doge-pay>` and a sign-in request from
   `<doge-signin>` open the wallet in a small window with its own approval sheet.
-- **More**: Pay many, Sign a message, Transaction file, Watch-only export; Network (testnet or
-  mainnet behind a typed confirmation), Servers, Confirmation checks, PIN and password, Auto-lock,
+- **More**: Pay many, Sign a message, Transaction file, Watch-only export; Network (mainnet, or the
+  practice network in one tap; back to mainnet behind a typed confirmation), Servers, Confirmation checks, PIN and password, Auto-lock,
   Display (hide balance, value in USD/CAD/EUR/GBP/AUD, off by default, larger text, stronger contrast), This device (where the wallet is kept and whether the browser protects it), Hardware wallet (beta); About; Remove this wallet.
 - **Where is my wallet kept?**: a plain explainer (Welcome, More, This device); "Install the wallet first"
   leads the first run in an iPhone or iPad browser tab.
@@ -81,7 +83,8 @@ headless-Chrome run against fake local servers. Request protocols for sites:
 
 Words used everywhere in the app: **recovery phrase** (the 24 words), **PIN** (6 digits) and
 **password** (the longer alternative; the code and the stored envelope call it `passphrase`),
-**server** (an Esplora-style indexer), **test network** (badge "Testnet") and **mainnet**,
+**server** (an Esplora-style indexer), **practice network** / **test network** (badge "Testnet", the
+only network badge) and **mainnet**,
 **Pay many**.
 
 ## Features in detail
@@ -221,9 +224,35 @@ Everyday use:
   open in another tab (`BroadcastChannel`, no data in the messages); the update prompt never appears
   during a payment, a site's request, the backup or a PIN change: it waits until that screen is left.
 
+### Starting on the real network (0.16.0)
+
+- **No first-run question.** "Create a new wallet" goes to the PIN and "Restore from recovery phrase" to
+  the phrase, on mainnet: a device with no wallet of any kind starts there (`newDeviceSettings()`, the same
+  settings record as the typed confirmation). Before the first vault, watch-only file or Ledger account is
+  written, the settings record is saved, so the wallet opens on the same network later. Outside a site's
+  pop-up the free public service is connected once when Home opens (as "Real Dogecoin" did in 0.11-0.15).
+  Every mainnet rule applies unchanged: no receive address (nor xpub) before the backup, fee guards, the
+  PIN or password again for site payments. No typed word is needed: no wallet existed yet (same reasoning
+  as below).
+- **Practice network (testnet)**: "Advanced" on the first screen (only while the device holds no wallet)
+  chooses between Real Dogecoin and the practice network; More, Network on a mainnet wallet switches to it
+  in one tap (the wallet locks and reloads). Back to mainnet always needs the typed `MAINNET`. The top
+  bar's network badge shows on the practice network only ("Testnet"); mainnet has none.
+- **Old data**: settings are stored as before. A wallet whose settings were never saved (earlier versions
+  saved them only when you changed something) still opens on testnet, the old default; unreadable
+  settings with a wallet present also mean testnet. Only an empty device starts on mainnet.
+- **A wallet left on the practice network** by the old default (testnet, mainnet never turned on, a
+  wallet with keys, and no server, no server answering, or nothing received yet) gets one calm card on
+  Home: "This wallet is on the practice network." with "Switch to mainnet" (the typed confirmation, then
+  the backup card as on any mainnet wallet) and "Not now" (remembered in `ui:practice-card`). Not shown
+  when the practice network was chosen on purpose in 0.16.0 or later, or on mainnet.
+- **Practice without a server**: when no community server answers, Home says "Practice coins need a
+  community server, and none is answering right now. Tap Check to try again, or Use your own server to
+  add one." instead of two "not answering / no free service" lines.
+
 ### Everyday use (0.11.0)
 
-- **"Use real Dogecoin or practise first?"** is asked once, after "Create a new wallet" or "Restore
+- **"Use real Dogecoin or practise first?"** (0.11.0-0.15.2; replaced in 0.16.0, see above) is asked once, after "Create a new wallet" or "Restore
   from recovery phrase", while the device holds no wallet of any kind, the wallet is still on the test
   network and the window is not a site's pop-up. "Real Dogecoin" sets mainnet exactly as the typed
   confirmation does (`chooseStartNetwork`, the same settings record) and, once the wallet is open,
@@ -368,13 +397,14 @@ server connected. No wallet yet: "Create a wallet", then back to the request. Th
 
 ## Safety model
 
-### 1. Testnet by default, mainnet behind a typed confirmation
+### 1. Mainnet for a new wallet, the typed confirmation for an existing one
 
-New wallets start on testnet. The mainnet screen says that you are switching to the main Dogecoin
+Since 0.16.0 a device with no wallet starts on mainnet; until 0.15.2 new wallets started on testnet (or,
+from 0.11.0, asked first). Switching an existing wallet to mainnet is unchanged: the mainnet screen says that you are switching to the main Dogecoin
 network, where coins have real value, and asks you to type `MAINNET` to continue (letter case and
 surrounding spaces are ignored; since 0.4.0, before that the sentence `I understand I can lose my
-coins`). While on mainnet the network badge in the top bar says "Mainnet" on every screen.
-Switching back to testnet turns the unlock off.
+coins`). Since 0.16.0 the network badge in the top bar shows on testnet only ("Testnet", every screen).
+Switching to testnet turns the unlock off.
 Mainnet and testnet have separate endpoints, accounts and history; switching locks the wallet and
 reloads the app.
 
@@ -835,13 +865,13 @@ mine a real chain; the build refuses to write it into the site folder and marks 
 
 ## Status
 
-Version 0.15.0, not published to npm (the package is private: the app is served as static files).
+Version 0.16.0, not published to npm (the package is private: the app is served as static files).
 Not audited. Tested with unit and jsdom tests and in headless Chrome against fake local servers;
 it has not been used against a real Esplora or electrs-doge server or the real Dogecoin network
 (the free public service was built from responses captured from BlockCypher and Blockchair, read
 endpoints only; no real payment has been sent through it),
 on real phones, or with a real Ledger (the hardware wallet support is a beta built to Ledger's
-published protocol). It asks first whether to use real Dogecoin or practise on the test network; switching an existing wallet to mainnet needs a typed confirmation.
+published protocol). A new wallet is on the real Dogecoin network (0.16.0); the test network is under "Advanced" and in More, Network; switching an existing wallet to mainnet needs a typed confirmation.
 0.14.0: 13 languages (English and the twelve made by the owner's run of `scripts/translate.mjs`). They are
 machine translations with a machine back-translation review of the safety texts; none has been read by a
 native speaker yet, and they have been looked at here only in headless Chrome, not on real phones.

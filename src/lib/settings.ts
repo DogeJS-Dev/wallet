@@ -2,7 +2,12 @@
  * Wallet settings and their validation. No secrets live here.
  *
  * Safety defaults:
- * - network "testnet". Mainnet needs `mainnetEnabled`, which is only set after the user types
+ * - 0.16.0: a device that holds no wallet starts on mainnet (newDeviceSettings): there is no account,
+ *   coin or history a network choice could hide or mix up. The test network is an opt-in (first-run
+ *   "Advanced", More > Network).
+ * - Settings that cannot be read while a wallet exists fall back to "testnet" (defaultSettings), as
+ *   every version before 0.16.0 did, so a wallet never moves to mainnet by itself.
+ * - Once a wallet exists, mainnet needs `mainnetEnabled`, which is only set after the user types
  *   MAINNET_CONFIRM_PHRASE on the mainnet screen.
  * - no endpoint. The user must enter at least one Esplora-style indexer URL they trust.
  * - https only, except plain http to localhost / 127.0.0.1 (your own indexer on this machine).
@@ -49,6 +54,14 @@ export function defaultSettings(): Settings {
     verifyConfirmations: true,
     hardwareWallet: false,
   };
+}
+
+/**
+ * 0.16.0: the settings of a device with no wallet (and after "Remove this wallet"): the real Dogecoin
+ * network. Same rule as chooseStartNetwork(…, 'mainnet', false): allowed only while no wallet exists.
+ */
+export function newDeviceSettings(): Settings {
+  return { ...defaultSettings(), network: 'mainnet', mainnetEnabled: true };
 }
 
 import { isPublicUrl, publicOrigins } from './public-service.js';

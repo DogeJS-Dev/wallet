@@ -27,6 +27,9 @@ wallet exists); "Show in English" on Send in every shipped language; the strings
 English and marked lang="en" (German: the unfinished-backup note on Remove; Japanese: the delete words, accepted
 in English); values in right-to-left rows read left to right. Shots: WALLET_I18N_SHOTS (default
 ./reports/ae1-shots/i18n). Ports 9281 and +1 by default (0.15.0).
+
+0.16.0: a new device is on mainnet; the checks choose the practice network under "Advanced" first, and that screen
+is checked in every language and width too. Shots in ./reports/an1-shots/i18n, ports 9451 and +1.
 """
 import json
 import os
@@ -40,8 +43,8 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
 WORK = os.environ.get('WALLET_I18N_WORK', '/tmp/dogejs-wallet-i18n-e2e')
-SHOTS = os.environ.get('WALLET_I18N_SHOTS', './reports/ae1-shots/i18n')
-PORT = int(os.environ.get('WALLET_I18N_PORT', '9281'))
+SHOTS = os.environ.get('WALLET_I18N_SHOTS', './reports/an1-shots/i18n')
+PORT = int(os.environ.get('WALLET_I18N_PORT', '9451'))
 APP = f'http://127.0.0.1:{PORT}/wallet/app/'
 STRICT = 'tools/strict_server.py'
 PIN = '382915'
@@ -171,10 +174,22 @@ def choose_language(page, code):
     page.wait_for_selector('main[data-screen="welcome"]')
 
 
-def restore_wallet(page):
-    page.click('.actions.stack button:nth-child(2)')
+def practise_first(page, where=None, shot=None):
+    """0.16.0: a new device is on mainnet; these checks run on the practice network, chosen under "Advanced"
+    (its screen is checked like the others)."""
+    page.click('#welcome-advanced')
     page.wait_for_selector('#start-practice')
+    if where:
+        layout_ok(page, f'{where} advanced')
+    if shot:
+        page.screenshot(path=shot)
     page.click('#start-practice')
+    page.wait_for_selector('main[data-screen="welcome"]')
+
+
+def restore_wallet(page, where=None, shot=None):
+    practise_first(page, where, shot)
+    page.click('.actions.stack button:nth-child(2)')
     page.wait_for_selector('textarea.phrase-input')
     page.fill('textarea.phrase-input', PHRASE)
     page.click('form button[type=submit], .actions button.primary')
@@ -230,7 +245,7 @@ def main():
                     page.screenshot(path=f'{SHOTS}/{code}-2-language.png')
                 page.click('.screen-head .back')
                 page.wait_for_selector('main[data-screen="welcome"]')
-                restore_wallet(page)
+                restore_wallet(page, where, f'{SHOTS}/{code}-2b-advanced.png' if shot else None)
                 layout_ok(page, f'{where} home')
                 if shot:
                     page.screenshot(path=f'{SHOTS}/{code}-3-home.png')
@@ -286,9 +301,8 @@ def main():
             page.goto(APP)
             page.wait_for_selector('main[data-screen="welcome"]')
             check(page.evaluate('document.documentElement.lang') == code, f'{code}: a phone set to {browser_lang} opens the wallet in that language')
+            practise_first(page)
             page.click('.actions.stack button:nth-child(1)')
-            page.wait_for_selector('#start-practice')
-            page.click('#start-practice')
             page.wait_for_selector('.pin-key')
             for d in PIN + PIN:
                 page.click(f'.pin-key[data-digit="{d}"]')

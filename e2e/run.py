@@ -74,16 +74,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
 SITE = os.path.abspath(os.path.join(os.environ.get('SITE_DIR', os.path.join(PKG, '..', 'website')), 'site'))  # a website checkout with the wallet built into it: SITE_DIR=../website npm run build:site
 OLD_APP = os.environ.get('WALLET_OLD_APP', '/path/to/dogejs')
-# 0.15.0: the build that was in site/wallet/app before this round (wallet 0.14.2: twelve languages, all strings
-# translated), copied as found; the 0.14.2 source rebuilds it byte for byte.
-OLD_VER = '0.14.2'
-OLD_HASH = '70ef5c9ec2730cc29d4a85b3135c93dc54f5a9e0c6a3151eb0c1f47a1d7a2bed'
+# 0.16.0: the build that was in site/wallet/app before this round (wallet 0.15.2), copied as found; the 0.15.2
+# source rebuilds it byte for byte.
+OLD_VER = '0.15.2'
+OLD_HASH = '90328f194220e34f591087845b8a9a8370fb958e69c91597c47015dc335faf7f'
 TEST_ROOT = os.environ.get('WALLET_TEST_ROOT', '/tmp/dogejs-wallet-e2e-build')
 REPORTS = os.path.join(HERE, 'out')
 # 0.6.0: eight ports (0.7.0: 8900-8907 by default, WALLET_E2E_PORT to move them). The upgrade copy reuses the
 # site port: it starts only after the site server was stopped (offline test), in a fresh browser context.
 VER = __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'package.json')))['version']
-_P = int(os.environ.get('WALLET_E2E_PORT', '9281'))  # 0.15.0: 9281-9289 (0.14.0: 9261-9269)
+_P = int(os.environ.get('WALLET_E2E_PORT', '9451'))  # 0.16.0: 9451-9459 (0.15.0: 9281-9289)
 SITE_PORT, A_PORT, B_PORT, WRONG_PORT, TEST_PORT, LIE_PORT, C_PORT = _P, _P + 1, _P + 2, _P + 3, _P + 4, _P + 5, _P + 6
 # 0.6.0: the sign-in test page (a relying party on a DIFFERENT origin than the wallet).
 RP_PORT = _P + 7
@@ -384,7 +384,7 @@ def run():
         page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
         time.sleep(1)
         check(not page.is_visible('#update'), 'no update prompt on the first install')
-        check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Testnet', 'default network is testnet (badge "Testnet")')
+        check(not page.is_visible('#net-badge') and page.evaluate('() => document.documentElement.lang') == 'en', '0.16.0: a new device is on the real network: no network badge on the first screen')
         check(focus_is_h1(page) and page.inner_text('#status') != '', 'focus is on the screen title and the screen change was announced')
         dark_meta = None
         page.emulate_media(color_scheme='dark')
@@ -401,15 +401,17 @@ def run():
         shot(page, '01-welcome')
 
         # 2. 0.7.0 create: Welcome -> choose a PIN (twice) -> the wallet is ready. No phrase yet, no server step.
-        check(not page.is_visible('#net-badge'), '0.11.0: no network word on the first screen')
-        page.click('button:text-is("Create a new wallet")')
-        # 0.11.0: one plain question first; practise keeps the test network.
+        # 0.16.0: no first-run question; this run practises on the test network, chosen under "Advanced".
+        check(not page.is_visible('#net-badge') and page.is_visible('#welcome-advanced'), '0.16.0: no network word on the first screen; a small "Advanced" link')
+        page.click('#welcome-advanced')
         wait_screen(page, 'start')
-        check(page.inner_text('h1') == 'Use real Dogecoin or practise first?' and 'testnet' not in main_text(page).lower() and 'mainnet' not in main_text(page).lower(), '0.11.0: the first-run question, without testnet/mainnet words')
-        shot(page, '01b-start')
+        check(page.inner_text('h1') == 'Advanced' and page.get_attribute('#start-real', 'aria-pressed') == 'true' and 'Practice network (testnet)' in page.inner_text('#start-practice'), '0.16.0: "Advanced": Real Dogecoin is the current choice; "Practice network (testnet)" is the option')
+        shot(page, '01b-advanced')
         page.click('#start-practice')
+        wait_screen(page, 'welcome')
+        check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Testnet' and page.is_visible('#net-badge'), '0.16.0: the practice network chosen: the "Testnet" badge shows from the first screen on')
+        page.click('button:text-is("Create a new wallet")')
         wait_screen(page, 'pin')
-        check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Testnet' and page.is_visible('#net-badge'), '0.11.0: "Practise first" keeps the test network (badge shown again)')
         check(not page.query_selector('.steps') and not page.query_selector('.seed-words'), 'create goes straight to "Choose a PIN": no phrase screen, no step bar')
         # 3. PIN on the keypad (real 11,000,000-iteration PBKDF2 in the browser)
         pt = main_text(page)
@@ -711,6 +713,7 @@ def run():
         wp.on('pageerror', lambda e: errors.append(str(e)))
         wp.goto(APP)
         wait_screen(wp, 'welcome')
+        practise_first(wp)
         wp.click('button:text-is("Set up watch-only from a file")')
         wait_screen(wp, 'watch')
         wp.set_input_files(label_id(wp, 'Watch-only file'), wpath)
@@ -970,7 +973,7 @@ def run():
         with page.expect_navigation():
             page.click('button:text-is("Switch to mainnet")')
         wait_screen(page, 'unlock')
-        check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Mainnet', 'the Mainnet badge shows after switching (wallet relocked on network change)')
+        check(not page.is_visible('#net-badge'), '0.16.0: after switching to mainnet (wallet relocked on network change) the network badge is gone: it marks the practice network only')
         pin_unlock(page)
         wait_screen(page, 'home')
         check('Connect a server to see your balance' in main_text(page) and 'No server' in page.inner_text('#health'), 'mainnet: no server yet (mainnet servers are separate): the calm "No server connected" home')
@@ -978,7 +981,7 @@ def run():
         page.wait_for_selector('.free-service', timeout=30000)
         page.click('#own-server')
         wait_screen(page, 'endpoint')
-        check(page.is_visible('#net-badge') and page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Mainnet' and page.query_selector('.community:not(.free-service)') is None and page.query_selector('.free-service') is not None, 'mainnet: persistent badge in the top bar; the free public service is offered, the test build lists no mainnet community server')
+        check(not page.is_visible('#net-badge') and page.query_selector('.community:not(.free-service)') is None and page.query_selector('.free-service') is not None, 'mainnet: no badge in the top bar; the free public service is offered, the test build lists no mainnet community server')
         page.fill(label_id(page, 'Server URLs', exact=False), A)
         page.click('button:text-is("Check and save")')
         # A serves testnet: the mainnet wallet refuses it before anything is saved or asked
@@ -990,8 +993,9 @@ def run():
         page.click('#tab-more')
         wait_screen(page, 'settings')
         page.click('button.list-row:has-text("Network")')
+        check('Free test coins with no value' in main_text(page), '0.16.0: More, Network on mainnet offers the practice network, with what it is')
         with page.expect_navigation():
-            page.click('button:text-is("Switch back to testnet")')
+            page.click('#use-practice')
         wait_screen(page, 'unlock')
         check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Testnet', 'back on testnet, the badge says Testnet')
         pin_unlock(page)
@@ -1059,6 +1063,7 @@ def restore_wallet(page, url, server, method='pin'):
     page.goto(url)
     wait_screen(page, 'welcome')
     page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
+    practise_first(page)
     page.click('button:text-is("Restore from recovery phrase")')
     practise_if_asked(page)
     wait_screen(page, 'restore')
@@ -1694,6 +1699,13 @@ def signin_test(browser):
         pg.on('console', lambda m: sconsole.append(f'{pg.url.split("/")[2]} {m.type}: {m.text}'))
         pg.on('pageerror', lambda e: serrors.append(str(e)))
     ctx.on('page', watch)
+    # 0.16.0: the test page asks for testnet; a new device is on mainnet, so this browser first chooses the
+    # practice network under "Advanced" (a request for the other network is refused, as always).
+    pre = ctx.new_page()
+    pre.goto(PROD_APP)
+    wait_screen(pre, 'welcome')
+    practise_first(pre)
+    pre.close()
     page = ctx.new_page()
     page.goto(RP)
     page.wait_for_function('() => customElements.get("doge-signin") !== undefined')
@@ -1717,6 +1729,7 @@ def signin_test(browser):
     pop.click('button:text-is("Create a wallet")')
     wait_screen(pop, 'welcome')
     check(f'{rp_host} wants you to sign in. Create or restore a wallet to continue.' in pop.inner_text('.signin-banner'), 'the welcome screen keeps the request in a banner')
+    practise_first(pop)
     pop.click('button:text-is("Restore from recovery phrase")')
     practise_if_asked(pop)
     wait_screen(pop, 'restore')
@@ -1847,6 +1860,7 @@ def community_test(browser, console, errors):
     page.goto(APP)
     wait_screen(page, 'welcome')
     page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
+    practise_first(page)
     page.click('button:text-is("Restore from recovery phrase")')
     practise_if_asked(page)
     page.fill('textarea.phrase-input', gen_phrase())
@@ -1855,13 +1869,14 @@ def community_test(browser, console, errors):
     # 0.7.0: the wallet opens at once; the community card is on the home screen.
     wait_screen(page, 'home', 60000)
     t0 = time.time()
-    wait_text(page, 'No community server is answering right now. You can add your own, or set this up later.', timeout=30000)
+    wait_text(page, 'Practice coins need a community server, and none is answering right now. Tap Check to try again, or Use your own server to add one.', timeout=30000)
     log(f'community probe gave up after {time.time() - t0:.1f}s (8 s limit)')
     ct = page.inner_text('.community')
     check('Not answering right now' in ct and 'Not usable: serves mainnet' in ct and page.query_selector('.cs-use') is None, 'community servers: a hanging server shows "Not answering right now", the wrong-network one "Not usable", nothing to select')
     check('Enter at least one' not in main_text(page) and page.query_selector('.field-error:not([hidden])') is None, 'no field error before the user tried to save')
     ht = main_text(page)
     check('Connect a server to see your balance' in ht and 'Could not' not in ht and page.query_selector('.refresh-status.error') is None, 'no server: the wallet shows a calm "Connect a server" card, not an error')
+    check('Practice coins need a community server' in ht and 'There is no free public service' not in ht and page.query_selector('#practice-card') is None, '0.16.0: practice chosen on purpose: one calm line about community servers, no "switch to real Dogecoin" card')
     shot(page, '26-servers-none')
     check('No server' in page.inner_text('#health'), 'the top bar says "No server"')
     shot(page, '27-home-no-server')
@@ -2039,6 +2054,7 @@ def ledger_test(browser):
     wait_screen(page, 'welcome')
     page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
     check(page.evaluate('() => window.__dogejsLedgerSim && window.__dogejsLedgerSim.marker') == 'DOGEJS-TEST-BUILD-SIMULATED-LEDGER', 'test build: the simulated Ledger is installed as navigator.hid (only because the test page asked for it)')
+    practise_first(page)
     page.click('#welcome-hardware')
     wait_screen(page, 'hardware')
     page.check('#hw-on')
@@ -2180,6 +2196,16 @@ def ledger_test(browser):
     ctx.close()
 
 
+def practise_first(page):
+    """0.16.0: a new device is on mainnet; tests that run on the fake testnet servers choose the practice network
+    under "Advanced" on the first screen (a no-op on older builds, which have no such link)."""
+    if page.query_selector('#welcome-advanced'):
+        page.click('#welcome-advanced')
+        wait_screen(page, 'start')
+        page.click('#start-practice')
+        wait_screen(page, 'welcome')
+
+
 def practise_if_asked(page):
     """0.11.0: the first-run question "Use real Dogecoin or practise first?" (testnet, no wallet yet): practise."""
     if page.evaluate('() => document.getElementById("main").dataset.screen') == 'start':
@@ -2189,6 +2215,7 @@ def practise_if_asked(page):
 def create_wallet_070_password(page):
     """0.7.0's create path with a password: Create -> PIN screen -> "Use a password instead" -> password.
     The wallet opens at once with the backup still to do (vault payload 0x02)."""
+    practise_first(page)
     page.click('button:text-is("Create a new wallet")')
     practise_if_asked(page)
     wait_screen(page, 'pin')
@@ -2222,12 +2249,29 @@ def upgrade_test(browser):
     url = f'http://127.0.0.1:{COPY_PORT}/wallet/app/'
     console = []
     vaults = []
-    for method in ('pin', 'passphrase'):
+    def keep(m):
+        # The 0.15.2 "Real Dogecoin" wallet tries the real free service (blocked here): those failed loads are expected.
+        if any(h in (m.location or {}).get('url', '') for h in ('blockcypher.com', 'blockchair.com')):
+            return
+        console.append(f'{m.type}: {m.text}')
+    for method in ('pin', 'passphrase', 'mainnet'):
         ctx = browser.new_context(viewport={'width': W, 'height': H})
+        ctx.route(re.compile(r'https://api\.(blockcypher|blockchair)\.com/.*'), lambda r: r.abort())
         page = ctx.new_page()
-        page.on('console', lambda m: console.append(f'{m.type}: {m.text}'))
+        page.on('console', keep)
         if method == 'pin':
             restore_wallet(page, url, A, method=method)
+        elif method == 'mainnet':
+            # 0.16.0: a wallet made in 0.15.2 with "Real Dogecoin" (a PIN; its backup not done).
+            page.goto(url)
+            wait_screen(page, 'welcome')
+            page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
+            page.click('button:text-is("Create a new wallet")')
+            wait_screen(page, 'start')
+            page.click('#start-real')
+            choose_pin(page)
+            wait_screen(page, 'home', 60000)
+            check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Mainnet', f'{OLD_VER}: a "Real Dogecoin" wallet (badge "Mainnet")')
         else:
             page.goto(url)
             wait_screen(page, 'welcome')
@@ -2240,7 +2284,7 @@ def upgrade_test(browser):
             wait_screen(page, 'home', 30000)
             check(page.is_visible('.backup-card'), f'{OLD_VER}: the password wallet it just created asks for its backup')
         vaults.append((method, ctx, page))
-        check(True, f'a {method} vault was {"restored" if method == "pin" else "created"} and connected with the {OLD_VER} app')
+        check(True, f'a {method} vault was {"restored" if method == "pin" else "created"}{"" if method == "mainnet" else " and connected"} with the {OLD_VER} app')
     old_js = [f for f in os.listdir(old) if f.startswith('app-') and f.endswith('.js')][0]
     # 0.14.0: a person who chose Spanish in the old app (before making a wallet).
     lctx = browser.new_context(viewport={'width': W, 'height': H})
@@ -2271,7 +2315,7 @@ def upgrade_test(browser):
         check(old_js in served, f'[{method}] before accepting, the pinned {OLD_VER} files are still served')
         page.close()
         page = ctx.new_page()
-        page.on('console', lambda m: console.append(f'{m.type}: {m.text}'))
+        page.on('console', keep)
         page.goto(url)
         wait_screen(page, 'unlock')
         page.wait_for_selector('#update:not([hidden])', timeout=30000)
@@ -2281,14 +2325,29 @@ def upgrade_test(browser):
         page.wait_for_function(f'() => [...document.scripts].some(s => !s.src.includes("{old_js}") && s.src.includes("app-"))', timeout=30000)
         wait_screen(page, 'unlock')
         page.wait_for_function('() => document.getElementById("update").hidden', timeout=20000)
-        if method == 'pin':
+        if method in ('pin', 'mainnet'):
             pin_unlock(page)
         else:
             fill(page, 'Password', PASS)
             page.click('button:text-is("Unlock")')
         wait_screen(page, 'home', 30000)
+        if method == 'mainnet':
+            # 0.16.0: same network, no card, no badge; the backup still comes before the address.
+            check(not page.is_visible('#net-badge') and page.query_selector('#practice-card') is None and page.is_visible('.backup-card'), f'[mainnet] the {OLD_VER} mainnet wallet opens on mainnet in {VER}: no badge, no practice card, its backup card')
+            page.click('#tab-receive')
+            wait_screen(page, 'receive')
+            check('Back up first' in main_text(page) and page.query_selector('#recv-address') is None, '[mainnet] receive is still blocked until the backup is done')
+            page.click('#tab-more')
+            wait_screen(page, 'settings')
+            check(page.inner_text('button.list-row:has-text("Network") .list-v') == 'Mainnet', '[mainnet] More shows "Network: Mainnet"')
+            ctx.close()
+            continue
         page.wait_for_function('() => /Updated/.test(document.querySelector(".refresh-status").textContent)', timeout=30000)
         check(True, f'[{method}] after "Install update" {VER} runs and opens the vault the {OLD_VER} app made, with its saved server')
+        # 0.16.0: still on the test network, marked so; nothing received yet, so Home offers the switch to real Dogecoin.
+        check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Testnet' and page.is_visible('#net-badge'), f'[{method}] the {OLD_VER} testnet wallet is still on testnet (badge "Testnet")')
+        page.wait_for_selector('#practice-card', timeout=20000)
+        check('This wallet is on the practice network.' in page.inner_text('#practice-card') and page.is_visible('#practice-switch'), f'[{method}] Home shows "This wallet is on the practice network." with "Switch to mainnet"')
         if method == 'pin':
             check(page.query_selector('.backup-card') is None, '[pin] the restored wallet stays backed up: no backup card')
         else:
@@ -2298,6 +2357,7 @@ def upgrade_test(browser):
         want = 'PIN' if method == 'pin' else 'Password'
         check(page.inner_text('#row-lock .list-v') == want, f'[{method}] More shows "PIN and password: {want}"')
         check(page.inner_text('#row-hardware .list-v') == 'Off', f'[{method}] More shows "Hardware wallet (beta): Off": settings saved by {OLD_VER} still read as off')
+        check(page.inner_text('button.list-row:has-text("Network") .list-v') == 'Testnet', f'[{method}] More shows "Network: Testnet"')
         check(page.query_selector('#row-paymany') is not None, f'[{method}] More lists "Pay many" after the upgrade')
         check(page.query_selector('#row-device') is not None, f'[{method}] More lists "This device" with its storage protection after the upgrade')
         check(page.inner_text('#row-language .list-v') == 'English' and page.evaluate('() => document.documentElement.lang') == 'en' and page.evaluate('() => document.documentElement.dir') == 'ltr', f'[{method}] More lists "Language: English"; no language stored, so English as before')

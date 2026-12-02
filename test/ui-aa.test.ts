@@ -6,7 +6,6 @@
  * before, the review as a sentence), Receive ("Offline" only when offline, Copied, larger code).
  */
 import type { ChainBackend } from '@dogejs/backends';
-import { PublicServiceBackend } from '@dogejs/backends';
 import { testnet } from '@dogejs/core';
 import { webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -18,13 +17,10 @@ import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { FakeChain } from './fake-chain.js';
 import { MAINNET_CONFIRM_PHRASE, chooseStartNetwork, defaultSettings, enableMainnet, validateSettings } from '../src/lib/settings.js';
-import { PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
 import { ACTIVITY_CSV_HEADER, activityCsv, dayLabel, filterActivity, groupByDay, recentRecipients, shortAddress } from '../src/lib/activity.js';
 import { FIAT_KEY, HIDE_BALANCE_KEY, fiatCents, fiatText, formatFiat, readFiat } from '../src/lib/display.js';
 import type { HistoryEntry } from '../src/lib/history.js';
-// @ts-expect-error plain JavaScript test helper without types
-import { createFakePublic } from './vendor/fake-public.mjs';
-import { PHRASE, externalAddress } from './helpers.js';
+import { PHRASE, externalAddress, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/static/index.html'), 'utf8');
@@ -62,7 +58,7 @@ const RATE = '{"dogecoin":{"usd":0.08,"cad":0.11,"eur":0.075,"gbp":0.065,"aud":0
 async function boot(opts: { store?: MemoryStore; backend: (url: string) => ChainBackend; popup?: boolean; narrowed?: string[] }): Promise<Boot> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
-  const store = opts.store ?? new MemoryStore();
+  const store = opts.store ?? testnetStore();
   const wallet = new Wallet({
     store,
     vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 },
@@ -111,7 +107,7 @@ const entry = (p: Partial<HistoryEntry> & { txid: string; kind: HistoryEntry['ki
   ...p,
 });
 
-describe('first run: "Use real Dogecoin or practise first?"', () => {
+describe('first run: the network rule (0.11.0, used by 0.16.0 "Advanced")', () => {
   beforeEach(() => vi.useRealTimers());
 
   it('the rule: only before any wallet exists; mainnet is enabled exactly as by the typed confirmation', () => {
@@ -129,54 +125,7 @@ describe('first run: "Use real Dogecoin or practise first?"', () => {
     expect(chooseStartNetwork(s, 'regtest' as never, false).ok).toBe(false);
   });
 
-  it('"Real Dogecoin": mainnet, a PIN, and the free public service connected by itself (no address before the backup)', { timeout: 60_000 }, async () => {
-    const fake = createFakePublic();
-    const pub = new PublicServiceBackend({ blockcypher: { fetch: fake.fetch() }, blockchair: { fetch: fake.fetch() } });
-    const b = await boot({ backend: (url) => (isPublicUrl(url) ? pub : new FakeChain(testnet)) });
-    expect(screen()).toBe('welcome');
-    click('Create a new wallet');
-    expect(screen()).toBe('start');
-    expect(main().querySelector('h1')!.textContent).toBe('Use real Dogecoin or practise first?');
-    expect(text()).not.toMatch(/testnet|mainnet/i); // no jargon on the question
-    (document.getElementById('start-real') as HTMLButtonElement).click();
-    await until(() => screen() === 'pin', 'pin');
-    expect(b.wallet.settings.network).toBe('mainnet');
-    expect(document.getElementById('net-badge')!.textContent).toBe('Mainnet');
-    await createWithPin();
-    await until(() => b.wallet.settings.endpoints.mainnet.length === 1, 'free service saved', 30_000);
-    expect(b.wallet.settings.endpoints.mainnet).toEqual([PUBLIC_SERVICE_URL]);
-    await until(() => /0\.00 DOGE/.test(text()), 'balance', 30_000);
-    // Mainnet rules unchanged: the backup comes before any address is shown.
-    expect(b.wallet.backupPending).toBe(true);
-    click('Receive');
-    expect(text()).toMatch(/Back up first/);
-    expect(document.getElementById('recv-address')).toBeNull();
-    // Only once: a later visit to Home does not connect again by itself.
-    expect(b.app.autoFree).toBe(false);
-  });
-
-  it('"Practise first" keeps the test network; with mainnet already chosen, or in a site\'s pop-up, nothing is asked', async () => {
-    const chain = new FakeChain(testnet);
-    const b = await boot({ backend: () => chain });
-    click('Restore from recovery phrase');
-    expect(screen()).toBe('start');
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
-    await until(() => screen() === 'restore', 'restore');
-    expect(b.wallet.settings.network).toBe('testnet');
-    expect(b.app.autoFree).toBe(false);
-
-    const store = new MemoryStore();
-    const m = enableMainnet(defaultSettings(), MAINNET_CONFIRM_PHRASE);
-    if (!m.ok) throw new Error('mainnet');
-    await store.set('settings', JSON.stringify(m.settings));
-    await boot({ store, backend: () => chain });
-    click('Create a new wallet');
-    expect(screen()).toBe('pin');
-
-    await boot({ backend: () => chain, popup: true });
-    click('Restore from recovery phrase');
-    expect(screen()).toBe('restore');
-  });
+  // 0.16.0: the question is gone (a new wallet is on mainnet); the first-run tests are in ui-an.test.ts.
 });
 
 describe('activity, display and send helpers', () => {
@@ -234,12 +183,12 @@ describe('activity, display and send helpers', () => {
 });
 
 async function restoredTestnet(chain: FakeChain, store?: MemoryStore, narrowed?: string[]): Promise<Boot> {
-  const s = store ?? new MemoryStore();
+  const s = store ?? testnetStore();
   if (!store) await s.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
   const b = await boot({ store: s, backend: () => chain, ...(narrowed ? { narrowed } : {}) });
   if (!store) {
     click('Restore from recovery phrase');
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'restore', 'restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
     click('Continue');

@@ -15,7 +15,7 @@ import { VaultError } from '../../lib/vault.js';
 import { waitAfter, waitText, type LimiterStatus } from '../../lib/limiter.js';
 import { pinPad } from '../keypad.js';
 import { requestBanner } from './signin.js';
-import { communityCard, noPublicServiceLine, publicServiceCard, connectServers } from './onboarding.js';
+import { communityCard, noPublicServiceLine, practiceServerCard, publicServiceCard, connectServers } from './onboarding.js';
 import { publicServiceFor } from '../../lib/public-service.js';
 import { communityServers } from '../../lib/community.js';
 import { backupUrgent } from '../../lib/durability.js';
@@ -426,6 +426,44 @@ export function backupCard(ctx: ViewCtx): HTMLElement | null {
   );
 }
 
+/**
+ * 0.16.0: a wallet left on the practice network by the old default (0.11-0.15 started there or asked first):
+ * testnet, mainnet not enabled, a wallet with keys, and no server, no server answering, or nothing ever
+ * received. Not when practice was chosen on purpose in 0.16+ or the card was dismissed. Never on mainnet.
+ */
+export function practiceStranded(ctx: ViewCtx, s: Snapshot): boolean {
+  const w = ctx.wallet;
+  const set = w.settings;
+  if (set.network !== 'testnet' || set.mainnetEnabled || !w.hasVault || !w.canSign || ctx.app.practiceCardOff) return false;
+  if (set.endpoints.testnet.length === 0) return true;
+  if (s.status === 'error') return true;
+  return s.updatedAt !== undefined && s.history.length === 0 && s.outbox.length === 0;
+}
+
+/** 0.16.0: "This wallet is on the practice network." with "Switch to mainnet" (typed MAINNET, then the backup). */
+function practiceCard(ctx: ViewCtx, gone: () => void): HTMLElement {
+  return h(
+    'section',
+    { class: 'card practice-card', id: 'practice-card', 'aria-labelledby': 'pr-h' },
+    h('span', { class: 'bk-ic', 'aria-hidden': 'true' }, icon('flask')),
+    h(
+      'div',
+      { class: 'bk-main' },
+      h('h2', { id: 'pr-h' }, t('home.thisWalletIsOnPractice')),
+      h('p', { class: 'small' }, t('start.freeTestCoinsWith')),
+      h(
+        'div',
+        { class: 'actions' },
+        h('button', { type: 'button', class: 'btn small primary', id: 'practice-switch', onclick: () => ctx.go('mainnet', { from: 'home' }) }, t('start.switchToMainnet')),
+        h('button', { type: 'button', class: 'linkish small', id: 'practice-dismiss', onclick: async () => {
+          await ctx.app.practiceCardDone();
+          gone();
+        } }, t('app.notNow')),
+      ),
+    ),
+  );
+}
+
 export function homeView(ctx: ViewCtx): void {
   const w = ctx.wallet;
   const watchOnly = w.watchOnly;
@@ -433,6 +471,7 @@ export function homeView(ctx: ViewCtx): void {
   // here); the balance waits for a server. No refresh is attempted, so there is no error state.
   const noServer = w.settings.endpoints[w.settings.network].length === 0;
   const balanceBox = h('div', { class: 'balance-in' });
+  const practiceBox = h('div', { class: 'practice-slot' });
   const problemBox = h('div', {});
   const pendingBox = h('section', { class: 'pending-box' });
   const activityBox = h('section', { class: 'activity', 'aria-labelledby': 'act-h' });
@@ -444,7 +483,14 @@ export function homeView(ctx: ViewCtx): void {
   // 0.12.0: while the urgent backup card shows, it is the one main action (Send is not yellow).
   const bkUrgent = w.canSign && w.backupPending && backupUrgent(ctx.app.device(), { mainnet: w.settings.network === 'mainnet', backupPending: true });
 
+  const drawPractice = (s: Snapshot) => {
+    const want = practiceStranded(ctx, s);
+    const has = practiceBox.firstChild !== null;
+    if (want && !has) practiceBox.append(practiceCard(ctx, () => clear(practiceBox)));
+    else if (!want && has) clear(practiceBox);
+  };
   const render = (s: Snapshot) => {
+    drawPractice(s);
     clear(balanceBox);
     const loaded = s.updatedAt !== undefined;
     const failedN = Object.values(s.verification).filter((v) => v.state === 'failed').length;
@@ -467,7 +513,7 @@ export function homeView(ctx: ViewCtx): void {
         serverCard = publicServiceFor(w.settings.network)
           ? h('div', { class: 'free-first' }, publicServiceCard(ctx, use, true, lead), servers.length ? communityCard(ctx, servers, use) : null, own)
           : servers.length
-            ? communityCard(ctx, servers, use, t('home.connectAServer'), lead, noPublicServiceLine(), own)
+            ? practiceServerCard(ctx, servers, use, lead, own, !practiceStranded(ctx, w.snapshot))
             : h('div', {}, stateCard('info', t('home.connectAServerTo'), t('home.noServerIsConnected'), button(t('home.connectAServer'), () => ctx.go('endpoint', { from: 'home' }), 'btn small primary')), noPublicServiceLine());
         serverCard.classList.add('no-server');
       }
@@ -618,6 +664,7 @@ export function homeView(ctx: ViewCtx): void {
   append(
     ctx.main,
     h('h1', { class: 'sr-only' }, watchOnly ? t('home.watchOnlyWallet') : w.hardware ? t('home.yourLedgerAccount') : t('home.yourWallet')),
+    practiceBox,
     backupCard(ctx),
     h(
       'section',

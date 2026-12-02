@@ -16,12 +16,11 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { App, type AppEnv } from '../src/ui/app.js';
 import type { Screen } from '../src/ui/views/index.js';
-import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { defaultSettings } from '../src/lib/settings.js';
 import { FakeChain } from './fake-chain.js';
 import { EN, installTable, resetI18nForTests, sanitizeTable, setLanguage, t } from '../src/lib/i18n.js';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../src/static/index.html'), 'utf8');
@@ -72,7 +71,7 @@ describe('a hostile locale file', () => {
     installTable('ar-XB', hostileTable(), { unchecked: true });
     expect(await setLanguage('ar-XB')).toBe(true);
     expect(t('home.receive')).toContain('home.receive');
-    const store = new MemoryStore();
+    const store = testnetStore();
     await store.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
     const chain = new FakeChain(testnet);
     const wallet = new Wallet({ store, vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 }, sleep: async () => undefined, endpointFactory: () => chain as unknown as ChainBackend, healthPollSeconds: 0, trackPollSeconds: 0 });
@@ -98,9 +97,13 @@ describe('a hostile locale file', () => {
     // (0.14.0: which payload lands on the first screen depends on the key order; any of the markup payloads, as text.)
     expect(['&lt;img src=x onerror=', '&lt;script&gt;window.__pwned=2', '&gt;&lt;svg onload=', '&lt;/p&gt;&lt;iframe'].some((x) => document.body.innerHTML.includes(x))).toBe(true);
     // Through restore and PIN to an open wallet, then every main screen.
-    (document.querySelectorAll('.actions.stack button')[1] as HTMLButtonElement).click();
+    // 0.16.0: the first-run "Advanced" screen (practice network) with the hostile text, then back.
+    (document.getElementById('welcome-advanced') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(document.getElementById('start-practice')).not.toBeNull());
+    inspect('start');
     (document.getElementById('start-practice') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(document.getElementById('welcome-advanced')).not.toBeNull());
+    (document.querySelectorAll('.actions.stack button')[1] as HTMLButtonElement).click();
     await vi.waitFor(() => expect(document.querySelector('textarea.phrase-input')).not.toBeNull());
     inspect('restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;

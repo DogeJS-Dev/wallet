@@ -12,11 +12,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { App, type AppEnv } from '../src/ui/app.js';
-import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { wrongPinText } from '../src/ui/views/main.js';
 import { FakeChain } from './fake-chain.js';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const PASS = 'violet tractor puzzle ember lagoon';
@@ -49,7 +48,7 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
 
 /** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
 async function practise(next: string): Promise<void> {
-  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  if ((document.getElementById('main') as HTMLElement).dataset.screen !== 'start') return; // 0.16.0: no question (testnet store)
   (document.getElementById('start-practice') as HTMLButtonElement).click();
   await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
 }
@@ -58,8 +57,9 @@ const label = (name: string) => [...document.querySelectorAll('label')].find((l)
 async function boot(chain: FakeChain): Promise<{ app: App; wallet: Wallet }> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
+  const store = testnetStore();
   const wallet = new Wallet({
-    store: new MemoryStore(),
+    store,
     vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 },
     sleep: async () => undefined,
     endpointFactory: () => chain,
@@ -74,7 +74,7 @@ async function boot(chain: FakeChain): Promise<{ app: App; wallet: Wallet }> {
     persisted: async () => false,
     canConnect: () => true,
     narrowConnect: () => undefined,
-    reload: () => undefined,
+    uiStore: store, reload: () => undefined,
     communityServers: { testnet: [], mainnet: [] },
   };
   const app = new App(document, wallet, env);

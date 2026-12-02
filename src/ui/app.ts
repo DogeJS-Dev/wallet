@@ -16,7 +16,7 @@ import type { ProbeResult } from '../lib/wallet.js';
 import { button, clear, h, icon, toast } from './dom.js';
 import { VIEWS, type Screen } from './views/index.js';
 import { LedgerConnection } from './ledger.js';
-import { CONTRAST_KEY, FIAT_KEY, HAPTICS_KEY, HIDE_BALANCE_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
+import { CONTRAST_KEY, FIAT_KEY, HAPTICS_KEY, HIDE_BALANCE_KEY, PRACTICE_CARD_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
 import { RateFeed, type FetchFn } from '../../shared/rate.js';
 import { availableLanguages, chosenLocale, dirOf, intlLocale, languageInfo, LANGUAGE_KEY, pickFromBrowser, retranslate, setLanguage, setShowEnglish, showingEnglish, t, type Fetcher } from '../lib/i18n.js';
 import type { HidLike } from '@dogejs/ledger';
@@ -174,6 +174,8 @@ export class App {
   storagePersisted: boolean | undefined;
   /** 0.12.0: "Continue in the browser" was chosen on the install-first card (remembered on this device). */
   installFirstSkipped = false;
+  /** 0.16.0: the "practice network" card on Home was dismissed, or practice was chosen on purpose. */
+  practiceCardOff = false;
   #rates: RateFeed | undefined;
   #main: HTMLElement;
   #status: HTMLElement;
@@ -260,6 +262,7 @@ export class App {
     this.textLarge = (await this.env.uiStore?.get(TEXT_LARGE_KEY)) === '1';
     this.contrastMore = (await this.env.uiStore?.get(CONTRAST_KEY)) === '1';
     this.haptics = (await this.env.uiStore?.get(HAPTICS_KEY)) !== '0';
+    this.practiceCardOff = (await this.env.uiStore?.get(PRACTICE_CARD_KEY)) === '0';
     this.applyDisplay();
     // 0.12.0: with a wallet on this device, ask the browser again to keep its storage (Chrome and Safari
     // decide silently and may say yes later, e.g. once installed). Waits at most half a second.
@@ -560,6 +563,12 @@ export class App {
     return { apple: i ? isAppleMobile(i.userAgent, i.platform, i.maxTouchPoints) : false, standalone: i?.standalone ?? false, persisted: this.storagePersisted };
   }
 
+  /** 0.16.0: no "practice network" card on Home any more (dismissed, or practice chosen on purpose). */
+  async practiceCardDone(): Promise<void> {
+    this.practiceCardOff = true;
+    await this.env.uiStore?.set(PRACTICE_CARD_KEY, '0');
+  }
+
   async skipInstallFirst(): Promise<void> {
     this.installFirstSkipped = true;
     await this.env.uiStore?.set(INSTALL_FIRST_SKIPPED_KEY, '1');
@@ -623,10 +632,9 @@ export class App {
       badge.textContent = s.network === 'mainnet' ? t('app.mainnet') : t('app.testnet');
       badge.className = `net ${s.network}`;
       badge.setAttribute('aria-label', s.network === 'mainnet' ? t('app.networkDogecoinMainnet') : t('app.networkDogecoinTestnet'));
-      // 0.11.0: no network word on the first screens, before the person chose real or practice coins.
-      // 0.14.0: also the language list opened from the first screen.
-      const first = ['welcome', 'start', 'storage', 'language'].includes(this.state.get().screen) && !this.wallet.hasVault && !this.wallet.hasWatchOnly;
-      badge.hidden = first;
+      // 0.16.0: the real network is the normal case: the badge shows only on the practice (test) network,
+      // where it says "Testnet" on every screen, the first ones included.
+      badge.hidden = s.network === 'mainnet';
     }
     const watch = this.doc.getElementById('watch-badge');
     if (watch) watch.hidden = !this.wallet.watchOnly;

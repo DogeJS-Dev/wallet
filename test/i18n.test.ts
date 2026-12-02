@@ -25,7 +25,7 @@ import { makePseudo } from '../scripts/pseudo-locales.mjs';
 import { checkLocale, loadProject } from '../scripts/i18n-check.mjs';
 // @ts-expect-error plain .mjs without types
 import { main as translateMain } from '../scripts/translate.mjs';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../src/static/index.html'), 'utf8');
@@ -74,7 +74,7 @@ async function boot(opts: { store?: MemoryStore; env?: Partial<AppEnv> } = {}) {
   document.documentElement.removeAttribute('dir');
   document.documentElement.lang = 'en';
   window.scrollTo = () => undefined;
-  const store = opts.store ?? new MemoryStore();
+  const store = opts.store ?? testnetStore();
   const chain = new FakeChain(testnet);
   const wallet = new Wallet({
     store,
@@ -277,12 +277,12 @@ describe('in the app', () => {
 
   it('More, Language; switching keeps a payment form as it is (no reload, nothing reset); "Show in English" on Send', async () => {
     const fetcher = buildLocales(['en-XA']);
-    const store = new MemoryStore();
+    const store = testnetStore();
     await store.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
     const { app, wallet } = await boot({ store, env: { languages: ['en'], fetchLocale: fetcher } });
     // Restore a wallet (practise), PIN.
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Restore from recovery phrase')!.click();
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'restore', 'restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Continue')!.click();

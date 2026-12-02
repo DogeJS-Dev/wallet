@@ -27,7 +27,9 @@ const read = (f: string) => readFileSync(new URL(f, root), 'utf8');
  * hold them and a locale entry whose key is not in the English table fails the build's check (the whole
  * language would stop being built). Remove one only together with a translation run that drops it.
  */
-const RETIRED = new Set(['home.translate50Px']);
+// 0.16.0: the first-run question and "Switch back to testnet" are gone; the shipped locale files hold these keys and a
+// locale key missing from the English table makes the build refuse that language, so they stay (unused).
+const RETIRED = new Set(['home.translate50Px', 'start.useRealDogecoinOr', 'start.practiseFirst', 'start.chooseWhereTheWallet', 'more.switchBackToTestnet', 'start.startWithACommunity']);
 
 describe('the string table', () => {
   it('no visible text is hard-coded in the code', () => {

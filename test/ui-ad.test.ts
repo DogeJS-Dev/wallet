@@ -24,7 +24,7 @@ import { isWipePhrase } from '../src/ui/views/settings.js';
 import { previewMessage } from '../src/lib/message.js';
 import { groupAddress } from '../src/lib/pay-request.js';
 import { FakeChain } from './fake-chain.js';
-import { PHRASE, externalAddress } from './helpers.js';
+import { PHRASE, externalAddress, testnetStore } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../src/static/index.html'), 'utf8');
@@ -49,7 +49,7 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
   }, { timeout, interval: 10 });
 }
 
-async function boot(chain: FakeChain, store = new MemoryStore()): Promise<{ app: App; wallet: Wallet }> {
+async function boot(chain: FakeChain, store = testnetStore()): Promise<{ app: App; wallet: Wallet }> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   document.documentElement.lang = 'en';
   document.documentElement.removeAttribute('dir');
@@ -70,7 +70,7 @@ async function boot(chain: FakeChain, store = new MemoryStore()): Promise<{ app:
 }
 
 async function withServer(): Promise<MemoryStore> {
-  const s = new MemoryStore();
+  const s = testnetStore();
   await s.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
   return s;
 }
@@ -125,7 +125,7 @@ describe('English shown for a string held back for review', () => {
     setBuiltLocalesForTests({ ja: { file: 'ja-x.json', sha256: 'x' } });
     expect(await app.chooseLanguage('ja')).toBe(true);
     (document.querySelector('.actions.stack button') as HTMLButtonElement).click(); // "Create a new wallet", in Japanese
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'pin', 'pin');
     keypad(PIN);
     keypad(PIN);
@@ -160,7 +160,8 @@ describe('the language list', () => {
     await boot(new FakeChain(testnet));
     (document.getElementById('lang-btn') as HTMLButtonElement).click();
     await until(() => screen() === 'language', 'language');
-    expect(document.getElementById('net-badge')!.hidden).toBe(true);
+    // 0.16.0: the badge is shown only on the practice network (this device chose it: testnetStore), on every screen.
+    expect(document.getElementById('net-badge')!.hidden).toBe(false);
     const de = main().querySelector('.lang-opt[data-lang="de"]')!;
     expect(de.querySelector('.lang-name')!.textContent).toBe('Deutsch');
     expect(de.querySelector('.lang-en-name')!.textContent).toBe('German');
@@ -195,7 +196,7 @@ describe('Send', () => {
     });
     const b = await boot(flaky as unknown as FakeChain, await withServer());
     click('Restore from recovery phrase');
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'restore', 'restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
     click('Continue');
@@ -225,7 +226,7 @@ describe('Send', () => {
     const chain = new FakeChain(testnet);
     const b = await boot(chain, await withServer());
     click('Restore from recovery phrase');
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'restore', 'restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
     click('Continue');

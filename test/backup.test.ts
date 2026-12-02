@@ -17,13 +17,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { App, type AppEnv } from '../src/ui/app.js';
-import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { MAINNET_CONFIRM_PHRASE, enableMainnet } from '../src/lib/settings.js';
 import { decryptSeed, decryptVault, encryptSeed, parseEnvelope, resealWithoutPhrase, vaultMayHoldPhrase, VaultError } from '../src/lib/vault.js';
 import { LIMITER_KEY } from '../src/lib/limiter.js';
 import { FakeChain } from './fake-chain.js';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const subtle = webcrypto.subtle as unknown as SubtleCrypto;
 const VAULT = { subtle, iterations: 1000, pinIterations: 1000, minIterations: 1000 };
@@ -31,7 +30,7 @@ const PIN = '382915';
 const PHRASE24 = 'legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title';
 const ctLen = (env: string) => Buffer.from(JSON.parse(env).ct, 'base64').length;
 
-function newWallet(store = new MemoryStore()) {
+function newWallet(store = testnetStore()) {
   return new Wallet({ store, vault: VAULT, sleep: async () => undefined, healthPollSeconds: 0, trackPollSeconds: 0, backendFactory: () => new FakeChain(testnet) });
 }
 const answersFor = (words: string[], positions: number[]) => positions.map((p) => words[p]!);
@@ -90,7 +89,7 @@ describe('vault payload 0x02 (phrase kept until the backup)', () => {
 
 describe('Wallet backup state', () => {
   it('created with backupLater: pending; the phrase needs the secret again; the check is enforced; then backed up for good', async () => {
-    const store = new MemoryStore();
+    const store = testnetStore();
     const w = newWallet(store);
     await w.init();
     await w.createFromPhrase(PHRASE24, PIN, 'pin', { backupLater: true });
@@ -127,7 +126,7 @@ describe('Wallet backup state', () => {
   });
 
   it('the pending state survives a reload and a change of PIN or password (the phrase stays in the new vault)', async () => {
-    const store = new MemoryStore();
+    const store = testnetStore();
     const w = newWallet(store);
     await w.init();
     await w.createFromPhrase(PHRASE24, PIN, 'pin', { backupLater: true });
@@ -149,7 +148,7 @@ describe('Wallet backup state', () => {
     expect(w.backupPending).toBe(false);
     expect(await w.revealPhrase(PIN)).toBeUndefined();
     // A 0.6.0-style vault (payload 0x01) in storage: backed up.
-    const store = new MemoryStore();
+    const store = testnetStore();
     await store.set('vault', await encryptSeed(mnemonicToSeedSync(PHRASE), PIN, VAULT, 'pin'));
     const w2 = newWallet(store);
     await w2.init();
@@ -158,7 +157,7 @@ describe('Wallet backup state', () => {
   });
 
   it('mainnet: a pending backup blocks receiving; testnet does not', async () => {
-    const store = new MemoryStore();
+    const store = testnetStore();
     const w = newWallet(store);
     await w.init();
     await w.createFromPhrase(PHRASE24, PIN, 'pin', { backupLater: true });
@@ -198,7 +197,7 @@ async function until(cond: () => boolean, what: string, timeout = 10_000): Promi
 
 /** 0.11.0: the first-run question "Use real Dogecoin or practise first?": practise (test network). */
 async function practise(next: string): Promise<void> {
-  expect((document.getElementById('main') as HTMLElement).dataset.screen).toBe('start');
+  if ((document.getElementById('main') as HTMLElement).dataset.screen !== 'start') return; // 0.16.0: no question (testnet store)
   (document.getElementById('start-practice') as HTMLButtonElement).click();
   await until(() => (document.getElementById('main') as HTMLElement).dataset.screen === next, 'practise first');
 }
@@ -206,7 +205,7 @@ async function practise(next: string): Promise<void> {
 async function bootUi(opts: { mainnet?: boolean } = {}) {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
-  const store = new MemoryStore();
+  const store = testnetStore();
   const chain = new FakeChain(testnet);
   const w = new Wallet({ store, vault: VAULT, sleep: async () => undefined, healthPollSeconds: 0, trackPollSeconds: 0, endpointFactory: () => chain });
   await w.init();
@@ -214,7 +213,7 @@ async function bootUi(opts: { mainnet?: boolean } = {}) {
     const m = enableMainnet(w.settings, MAINNET_CONFIRM_PHRASE);
     if (m.ok) await w.saveSettings(m.settings);
   }
-  const env: AppEnv = { version: 'test', buildHash: 'test', storageKind: 'memory', persisted: async () => false, canConnect: () => true, narrowConnect: () => undefined, reload: () => undefined, communityServers: { testnet: [], mainnet: [] } };
+  const env: AppEnv = { version: 'test', buildHash: 'test', storageKind: 'memory', persisted: async () => false, canConnect: () => true, narrowConnect: () => undefined, uiStore: store, reload: () => undefined, communityServers: { testnet: [], mainnet: [] } };
   const app = new App(document, w, env);
   await app.start();
   return { app, w, store };

@@ -28,7 +28,7 @@ import { autoRefreshDelay, sentTimeline, wrongPinText } from '../src/ui/views/ma
 import type { Snapshot } from '../src/lib/wallet.js';
 import { budgetText } from '../src/ui/views/settings.js';
 import type { HistoryEntry } from '../src/lib/history.js';
-import { PHRASE, externalAddress } from './helpers.js';
+import { PHRASE, externalAddress, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const html = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/static/index.html'), 'utf8');
@@ -66,7 +66,7 @@ const RATE = '{"dogecoin":{"usd":0.08,"cad":0.11,"eur":0.075,"gbp":0.065,"aud":0
 async function boot(opts: { store?: MemoryStore; backend: (url: string) => ChainBackend; popup?: boolean; narrowed?: string[]; env?: Partial<AppEnv> }): Promise<Boot> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
-  const store = opts.store ?? new MemoryStore();
+  const store = opts.store ?? testnetStore();
   const wallet = new Wallet({
     store,
     vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 },
@@ -107,12 +107,12 @@ async function createWithPin(): Promise<void> {
 
 
 async function restoredTestnet(chain: FakeChain, store?: MemoryStore, narrowed?: string[], env?: Partial<AppEnv>): Promise<Boot> {
-  const s = store ?? new MemoryStore();
+  const s = store ?? testnetStore();
   if (!store) await s.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
   const b = await boot({ store: s, backend: () => chain, ...(narrowed ? { narrowed } : {}), ...(env ? { env } : {}) });
   if (!store) {
     click('Restore from recovery phrase');
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'restore', 'restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
     click('Continue');
@@ -211,7 +211,7 @@ describe('where the wallet is kept (screens)', () => {
   });
 
   it('mainnet, backup not done, storage not protected: the urgent card is the one main action', async () => {
-    const store = new MemoryStore();
+    const store = testnetStore();
     const m = enableMainnet(defaultSettings(), MAINNET_CONFIRM_PHRASE);
     if (!m.ok) throw new Error('mainnet');
     await store.set('settings', JSON.stringify(withEndpoints(m.settings, 'mainnet', ['https://a.example'], 1)));
@@ -450,12 +450,12 @@ describe('amounts typed in a currency', () => {
 
   it('Send: DOGE | USD; 4.00 USD at $0.08 builds a 50 DOGE payment, reviewed in DOGE', { timeout: 60_000 }, async () => {
     const chain = new FakeChain(testnet);
-    const store = new MemoryStore();
+    const store = testnetStore();
     await store.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
     await store.set('ui:fiat', 'USD');
     const b = await boot({ store, backend: () => chain });
     click('Restore from recovery phrase');
-    (document.getElementById('start-practice') as HTMLButtonElement).click();
+    (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
     await until(() => screen() === 'restore', 'restore');
     (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
     click('Continue');

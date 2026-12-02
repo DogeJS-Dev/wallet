@@ -20,7 +20,7 @@ import { Wallet } from '../src/lib/wallet.js';
 import { challengeText, MSG_READY, MSG_REQUEST, MSG_RESULT, parseChallengeText } from '../src/lib/signin-request.js';
 import { startSigninBridge, type BridgeWindow } from '../src/ui/signin-bridge.js';
 import { APPROVE_DELAY_MS } from '../src/ui/views/signin.js';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const PIN = '382915';
 const ORIGIN = 'https://shop.example';
@@ -83,7 +83,7 @@ interface Boot { app: App; wallet: Wallet; closes: number; w: ReturnType<typeof 
 async function boot(opts: { store?: MemoryStore; network?: 'mainnet' | 'testnet' } = {}): Promise<Boot> {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
   window.scrollTo = () => undefined;
-  const store = opts.store ?? new MemoryStore();
+  const store = opts.store ?? testnetStore();
   const noServer = (): ChainBackend => { throw new Error('no server in this test'); };
   const wallet = new Wallet({
     store,
@@ -97,7 +97,7 @@ async function boot(opts: { store?: MemoryStore; network?: 'mainnet' | 'testnet'
   const b: Boot = { app: undefined as unknown as App, wallet, closes: 0, w: fakeWindows() };
   const env: AppEnv = {
     version: 'test', buildHash: 'test', storageKind: 'memory', persisted: async () => false,
-    canConnect: () => true, narrowConnect: () => undefined, reload: () => undefined,
+    canConnect: () => true, narrowConnect: () => undefined, uiStore: store, reload: () => undefined,
     communityServers: { testnet: [], mainnet: [] },
     closeWindow: () => void b.closes++,
   };
@@ -109,7 +109,7 @@ async function boot(opts: { store?: MemoryStore; network?: 'mainnet' | 'testnet'
 
 /** A store holding a PIN vault restored from the test phrase, with no server set. */
 async function pinStore(): Promise<MemoryStore> {
-  const store = new MemoryStore();
+  const store = testnetStore();
   const w = new Wallet({ store, vault: { subtle: webcrypto.subtle as unknown as SubtleCrypto, iterations: 1000, pinIterations: 1000, minIterations: 1000 }, sleep: async () => undefined, healthPollSeconds: 0, trackPollSeconds: 0 });
   await w.init();
   await w.createFromPhrase(PHRASE, PIN, 'pin');

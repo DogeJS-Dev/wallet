@@ -56,6 +56,11 @@ export const TEXT_LARGE_KEY = 'ui:text-large';
 export const CONTRAST_KEY = 'ui:contrast-more';
 /** 0.15.0: '0' = no vibration on success (absent: on, where the device can vibrate). */
 export const HAPTICS_KEY = 'ui:haptics';
+/**
+ * 0.16.0: '0' = do not offer "Switch to real Dogecoin" on Home for a practice (testnet) wallet: set when the
+ * card is dismissed, or when someone chooses the practice network themselves (first-run Advanced, More > Network).
+ */
+export const PRACTICE_CARD_KEY = 'ui:practice-card';
 
 /**
  * 0.12.0: a typed fiat amount ("12.50") to DOGE in koinu at `priceE8`, rounded DOWN to whole

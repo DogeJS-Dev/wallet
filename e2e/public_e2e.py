@@ -7,7 +7,7 @@ Servers (127.0.0.1; WALLET_PUBLIC_E2E_PORT moves them, default 8980):
   +4  the TEST build (build.mjs --test-rules regtest-for-testnet --test-community <empty> --test-public <the fake>),
       written outside the site, on the CDN-like strict server.
 
-Flow: a fresh wallet switches to mainnet (typed MAINNET) -> Create -> the free service card is first, probed,
+Flow (0.16.0): a practice wallet (Advanced) switches to mainnet (typed MAINNET) -> the free service card is first, probed,
 "Use this" connects it with one tap -> requests counted -> backup -> funded -> balance -> send (Blockchair copy of
 the previous transaction, one broadcast, txid equal to the local one) -> tampered answers refused -> the two
 services disagreeing blocks sending -> HTTP 429 and a used-up allowance pause it with the plain sentence, while
@@ -89,9 +89,16 @@ def main():
             page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
             check(stats()['counts'] == {'blockcypher': 0, 'blockchair': 0}, 'opening the wallet contacts neither service')
 
-            # Mainnet first (the typed confirmation stays), then a fresh wallet.
-            page.click('button:text-is("Set up watch-only from a file")')
-            wait_screen(page, 'watch')
+            # 0.16.0: the owner's path. A wallet made on the practice network (chosen under "Advanced"), then switched
+            # to mainnet in More, Network: the typed confirmation stays. Mainnet has no server yet, so Home offers the
+            # free service, used only after "Use this".
+            R.practise_first(page)
+            page.click('button:text-is("Create a new wallet")')
+            R.choose_pin(page)
+            wait_screen(page, 'home', 60000)
+            page.click('#tab-more')
+            wait_screen(page, 'settings')
+            page.click('button.list-row:has-text("Network")')
             page.click('button:text-is("Switch to mainnet")')
             wait_screen(page, 'mainnet')
             page.fill(label_id(page, 'Type MAINNET', exact=False), 'mainnet please')
@@ -101,10 +108,10 @@ def main():
             page.fill(label_id(page, 'Type MAINNET', exact=False), 'MAINNET')
             with page.expect_navigation():
                 page.click('button:text-is("Switch to mainnet")')
-            wait_screen(page, 'welcome')
-            page.click('button:text-is("Create a new wallet")')
-            R.choose_pin(page)
+            wait_screen(page, 'unlock')
+            R.pin_unlock(page)
             wait_screen(page, 'home', 60000)
+            check(not [l for l in stats()['log'] if '/addrs/' in l] and not page.is_visible('#net-badge'), 'on mainnet now (no badge); no address was sent to the free service')
 
             # The free service card: first, probed (network + tip only), "Use this" is the main action.
             page.wait_for_selector('.free-service .cs-use', timeout=30000)
@@ -245,7 +252,7 @@ def main():
             check(not csp, f'zero CSP violations besides the deliberate example.com probe ({csp[:2]})')
             ctx.close()
 
-            # 0.11.0: the first-run question. "Real Dogecoin" -> mainnet and the free service connected by itself.
+            # 0.16.0: no first-run question: Create -> PIN -> a mainnet wallet with the free service connected by itself.
             ctx = browser.new_context(viewport={'width': R.W, 'height': R.H}, color_scheme='light')
             page = ctx.new_page()
             msgs = []
@@ -253,13 +260,12 @@ def main():
             page.goto(APP)
             wait_screen(page, 'welcome')
             page.wait_for_function('() => navigator.serviceWorker.controller !== null', timeout=20000)
-            page.click('button:text-is("Create a new wallet")')
-            wait_screen(page, 'start')
-            R.shot(page, 'free-00-start', dark=False)
+            check(not page.is_visible('#net-badge'), 'a new device is on the real network: no badge on the first screen')
             before = bc()
-            page.click('#start-real')
+            page.click('button:text-is("Create a new wallet")')
             wait_screen(page, 'pin')
-            check(page.eval_on_selector('#net-badge', 'e => e.textContent') == 'Mainnet', '"Real Dogecoin": the wallet is made on mainnet (no typed word: no wallet existed yet)')
+            R.shot(page, 'free-00-pin', dark=False)
+            check(not page.is_visible('#net-badge') and bc() == before, 'Create goes straight to the PIN on mainnet (no question, no typed word: no wallet existed yet); nothing sent yet')
             R.choose_pin(page)
             wait_screen(page, 'home', 60000)
             wait_text(page, r'0\.00', timeout=40000)
@@ -269,14 +275,15 @@ def main():
             wait_screen(page, 'receive')
             check('Back up first' in R.main_text(page) and page.query_selector('#recv-address') is None, 'mainnet rule unchanged: no address before the backup')
             bad = [m for m in msgs if m.startswith('error') or 'Content Security Policy' in m]
-            check(not bad, f'"Real Dogecoin" path: no console errors, no CSP violations ({bad[:2]})')
+            check(not bad, f'new mainnet wallet: no console errors, no CSP violations ({bad[:2]})')
             ctx.close()
 
-            # Testnet: nothing changes, the screen says so.
+            # Testnet (0.16.0: chosen under "Advanced"): no free service, the screens say so calmly.
             ctx = browser.new_context(viewport={'width': R.W, 'height': R.H}, color_scheme='light')
             page = ctx.new_page()
             page.goto(APP)
             wait_screen(page, 'welcome')
+            R.practise_first(page)
             page.click('button:text-is("Restore from recovery phrase")')
             R.practise_if_asked(page)
             wait_screen(page, 'restore')
@@ -284,9 +291,11 @@ def main():
             page.click('button:text-is("Continue")')
             R.choose_pin(page)
             wait_screen(page, 'home', 60000)
-            check(page.is_visible('#no-free') and 'There is no free public service for the test network.' in page.inner_text('#no-free'), 'testnet home: "There is no free public service for the test network." and no free card')
-            check(page.query_selector('.free-service') is None and page.is_visible('button:text-is("Connect a server")'), 'testnet keeps "Connect a server" (your own server)')
-            page.click('button:text-is("Connect a server")')
+            check(page.query_selector('.free-service') is None and page.query_selector('#practice-card') is None, 'testnet home: no free card; practice chosen on purpose, so no "switch to real Dogecoin" card')
+            if page.query_selector('#own-server'):
+                page.click('#own-server')
+            else:
+                page.click('button:text-is("Connect a server")')
             wait_screen(page, 'endpoint')
             check(page.is_visible('#no-free'), 'Connect your server (testnet): the same plain line, with the manual field')
             ctx.close()
@@ -295,7 +304,7 @@ def main():
         R.stop('testsite')
         R.stop('fakepub')
     log(f'PUBLIC E2E PASSED: {R.checks["n"]} checks')
-    open('./reports/wallet-e2e-public-s1.log', 'w').write('\n'.join(R.log_lines) + '\n')
+    open(os.environ.get('WALLET_PUBLIC_E2E_LOG', './reports/wallet-e2e-public-s1.log'), 'w').write('\n'.join(R.log_lines) + '\n')
 
 
 if __name__ == '__main__':

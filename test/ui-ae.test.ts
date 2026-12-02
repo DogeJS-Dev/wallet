@@ -21,7 +21,7 @@ import { resetI18nForTests } from '../src/lib/i18n.js';
 import { HAPTICS_KEY } from '../src/lib/display.js';
 import { pullToRefresh, rollAmount, skeletonRows, type PullResult } from '../src/ui/views/main.js';
 import { FakeChain } from './fake-chain.js';
-import { PHRASE } from './helpers.js';
+import { PHRASE, testnetStore } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '../src/static/index.html'), 'utf8');
@@ -79,7 +79,7 @@ async function boot(chain: FakeChain, store: MemoryStore, extra: Partial<AppEnv>
 }
 
 async function withServer(): Promise<MemoryStore> {
-  const s = new MemoryStore();
+  const s = testnetStore();
   await s.set('settings', JSON.stringify({ ...defaultSettings(), endpoints: { testnet: ['https://a.example'], mainnet: [] } }));
   return s;
 }
@@ -88,7 +88,7 @@ async function withServer(): Promise<MemoryStore> {
 async function restored(chain: FakeChain, store?: MemoryStore, extra: Partial<AppEnv> = {}): Promise<Booted> {
   const b = await boot(chain, store ?? (await withServer()), extra);
   click('Restore from recovery phrase');
-  (document.getElementById('start-practice') as HTMLButtonElement).click();
+  (document.getElementById('start-practice') as HTMLButtonElement | null)?.click(); // 0.16.0: not asked (testnet store)
   await until(() => screen() === 'restore', 'restore');
   (document.querySelector('textarea.phrase-input') as HTMLTextAreaElement).value = PHRASE;
   click('Continue');

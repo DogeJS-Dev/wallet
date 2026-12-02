@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.16.1 (2026-12-02)
+
+- Languages: the four strings added in 0.16.0 are translated in all 12 languages.
+
+## 0.16.0 (2026-12-02)
+
+Wallets start on the real Dogecoin network. Unchanged: cryptography, the vault and every storage format (the
+settings record is the same; old data opens on the network it was saved with), the request protocols, every
+safety check (backup before a receive address on mainnet, fee guards, the typed MAINNET for an existing wallet,
+the PIN or password again for site payments), the KDF costs, the build-time CSP, SRI, the service-worker model,
+the verification worker (byte-identical), the locale files.
+
+- **No first-run question.** "Create a new wallet" goes straight to the PIN, "Restore from recovery phrase" to
+  the phrase, and the wallet is on mainnet; outside a site's pop-up the free public service is connected once,
+  as "Real Dogecoin" did. No typed word for a brand-new wallet (none existed); the network is saved before the
+  first vault, watch-only file or Ledger account is written. The first screen's server line now says that the
+  free service sees your addresses, never your keys.
+- **Practice network (testnet) is an opt-in**: a small "Advanced" link on the first screen (only while the
+  device holds no wallet), and More, Network on a mainnet wallet (one tap; the wallet locks and reloads). Back
+  to mainnet still needs the typed MAINNET. The network badge in the top bar shows on testnet only.
+- **A wallet left on testnet by the old default** (testnet, mainnet never turned on, and no server, no server
+  answering, or nothing received yet) shows one calm card on Home: "This wallet is on the practice network."
+  with "Switch to mainnet" (the typed confirmation, then the backup) and "Not now". Never on mainnet, and not
+  when the practice network was chosen on purpose.
+- **Practice without a server**: one calm line on Home ("Practice coins need a community server, and none is
+  answering right now. Tap Check to try again, or Use your own server to add one.") instead of "No community
+  server is answering" plus "There is no free public service for the test network".
+- **Strings**: four new English keys (shown in English in other languages until translated): `start.advanced`,
+  `start.practiceNetwork`, `home.thisWalletIsOnPractice`, `home.practiceNeedsAServer`. No existing English string
+  changed. No longer used but kept, because the shipped locale files hold them (a locale key missing from the
+  English table makes the build refuse that language): `start.useRealDogecoinOr`, `start.practiseFirst`,
+  `start.chooseWhereTheWallet`, `start.startWithACommunity`, `more.switchBackToTestnet`. Owner:
+  `node scripts/translate.mjs --lang es,fr,zh,hi,ar,bn,pt,ru,ur,id,de,ja` (dry run: 4 keys per language, about
+  24 requests, about $0.16; with `--batch` about $0.08).
+- Tests: new `test/ui-an.test.ts` (10); tests written for the test network start from a store whose settings say
+  testnet (`testnetStore()`, the state after "Advanced"); `e2e/run.py` upgrades from the built 0.15.2 (a PIN and
+  a password vault on testnet, and a "Real Dogecoin" mainnet vault) and chooses the practice network under
+  "Advanced"; `public_e2e.py` follows a practice wallet switched to mainnet; `i18n_e2e.py` checks the Advanced
+  screen in every language and width. Default e2e ports 9451-9459.
+
 ## 0.15.2 (2026-12-02)
 
 - Desktop: the cards, forms and the tab bar fill the width of the window. Home uses two columns only when there is activity to show beside the balance.

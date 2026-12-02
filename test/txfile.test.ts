@@ -17,11 +17,10 @@ import { describe, expect, it } from 'vitest';
 import { AccountView, accountFromSeed, privateKeyFor } from '../src/lib/account.js';
 import { toHex } from '../src/lib/bytes.js';
 import { WalletError } from '../src/lib/errors.js';
-import { MemoryStore } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { exportWatchOnly, parseWatchOnly } from '../src/lib/watchonly.js';
 import { FakeChain } from './fake-chain.js';
-import { FAST_VAULT, PASS, PHRASE, externalAddress, setupWallet } from './helpers.js';
+import { FAST_VAULT, PASS, PHRASE, externalAddress, setupWallet, testnetStore } from './helpers.js';
 import { defaultSettings, withEndpoints } from '../src/lib/settings.js';
 
 const D = (s: string) => parseDoge(s);
@@ -65,7 +64,7 @@ describe('transaction file: watch-only prepares, keys sign', () => {
     const { wallet, chain } = await fundedWallet(['100']);
     // A watch-only copy of the same account, on another "device", same server.
     const watchText = wallet.exportWatchOnly();
-    const watch = new Wallet({ store: new MemoryStore(), vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0, backendFactory: () => chain });
+    const watch = new Wallet({ store: testnetStore(), vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0, backendFactory: () => chain });
     await watch.init();
     await watch.saveSettings(withEndpoints(defaultSettings(), 'testnet', ['https://fake.example']));
     await watch.setupWatchOnly(watchText);
@@ -279,7 +278,7 @@ describe('watch-only file', () => {
   it('a watch-only wallet cannot sign messages or files, has no vault, and opens without a passphrase', async () => {
     const { wallet } = await fundedWallet(['1']);
     const text = wallet.exportWatchOnly();
-    const store = new MemoryStore();
+    const store = testnetStore();
     const w = new Wallet({ store, vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0 });
     await w.init();
     await w.setupWatchOnly(text);
@@ -294,7 +293,7 @@ describe('watch-only file', () => {
     expect(w2.receiveAddress().address).toBe(wallet.account.derive(0, 1).address);
     // A mainnet file on a testnet wallet is refused with the way forward.
     const mainText = exportWatchOnly(AccountView.fromAccountNode(accountFromSeed(mnemonicToSeedSync(OTHER), mainnet)), 'mainnet', 0, 0);
-    const w3 = new Wallet({ store: new MemoryStore(), vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0 });
+    const w3 = new Wallet({ store: testnetStore(), vault: FAST_VAULT, healthPollSeconds: 0, trackPollSeconds: 0 });
     await w3.init();
     await expect(w3.setupWatchOnly(mainText)).rejects.toThrow(/Turn on mainnet first/);
     // and a device with keys does not take a watch-only file

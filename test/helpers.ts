@@ -40,3 +40,16 @@ const otherMain = AccountView.fromAccountNode(accountFromSeed(mnemonicToSeedSync
 export const externalAddress = (i = 0): string => otherTest.derive(0, i).address;
 /** A valid mainnet address. */
 export const mainnetAddress = (i = 0): string => otherMain.derive(0, i).address;
+
+import { STORE_KEYS } from '../src/lib/storage.js';
+/**
+ * 0.16.0: a device with no wallet starts on mainnet. Tests written for the test network (fake chains, n…
+ * addresses) start from a store whose saved settings say testnet: the state after "Advanced" > "Practice
+ * network (testnet)" on the first screen (tested on its own in ui-an.test.ts). Pass it as the app's uiStore too.
+ */
+export function testnetStore(): MemoryStore {
+  const store = new MemoryStore();
+  store.data.set(STORE_KEYS.settings, JSON.stringify(defaultSettings()));
+  store.data.set('ui:practice-card', '0'); // chosen on purpose: no "Switch to real Dogecoin" card on Home
+  return store;
+}

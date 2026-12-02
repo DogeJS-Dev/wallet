@@ -1525,5 +1525,9 @@
  "watch.thisWatchOnlyFile": "watch-only file import errors: message under the PIN keypad. {expectNetwork} = a network name (mainnet or testnet, kept in English) or \"Dogecoin mainnet\". {network} = a network name (mainnet or testnet, kept in English) or \"Dogecoin mainnet\".",
  "watch.thisWatchOnlyFile2": "watch-only file import errors: message under the PIN keypad.",
  "watch.unknownFieldInThe": "watch-only file import errors: message under the PIN keypad. {v} = filled in by the app with: k.slice(0, 40).",
- "watch.unknownNetworkInThe": "watch-only file import errors: message under the PIN keypad."
+ "watch.unknownNetworkInThe": "watch-only file import errors: message under the PIN keypad.",
+ "start.advanced": "Small link at the bottom of the first screen (no wallet yet) and the title of the screen it opens, where the network for a new wallet is chosen: real Dogecoin (default) or the practice network. Like a settings word, one word if possible.",
+ "start.practiceNetwork": "Name of the Dogecoin test network as an option (first-run Advanced screen, More > Network button): free test coins with no value. Keep the word \"testnet\" in brackets unchanged or in its usual local form.",
+ "home.thisWalletIsOnPractice": "Home, card title for a wallet on the test network (free test coins, no value); its button says \"Switch to mainnet\". Calm, not a warning.",
+ "home.practiceNeedsAServer": "Home of a wallet on the test network with no server: no community server answers. \"Check\" and \"Use your own server\" are the names of buttons on the same card (keys home.check and home.useYourOwnServer): use the same words. Calm: nothing is wrong with the wallet."
 }

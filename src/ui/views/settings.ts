@@ -87,19 +87,24 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
   const back = { label: t('app.more'), onClick: () => ctx.go('settings') };
   const body: (Node | null)[] = [];
   if (id === 'network') {
+    // 0.16.0: the real network is the normal case; the practice network (testnet) is an option under it.
+    // To mainnet: the typed MAINNET confirmation (an existing wallet). To testnet: one tap, as before.
+    const toPractice = async () => {
+      await w.saveSettings(useTestnet(w.settings));
+      await ctx.app.practiceCardDone();
+      ctx.env.reload();
+    };
     body.push(
       h('p', {}, s.network === 'mainnet' ? t('more.thisWalletUsesThe2') : t('more.thisWalletUsesThe')),
       h('p', { class: 'small muted' }, t('more.eachNetworkHasIts')),
-      h(
-        'div',
-        { class: 'actions' },
-        s.network === 'testnet'
-          ? button(t('start.switchToMainnet'), () => ctx.go('mainnet'), 'btn')
-          : button(t('more.switchBackToTestnet'), async () => {
-              await w.saveSettings(useTestnet(w.settings));
-              ctx.env.reload();
-            }, 'btn'),
-      ),
+      s.network === 'testnet'
+        ? h('div', { class: 'actions' }, button(t('start.switchToMainnet'), () => ctx.go('mainnet'), 'btn primary'))
+        : h(
+            'div',
+            { class: 'practice-opt' },
+            h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn', id: 'use-practice', onclick: () => void toPractice() }, icon('flask'), h('span', {}, t('start.practiceNetwork')))),
+            h('p', { class: 'small muted' }, t('start.freeTestCoinsWith')),
+          ),
     );
   } else if (id === 'servers') {
     const n = s.endpoints[s.network].length;
@@ -252,7 +257,7 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
 export function mainnetView(ctx: ViewCtx): void {
   const w = ctx.wallet;
   const input = field(t('more.type2', { MAINNET_CONFIRM_PHRASE }), h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' }) as HTMLInputElement);
-  const backTo = () => (w.unlocked ? ctx.go('settings', { section: 'network' }) : ctx.go(w.hasVault ? 'unlock' : 'watch'));
+  const backTo = () => (w.unlocked ? (ctx.params.from === 'home' ? ctx.go('home') : ctx.go('settings', { section: 'network' })) : ctx.go(w.hasVault ? 'unlock' : 'watch'));
   append(
     ctx.main,
     screenHeader(t('start.switchToMainnet'), undefined, { label: t('ledger.back'), onClick: backTo }),

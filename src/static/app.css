@@ -1102,3 +1102,15 @@ main.ptr-follow { transition: none; }
 @media (prefers-color-scheme: dark) {
   .shell { box-shadow: none; }
 }
+
+/* 0.16.0: "This wallet is on the practice network." on Home (calm, not a warning), the practice option in
+   More, Network, and the current choice on the first-run "Advanced" screen. */
+.practice-card { display: flex; gap: 14px; align-items: flex-start; }
+.practice-card h2 { margin: 0 0 4px; font-size: 18px; }
+.practice-card p { margin: 0 0 12px; }
+.practice-card .actions { margin: 0; align-items: center; }
+.practice-card .actions .linkish { margin-inline-start: 12px; align-self: center; }
+.practice-card .bk-ic { background: var(--accent-soft); color: var(--text); }
+.practice-opt { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.practice-opt .actions { margin: 0 0 8px; }
+.practice-opt .btn .ic { width: 18px; height: 18px; margin-inline-end: 6px; }
