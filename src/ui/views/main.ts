@@ -9,14 +9,13 @@ import { screenHeader, type ViewCtx } from '../app.js';
 import { append, button, chip, clear, copyText, field, h, icon, note, rows, saveFile, stateBox, stateCard, svg, toast, usernameField } from '../dom.js';
 import { activityCsv, activityFileName, filterActivity, groupByDay, type ActivityFilter } from '../../lib/activity.js';
 import { fiatText } from '../../lib/display.js';
-import { PUBLIC_SERVICE_URL } from '../../lib/public-service.js';
 import { LockedOutError } from '../../lib/wallet.js';
 import { VaultError } from '../../lib/vault.js';
 import { waitAfter, waitText, type LimiterStatus } from '../../lib/limiter.js';
 import { pinPad } from '../keypad.js';
 import { requestBanner } from './signin.js';
 import { communityCard, noPublicServiceLine, practiceServerCard, publicServiceCard, connectServers } from './onboarding.js';
-import { publicServiceFor } from '../../lib/public-service.js';
+import { practiceFreeFor, publicServiceFor } from '../../lib/public-service.js';
 import { communityServers } from '../../lib/community.js';
 import { backupUrgent } from '../../lib/durability.js';
 import { paymentTimeline, receiptText, type TimelineStep } from '../../lib/receipt.js';
@@ -509,11 +508,19 @@ export function homeView(ctx: ViewCtx): void {
         const use = async (url: string, report: (m: string) => void) => {
           await connectServers(ctx, [url], 1, (m) => report(m));
         };
+        // 0.17.0: on the practice network, when no community server answers, SoChain's test network is used for
+        // the balance and history (sending still needs a community server).
+        const practiceFallback = () => {
+          if (!ctx.app.autoFree || !practiceFreeFor(w.settings.network) || !w.freeServicesAvailable) return;
+          void ctx.app.connectFreeServices().then((ok) => {
+            if (ok && ctx.main.dataset.screen === 'home') ctx.go('home');
+          });
+        };
         // 0.10.0: on mainnet the free public service comes first (its "Use this" is the main action).
         serverCard = publicServiceFor(w.settings.network)
           ? h('div', { class: 'free-first' }, publicServiceCard(ctx, use, true, lead), servers.length ? communityCard(ctx, servers, use) : null, own)
           : servers.length
-            ? practiceServerCard(ctx, servers, use, lead, own, !practiceStranded(ctx, w.snapshot))
+            ? practiceServerCard(ctx, servers, use, lead, own, !practiceStranded(ctx, w.snapshot), practiceFallback)
             : h('div', {}, stateCard('info', t('home.connectAServerTo'), t('home.noServerIsConnected'), button(t('home.connectAServer'), () => ctx.go('endpoint', { from: 'home' }), 'btn small primary')), noPublicServiceLine());
         serverCard.classList.add('no-server');
       }
@@ -586,6 +593,8 @@ export function homeView(ctx: ViewCtx): void {
     append(activityBox, h('div', { class: 'act-head' }, h('h2', { id: 'act-h', class: 'sec-t' }, t('home.activity')), s.history.some((x) => x.confirmed) ? explainLink(ctx) : null));
     // 0.11.0: "Reported" explained once, in one line, where it appears (free service: no block headers).
     if (w.freeService && s.history.some((x) => x.confirmed)) append(activityBox, h('p', { class: 'help-line act-note' }, t('home.reportedMeansTheFree')));
+    // 0.17.0: the free services connect by themselves now, so the one-line disclosure lives here (and on the server screen).
+    if (w.freeService) append(activityBox, h('p', { class: 'help-line act-note free-note' }, w.settings.network === 'testnet' ? t('free.practiceSendingNeedsA') : t('free.disclosure')));
     if (s.history.length >= 4) {
       activityBox.append(tools);
       if (hadFocus) search.focus();
@@ -697,14 +706,14 @@ export function homeView(ctx: ViewCtx): void {
   });
   ctx.onLeave(unsub);
   const snap0 = w.snapshot;
-  // 0.11.0: after "Real Dogecoin" on the first-run question, the free public service is connected once,
-  // by the same path as its "Use this" button (network check, then latest block, then saved).
-  if (noServer && ctx.app.autoFree && publicServiceFor(w.settings.network)) {
-    ctx.app.autoFree = false;
+  // 0.17.0: with no server, the free public services connect by themselves (mainnet; no "Use this" press),
+  // unless "Use your own server only" was chosen. Saved like a server; the refresh then checks the network.
+  if (noServer && publicServiceFor(w.settings.network) && ctx.app.autoFree && w.freeServicesAvailable) {
     const line = h('p', { class: 'auto-free', role: 'status' }, t('home.connectingToTheFree'));
     problemBox.prepend(line);
-    void connectServers(ctx, [PUBLIC_SERVICE_URL], 1, (m, bad) => {
-      line.textContent = bad ? t('home.theFreePublicService', { m }) : m;
+    void ctx.app.connectFreeServices().then((ok) => {
+      if (ok && ctx.main.dataset.screen === 'home') ctx.go('home');
+      else line.remove();
     });
   }
   if (noServer) return;
@@ -725,7 +734,7 @@ export function homeView(ctx: ViewCtx): void {
       timer = undefined;
       if (ctx.app.doc.visibilityState === 'visible' && w.unlocked && w.snapshot.status !== 'loading') void w.refresh().catch(() => undefined);
       schedule();
-    }, autoRefreshDelay(w.snapshot, failures, w.publicBudget()?.nextAt));
+    }, autoRefreshDelay(w.snapshot, failures, w.freeNextAt()));
   };
   let failures = 0;
   let last = w.snapshot.status;

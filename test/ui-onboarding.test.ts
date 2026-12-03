@@ -105,6 +105,7 @@ describe('Connect your server: community servers', () => {
     const hang: ChainBackend = Object.assign(Object.create(chain), { getNetwork: () => new Promise(() => undefined) });
     const probes: string[] = [];
     const b = await boot({ backend: (url) => (probes.push(url), url === 'https://community.example' ? hang : chain) });
+    b.app.autoFree = false; // 0.17.0: the card's own states (the practice fallback is tested in ui-public)
     // Short probe time for the test: wrap probeServer.
     const real = b.wallet.probeServer.bind(b.wallet);
     b.wallet.probeServer = (url: string) => real(url, 60);
@@ -170,6 +171,7 @@ describe('Connect your server: community servers', () => {
     wrong.reportNetwork = 'mainnet';
     const own = new FakeChain(testnet);
     const b = await boot({ backend: (url) => (url === 'https://community.example' ? wrong : own) });
+    b.app.autoFree = false; // 0.17.0: the card's own states (the practice fallback is tested in ui-public)
     await restoreWithPin();
     await until(() => /Not usable: serves mainnet/.test(main().textContent ?? ''), 'wrong network');
     expect(document.querySelector('.cs-use')).toBeNull();
@@ -187,7 +189,8 @@ describe('Connect your server: community servers', () => {
   it('an unreachable server is "Not answering right now", never an error box', async () => {
     const chain = new FakeChain(testnet);
     chain.failures.getNetwork = [new BackendError('NETWORK', 'refused')];
-    await boot({ backend: () => chain });
+    const b = await boot({ backend: () => chain });
+    b.app.autoFree = false; // 0.17.0: the card's own states (the practice fallback is tested in ui-public)
     await restoreWithPin();
     await until(() => /Not answering right now/.test(main().textContent ?? ''), 'not answering');
     expect(document.querySelector('[role="alert"].state-card')).toBeNull();

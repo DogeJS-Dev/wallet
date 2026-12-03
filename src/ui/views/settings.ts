@@ -1,6 +1,6 @@
 /** More / Settings (a grouped list with detail pages), mainnet switch, watch-only export, remove, and About. */
 
-import { isPublicUrl, pausedText, publicServiceName } from '../../lib/public-service.js';
+import { isPublicUrl, pausedText, poolServiceLines, poolSummary, practiceFreeFor, publicServiceName } from '../../lib/public-service.js';
 import type { BudgetStatus } from '@dogejs/backends';
 import { AUTO_LOCK_CHOICES, MAINNET_CONFIRM_PHRASE, enableMainnet, useTestnet } from '../../lib/settings.js';
 import { KDF_ITERATIONS, PIN_KDF_ITERATIONS } from '../../lib/vault.js';
@@ -109,27 +109,53 @@ function settingsSection(ctx: ViewCtx, id: SectionId): void {
   } else if (id === 'servers') {
     const n = s.endpoints[s.network].length;
     const serverList = h('ul', { class: 'server-list' });
+    // 0.17.0: the free services: one status line (which answer, whether sending works) and one quiet line each.
+    const poolLine = h('p', { class: 'small', id: 'free-pool-line' });
+    const poolList = h('ul', { class: 'small muted free-pool-list' });
     const drawServers = () => {
       clear(serverList);
       const eps: EndpointHealth[] = w.snapshot.endpoints.length ? w.snapshot.endpoints : s.endpoints[s.network].map((url, i) => ({ url, label: t('more.server', { v: i + 1 }), state: 'unknown' as const }));
       for (const e of eps) {
         const free = isPublicUrl(e.url);
-        serverList.append(h('li', {}, h('span', { class: `srv-dot ${e.state}`, 'aria-hidden': 'true' }), h('div', { class: 'srv-main' }, free ? h('span', { class: 'srv-name' }, publicServiceName()) : null, h('span', { class: 'mono small srv-url' }, e.url), healthChip(e), e.lastError ? h('p', { class: 'small muted' }, e.lastError) : null)));
+        serverList.append(h('li', {}, h('span', { class: `srv-dot ${e.state}`, 'aria-hidden': 'true' }), h('div', { class: 'srv-main' }, free ? h('span', { class: 'srv-name' }, publicServiceName()) : null, free ? null : h('span', { class: 'mono small srv-url' }, e.url), healthChip(e), e.lastError ? h('p', { class: 'small muted' }, e.lastError) : null)));
       }
-      // 0.10.0: the free service's hourly allowance, quietly.
+      const pool = w.publicStatus();
+      poolLine.textContent = pool ? poolSummary(pool) : '';
+      clear(poolList);
+      if (pool) for (const line of poolServiceLines(pool)) poolList.append(h('li', {}, line));
+      // 0.10.0: BlockCypher's hourly allowance, quietly, when it runs low (0.17.0: only while it is not paused or failing).
       const b = w.publicBudget();
-      budgetLine.textContent = b ? budgetText(b) : '';
+      const bc = pool?.services.find((x) => x.id === 'blockcypher');
+      budgetLine.textContent = b && (!bc || bc.state === 'ok' || bc.state === 'unused') ? budgetText(b) : '';
     };
     const budgetLine = h('p', { class: 'small muted', id: 'free-budget-line' });
     drawServers();
     ctx.onLeave(w.subscribe(drawServers));
+    const freeToggle = s.network === 'mainnet' || practiceFreeFor(s.network)
+      ? s.freeServices
+        ? w.freeService || n === 0
+          ? button(t('free.useYourOwnServerOnly'), async () => {
+              await w.setFreeServices(false);
+              ctx.go('endpoint');
+            }, 'btn small ghost')
+          : null
+        : button(t('free.useTheFreeServices'), async () => {
+            await w.setFreeServices(true);
+            if (await ctx.app.connectFreeServices()) ctx.go('home');
+            else ctx.go('settings', { section: 'servers' });
+          }, 'btn small ghost')
+      : null;
     body.push(
       n ? serverList : h('p', {}, t('more.noServerYetThe')),
+      w.freeService ? poolLine : null,
+      w.freeService ? poolList : null,
       n > 1 ? h('p', { class: 'small muted' }, s.quorum[s.network] >= 2 ? t('more.ofMustAgreeOn', { v: s.quorum[s.network], num: n }) : t('more.agreementIsOffThe')) : null,
       h('p', { class: 'small muted' }, t('more.eachServerIsChecked')),
+      w.freeService && s.network === 'testnet' ? h('p', { class: 'small muted' }, t('free.practiceSendingNeedsA')) : null,
       w.freeService ? h('p', { class: 'small muted' }, t('more.theServiceSeesThe')) : null,
+      !s.freeServices && (s.network === 'mainnet' || practiceFreeFor(s.network)) ? h('p', { class: 'small muted', id: 'free-off' }, t('free.freeServicesAreOff')) : null,
       budgetLine,
-      h('div', { class: 'actions' }, button(n ? t('home.changeServers') : t('paymany.addAServer'), () => ctx.go('endpoint'), 'btn')),
+      h('div', { class: 'actions' }, button(n ? t('home.changeServers') : t('paymany.addAServer'), () => ctx.go('endpoint'), 'btn'), freeToggle),
     );
   } else if (id === 'verify') {
     const verifyBox = h('input', { type: 'checkbox', id: 'verify-on' }) as HTMLInputElement;

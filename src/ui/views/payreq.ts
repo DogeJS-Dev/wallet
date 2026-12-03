@@ -8,6 +8,7 @@
  * PIN or password on this sheet. Nothing is approved automatically and no site is remembered.
  */
 
+import { publicServiceFor } from '../../lib/public-service.js';
 import { formatDoge } from '@dogejs/core';
 import { WalletError, userMessage } from '../../lib/errors.js';
 import { groupAddress } from '../../lib/pay-request.js';
@@ -97,6 +98,15 @@ export function payreqView(ctx: ViewCtx): void {
   if (w.hardware) return stop(req.host, t('payreq.requestsAPayment'), t('payreq.thisWalletSignsWith'), closeBtn());
   if (!w.canSign) return stop(req.host, t('payreq.requestsAPayment'), t('payreq.thisIsAWatch'), closeBtn());
   if (w.settings.endpoints[w.settings.network].length === 0) {
+    // 0.17.0: on mainnet the free public services connect by themselves, then the request goes on.
+    if (publicServiceFor(w.settings.network) && ctx.app.autoFree && w.freeServicesAvailable) {
+      void ctx.app.connectFreeServices().then((ok) => {
+        if (ctx.main.dataset.screen !== 'payreq') return;
+        if (ok) ctx.go('payreq');
+        else ctx.go('endpoint', { from: 'payreq' });
+      });
+      return stop(req.host, t('payreq.requestsAPayment'), t('home.connectingToTheFree'), cancelBtn());
+    }
     return stop(req.host, t('payreq.requestsAPayment'), t('payreq.noServerIsConnected'), button(t('home.connectAServer'), () => ctx.go('endpoint', { from: 'payreq' }), 'btn primary big'), cancelBtn());
   }
 

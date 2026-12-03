@@ -56,6 +56,7 @@ import { WalletError, cleanText, userMessage } from './errors.js';
 import type { Outbox } from './outbox.js';
 import { outpointKey, type WalletUtxo } from './utxos.js';
 import { t } from './i18n.js';
+import { clockTime } from './public-service.js';
 
 export const DEFAULT_FEE_RATE = RECOMMENDED_FEE_RATE; // 0.01 DOGE per 1000 bytes
 export const MIN_SEND = DISCARD_THRESHOLD; // 0.01 DOGE
@@ -698,7 +699,10 @@ export class SendFlow {
         await this.#d.outbox.update(txid, { state: 'rejected', lastError: message });
         return this.#set({ step: 'rejected', ...r, txid, message });
       }
-      const message = t('sending.theTransactionMayOr', { reason: userMessage(e) });
+      // 0.17.0: the free sending service paused or not answering: nothing was sent (RATE_LIMITED is decided
+      // before anything goes out, or BlockCypher could not be read at all). Same bytes can be sent again later.
+      const paused = e instanceof BackendError && e.code === 'RATE_LIMITED' && e.service !== undefined;
+      const message = paused ? t('free.sendPausedNotSent', { time: clockTime(e.retryAt ?? Date.now() + 60_000) }) : t('sending.theTransactionMayOr', { reason: userMessage(e) });
       await this.#d.outbox.update(txid, { state: 'unknown', lastError: message });
       return this.#set({ step: 'unknown', ...r, txid, message });
     }

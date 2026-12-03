@@ -40,6 +40,12 @@ export interface Settings {
    * Settings saved by earlier versions do not have it and read as off.
    */
   hardwareWallet: boolean;
+  /**
+   * 0.17.0: the wallet may use the free public services by itself when no server is set (mainnet; on the
+   * practice network as a fallback when no community server answers). On by default; settings saved by
+   * earlier versions do not have it and read as on. "Use your own server only" turns it off.
+   */
+  freeServices: boolean;
 }
 
 export function defaultSettings(): Settings {
@@ -53,6 +59,7 @@ export function defaultSettings(): Settings {
     lockOnHide: true,
     verifyConfirmations: true,
     hardwareWallet: false,
+    freeServices: true,
   };
 }
 
@@ -122,6 +129,8 @@ export function validateSettings(input: unknown): SettingsCheck {
   if (typeof s.lockOnHide !== 'boolean') return { ok: false, reason: t('settings.invalidLockOnHide') };
   if (s.verifyConfirmations !== undefined && typeof s.verifyConfirmations !== 'boolean') return { ok: false, reason: t('settings.invalidVerificationFlag') };
   if (s.hardwareWallet !== undefined && typeof s.hardwareWallet !== 'boolean') return { ok: false, reason: t('settings.invalidHardwareWalletFlag') };
+  // 0.17.0: an unreadable value reads as off (the stricter choice); a missing one as on (the default).
+  const freeServices = s.freeServices === undefined ? true : s.freeServices === true;
   return {
     ok: true,
     settings: {
@@ -134,6 +143,7 @@ export function validateSettings(input: unknown): SettingsCheck {
       lockOnHide: s.lockOnHide,
       verifyConfirmations: s.verifyConfirmations ?? true,
       hardwareWallet: s.hardwareWallet ?? false,
+      freeServices,
     },
   };
 }
@@ -197,8 +207,9 @@ export function endpointOrigins(s: Settings): string[] {
   for (const e of s.endpoints[s.network]) {
     const c = validateEndpointUrl(e);
     if (c.ok && !out.includes(c.origin)) out.push(c.origin);
-    // 0.10.0: the free public service also reads from Blockchair (tip cross-check, previous transactions).
-    if (c.ok && isPublicUrl(c.url)) for (const o of publicOrigins()) if (!out.includes(o)) out.push(o);
+    // 0.10.0: the free public service also reads from Blockchair (tip cross-check, previous transactions);
+    // 0.17.0: and from SoChain and Dogechain.com.
+    if (c.ok && isPublicUrl(c.url)) for (const o of publicOrigins(s.network)) if (!out.includes(o)) out.push(o);
   }
   return out;
 }

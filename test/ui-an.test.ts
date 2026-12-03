@@ -20,7 +20,7 @@ import { MemoryStore, STORE_KEYS } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
 import { FakeChain } from './fake-chain.js';
 import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet, newDeviceSettings, withEndpoints, type Settings } from '../src/lib/settings.js';
-import { PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
+import { PRACTICE_FREE_URL, PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
 import { PRACTICE_CARD_KEY } from '../src/lib/display.js';
 // @ts-expect-error plain JavaScript test helper without types
 import { createFakePublic } from './vendor/fake-public.mjs';
@@ -62,7 +62,8 @@ interface Boot {
 function backends(chain = new FakeChain(testnet)): (url: string) => ChainBackend {
   const fake = createFakePublic();
   const pub = new PublicServiceBackend({ blockcypher: { fetch: fake.fetch() }, blockchair: { fetch: fake.fetch() } });
-  return (url) => (isPublicUrl(url) ? pub : url.includes('silent') ? silent() : chain);
+  // 0.17.0: SoChain's test network (the practice fallback) is the test chain here.
+  return (url) => (url === PRACTICE_FREE_URL ? chain : isPublicUrl(url) ? pub : url.includes('silent') ? silent() : chain);
 }
 
 /** A community server that never answers (as the owner's: "No server"). */
@@ -154,7 +155,8 @@ describe('a new wallet is on the real Dogecoin network', () => {
     expect(b.reloads).toBe(0); // no typed confirmation, no reload
     await until(() => b.wallet.settings.endpoints.mainnet.length === 1, 'free service saved', 30_000);
     expect(b.wallet.settings.endpoints.mainnet).toEqual([PUBLIC_SERVICE_URL]);
-    expect(b.app.autoFree).toBe(false);
+    // 0.17.0: autoFree is now the page's permission to connect by itself (stays on; the server is set, so nothing more happens).
+    expect(b.app.autoFree).toBe(true);
     expect(badgeShown()).toBe(false); // the badge is for the practice network only
     expect(document.getElementById('practice-card')).toBeNull();
     // Mainnet safeguard unchanged: the backup comes before the receive address is shared.
@@ -210,9 +212,11 @@ describe('the practice network is an opt-in', () => {
     click('Create a new wallet');
     await choosePin();
     expect(b.wallet.settings.network).toBe('testnet');
-    expect(b.app.autoFree).toBe(false);
     expect(document.getElementById('practice-card')).toBeNull(); // chosen on purpose
-    await until(() => /Practice coins need a community server/.test(text()), 'calm line');
+    // 0.17.0: no community server answers, so SoChain's test network is used for the balance by itself, calmly.
+    await until(() => b.wallet.settings.endpoints.testnet.length === 1, 'practice fallback');
+    expect(b.wallet.settings.endpoints.testnet).toEqual([PRACTICE_FREE_URL]);
+    await until(() => /Sending on the practice network needs a community server\./.test(text()), 'calm line');
     expect(text()).not.toMatch(/No community server is answering/);
     expect(document.getElementById('welcome-advanced')).toBeNull();
   });
@@ -256,6 +260,7 @@ describe('a wallet left on the practice network by the old default', () => {
   it('no server (the owner\'s case): the card, and its button goes through the typed MAINNET, then the backup', { timeout: 60_000 }, async () => {
     const store = await oldWallet(undefined); // 0.15.2: testnet, nothing saved, backup not done
     const b = await boot({ store });
+    b.app.autoFree = false; // 0.17.0: this test is about the card; the practice fallback is tested elsewhere
     expect(b.wallet.settings.network).toBe('testnet');
     await unlock();
     const card = document.getElementById('practice-card')!;
@@ -333,7 +338,6 @@ describe('a wallet left on the practice network by the old default', () => {
     expect(document.getElementById('practice-card')).toBeNull();
     expect(badgeShown()).toBe(false);
     expect(b.reloads).toBe(0);
-    expect(b.app.autoFree).toBe(false);
     expect(await store.get(STORE_KEYS.settings)).toBe(before);
     b.app.go('settings');
     expect(text()).toMatch(/NetworkMainnet/);

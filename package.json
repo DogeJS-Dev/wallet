@@ -1,6 +1,6 @@
 {
   "name": "@dogejs/wallet",
-  "version": "0.16.2",
+  "version": "0.17.0",
   "description": "DogeJS Wallet: an installable Dogecoin light wallet (PWA) made of static files. Keys are made and encrypted on your device; confirmations are checked in the browser.",
   "keywords": [
     "dogecoin",
@@ -43,7 +43,7 @@
     "build:site": "node build.mjs --site"
   },
   "dependencies": {
-    "@dogejs/backends": "github:DogeJS-Dev/backends#v0.3.0",
+    "@dogejs/backends": "github:DogeJS-Dev/backends#v0.4.0",
     "@dogejs/core": "github:DogeJS-Dev/core#v0.4.1",
     "@dogejs/ledger": "github:DogeJS-Dev/ledger#v0.1.0",
     "@dogejs/node": "github:DogeJS-Dev/light-node#v0.2.1",

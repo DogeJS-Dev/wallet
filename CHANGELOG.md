@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.17.0 (2026-12-03)
+
+The free public services connect by themselves and back each other up. Unchanged: keys never leave the device,
+every raw previous transaction must hash to its txid before use, sending stays blocked when services disagree on
+the chain tip, the cryptography, the vault and storage formats, the build-time CSP, SRI, the service-worker
+model, the verification worker, the locale files (the new strings below are in English until the next
+translation run).
+
+- **Automatic on mainnet.** With no server set, the wallet uses the free public services by itself, for new and
+  existing wallets: no "Use this" press. A wallet whose owner chose a community server or their own server keeps
+  it. New setting `freeServices` (settings saved by earlier versions read as on): Servers, "Use your own server
+  only" turns it off and removes the free services if they are the current server; "Use the free services"
+  turns it back on. A site's payment pop-up connects them too when the wallet has no server.
+- **A pool with backups** (`@dogejs/backends` 0.4.0): SoChain and Dogechain.com read, BlockCypher reads and is the
+  only one that sends, Blockchair checks the tip. A service that is over its limit or not answering is skipped
+  and the next one answers; the failing one is tried again after a minute (longer if it keeps failing). The tip
+  is compared between two services of different operators, as before.
+- **Plain words.** BlockCypher's over-limit answers cannot be read by a page; they now read as "not answering
+  from this connection" instead of a CORS problem. When no free service answers: "None of the free services is
+  answering right now. Check your connection; the wallet tries again by itself." When sending is paused: "Sending
+  is paused until 10:00. Your payment was not sent; you can try again then." (the payment stays ready to send
+  again). The CORS hint remains for your own servers.
+- **Server screen and header badge.** One status line ("Free services: SoChain, BlockCypher · sending
+  available" or "· sending paused until 10:00") and one quiet line per service from the pool itself (its
+  allowance, or when it is tried again): no "88 of 100 left" for a service that is not answering. The header
+  badge says "Sending paused" while it is. The disclosure line ("The services see the addresses you look up;
+  they cannot move your coins.") is on Home and the server screen.
+- **Practice network.** When no community server answers, SoChain's test network is used for the balance and
+  history by itself; Send says that sending on the practice network needs a community server.
+- **Connection policy.** The runtime `connect-src` adds `https://sochain.com` and `https://dogechain.com` (mainnet)
+  and `https://sochain.com` (testnet) to the free services' origins. No other new host.
+- New English strings (to translate): `free.freePublicServices`, `free.servicesAnswering`, `free.noneAnsweringShort`,
+  `free.sendingAvailable`, `free.sendingPausedUntil`, `free.sendingNeedsCommunity`, `free.leftToday`,
+  `free.leftThisHour`, `free.answeringName`, `free.restingUntil`, `free.notAskedYet`, `free.noneAnswering`,
+  `free.notAnswering`, `free.sendPausedNotSent`, `free.practiceSendingNeedsA`, `free.disclosure`,
+  `free.useYourOwnServerOnly`, `free.useTheFreeServices`, `free.freeServicesAreOff`, `free.badgeSendingPaused`.
+  No longer used (kept in the table for the shipped locale files): `free.freePublicServiceBlockcypher`,
+  `home.theFreePublicService`, `start.blockcypher`, `start.freeNoAccountOr`, `start.ofFreeRequestsLeft`.
+- Tests: 488 -> 497. Changed on purpose: the first-run and practice tests expect the automatic connection and the
+  practice fallback (or turn it off for the page where they test the cards), the free card's wording, and the
+  connection-policy origins.
+
 ## 0.16.2 (2026-12-03)
 
 ### Fixed

@@ -29,7 +29,8 @@ const read = (f: string) => readFileSync(new URL(f, root), 'utf8');
  */
 // 0.16.0: the first-run question and "Switch back to testnet" are gone; the shipped locale files hold these keys and a
 // locale key missing from the English table makes the build refuse that language, so they stay (unused).
-const RETIRED = new Set(['home.translate50Px', 'start.useRealDogecoinOr', 'start.practiseFirst', 'start.chooseWhereTheWallet', 'more.switchBackToTestnet', 'start.startWithACommunity']);
+// 0.17.0: the free public services are a pool that connects by itself; the BlockCypher-only wording is unused.
+const RETIRED = new Set(['home.translate50Px', 'start.useRealDogecoinOr', 'start.practiseFirst', 'start.chooseWhereTheWallet', 'more.switchBackToTestnet', 'start.startWithACommunity', 'free.freePublicServiceBlockcypher', 'home.theFreePublicService', 'start.blockcypher', 'start.freeNoAccountOr', 'start.ofFreeRequestsLeft']);
 
 describe('the string table', () => {
   it('no visible text is hard-coded in the code', () => {

@@ -11,8 +11,9 @@ The wallet uses `@dogejs/core` (keys, HD derivation, transactions, fee guards, s
 files), `@dogejs/backends` (Esplora client, network check, agreement between several servers),
 `@dogejs/node/verify` (merkle-proof, header and proof-of-work checks, in a Web Worker) and
 `@dogejs/ledger` (hardware wallet, beta). There is no DogeJS server: you choose the server that
-reads the chain. On mainnet the wallet offers the free public service (BlockCypher, cross-checked with
-Blockchair, 0.10.0) above the community servers: a new wallet connects it by itself (0.16.0), and you can change server at any time.
+reads the chain. On mainnet, with no server set, the wallet uses the free public services by itself (0.17.0:
+SoChain, Dogechain.com, BlockCypher and Blockchair, with automatic fall-back from one to the next); you can
+choose a community server or your own at any time, or turn the free services off ("Use your own server only").
 
 ## Install
 
@@ -410,6 +411,9 @@ reloads the app.
 
 ### 2. No default server; what a server can and cannot do
 
+0.17.0: on mainnet the free public services are used when you set no server yourself (see "Free public
+services" below); everything else in this section applies to them as to any server.
+
 On first use you enter the URL of an Esplora-style indexer you trust (your own electrs-doge, or one
 you choose). Only `https://` is accepted, plus plain `http://` for `localhost` and `127.0.0.1`.
 
@@ -426,6 +430,37 @@ address is made on the device), the home screen shows "Connect a server to see y
 bar says "No server", and no refresh is attempted; later unlocks open the wallet the same way.
 The runtime `connect-src` narrowing (section 5) also lists the built-in community origins of the
 current network, so the card can probe them after a reload; nothing else is added.
+
+**Free public services (0.17.0: automatic, with backups).** On mainnet, when no server is set, the wallet
+uses the free public services by itself (no "Use this" press), for new and existing wallets; a wallet whose
+owner chose a community server or their own server keeps it. Servers, "Use your own server only" turns them
+off (and removes them if they are the current server); "Use the free services" turns them back on. They are
+a pool (`PublicServiceBackend` of `@dogejs/backends` 0.4) of four keyless services called straight from the
+page, with automatic fall-back:
+
+| Service | Used for | Limit (per IP address) |
+| --- | --- | --- |
+| SoChain `https://sochain.com/api/v3` | balances, history, unspent outputs with their whole previous transactions, the tip | 2,500 a day |
+| Dogechain.com `https://dogechain.com/api/v3` | history and transaction status, the tip (read-only) | 120 a minute |
+| BlockCypher `https://api.blockcypher.com/v1/doge/main` | everything, and the only one that sends | 100 an hour |
+| Blockchair `https://api.blockchair.com/dogecoin` | a second view of the tip, independent copies of previous transactions | about 30 a minute |
+
+Reads go to SoChain first, then Dogechain (history), then BlockCypher; a service that fails is skipped for a
+minute (longer if it keeps failing), and one over its limit until its reset. Sending goes through BlockCypher:
+when it is paused, Send says "Sending is paused until 10:00. Your payment was not sent." BlockCypher's
+over-limit answers cannot be read by a page (no CORS headers): the wallet reports them as "not answering from
+this connection", never as a CORS problem. The tip is compared between two services of different operators
+(SoChain and Dogechain are both Block.io), and a disagreement blocks sending as before. Servers shows one line
+("Free services: SoChain, BlockCypher · sending available") and one quiet line per service (its allowance, or
+when it is tried again); the header badge says "Sending paused" while sending is paused. Every raw transaction
+still has to hash to its txid before use, from whichever service it came. The services see the addresses you
+look up and your IP address; they cannot move your coins. No other outside host is contacted.
+
+On the practice network (testnet), when no community server answers, the wallet uses SoChain's test network
+(`https://sochain.com/api/v3/DOGETEST`, stored as the server) for the balance and history; sending needs a
+community server, and Send says so.
+
+The rest of this section describes the 0.10.0 BlockCypher service, which is still part of the pool.
 
 **Free public service (0.10.0, mainnet only).** BlockCypher's keyless Dogecoin API
 (`https://api.blockcypher.com/v1/doge/main`) answers a web page directly, and Blockchair

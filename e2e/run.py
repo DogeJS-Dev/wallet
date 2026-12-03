@@ -2250,13 +2250,14 @@ def upgrade_test(browser):
     console = []
     vaults = []
     def keep(m):
-        # The 0.15.2 "Real Dogecoin" wallet tries the real free service (blocked here): those failed loads are expected.
-        if any(h in (m.location or {}).get('url', '') for h in ('blockcypher.com', 'blockchair.com')):
+        # The 0.15.2 "Real Dogecoin" wallet tries the real free services (blocked here): those failed loads are expected.
+        # 0.17.0: the pool also asks SoChain and Dogechain.com.
+        if any(h in (m.location or {}).get('url', '') for h in ('blockcypher.com', 'blockchair.com', 'sochain.com', 'dogechain.com')):
             return
         console.append(f'{m.type}: {m.text}')
     for method in ('pin', 'passphrase', 'mainnet'):
         ctx = browser.new_context(viewport={'width': W, 'height': H})
-        ctx.route(re.compile(r'https://api\.(blockcypher|blockchair)\.com/.*'), lambda r: r.abort())
+        ctx.route(re.compile(r'https://(api\.blockcypher\.com|api\.blockchair\.com|sochain\.com|dogechain\.com)/.*'), lambda r: r.abort())
         page = ctx.new_page()
         page.on('console', keep)
         if method == 'pin':

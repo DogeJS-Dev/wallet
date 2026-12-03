@@ -8,7 +8,7 @@ import { PublicServiceBackend, RequestBudget, BLOCKCYPHER_FREE_LIMITS, type Budg
 import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet, endpointOrigins, withEndpoints } from '../src/lib/settings.js';
 import { MemoryStore, STORE_KEYS } from '../src/lib/storage.js';
 import { Wallet } from '../src/lib/wallet.js';
-import { FREE_RECEIVE_GAP, PUBLIC_SERVICE_URL, isPublicUrl, pausedText, publicOrigins, publicServiceFor } from '../src/lib/public-service.js';
+import { FREE_RECEIVE_GAP, PRACTICE_FREE_URL, PUBLIC_SERVICE_URL, isPublicUrl, pausedText, practiceFreeFor, publicOrigins, publicServiceFor } from '../src/lib/public-service.js';
 import { FAST_VAULT, PASS, PHRASE, mainnetAddress } from './helpers.js';
 // @ts-expect-error plain JavaScript test helper without types
 import { createFakePublic } from './vendor/fake-public.mjs';
@@ -236,13 +236,20 @@ describe('free public service in the wallet: what changes and what does not', ()
     expect(await wallet.feeEstimates()).toBeUndefined();
   });
 
-  it('mainnet only; the connection policy lists both service origins', () => {
+  // 0.17.0 (deliberate change): the pool adds SoChain and Dogechain.com, and SoChain's test network is the
+  // practice network's fallback. No other outside host.
+  it('the connection policy lists the free services\' origins, and no other host', () => {
     expect(publicServiceFor('mainnet')).toBe(true);
     expect(publicServiceFor('testnet')).toBe(false);
+    expect(practiceFreeFor('testnet')).toBe(true);
     const m = enableMainnet(defaultSettings(), MAINNET_CONFIRM_PHRASE);
     if (!m.ok) throw new Error('x');
-    expect(endpointOrigins(withEndpoints(m.settings, 'mainnet', [PUBLIC_SERVICE_URL], 1))).toEqual(['https://api.blockcypher.com', 'https://api.blockchair.com']);
-    expect(publicOrigins()).toEqual(['https://api.blockcypher.com', 'https://api.blockchair.com']);
+    expect(endpointOrigins(withEndpoints(m.settings, 'mainnet', [PUBLIC_SERVICE_URL], 1))).toEqual(['https://api.blockcypher.com', 'https://sochain.com', 'https://dogechain.com', 'https://api.blockchair.com']);
+    expect(publicOrigins()).toEqual(['https://sochain.com', 'https://dogechain.com', 'https://api.blockcypher.com', 'https://api.blockchair.com']);
+    expect(publicOrigins('testnet')).toEqual(['https://sochain.com']);
+    expect(PRACTICE_FREE_URL).toBe('https://sochain.com/api/v3/DOGETEST');
+    expect(endpointOrigins(withEndpoints(defaultSettings(), 'testnet', [PRACTICE_FREE_URL!], 1))).toEqual(['https://sochain.com']);
+    expect(isPublicUrl(PRACTICE_FREE_URL!)).toBe(true);
   });
 
   it('the paused sentence', () => {

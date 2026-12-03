@@ -15,7 +15,7 @@
 
 import { EsploraBackend, FallbackBackend, type AgreementMethod, type ChainBackend } from '@dogejs/backends';
 import type { WalletNetwork } from './settings.js';
-import { isPublicUrl, publicBackend } from './public-service.js';
+import { isPublicUrl, PRACTICE_FREE_URL, publicBackend } from './public-service.js';
 import { t } from './i18n.js';
 
 /** Makes the backend for ONE endpoint URL. */
@@ -28,8 +28,12 @@ export const AGREEMENT_METHODS: readonly AgreementMethod[] = ['getAddressUtxos',
 
 export const endpointLabel = (i: number): string => t('backend.server', { v: i + 1 });
 
-/** 0.10.0: the free public service's URL gets the BlockCypher + Blockchair backend (one per page); any other URL an EsploraBackend. */
-export const defaultEndpointFactory: EndpointFactory = (url, i) => (isPublicUrl(url) ? publicBackend() : new EsploraBackend({ baseUrl: url, name: endpointLabel(i), timeoutMs: 20_000 }));
+/**
+ * 0.10.0: the free public service's URL gets the free-services backend (one per page and network; 0.17.0: the
+ * pool of SoChain, Dogechain.com, BlockCypher and Blockchair, or SoChain's test network); any other URL an EsploraBackend.
+ */
+export const defaultEndpointFactory: EndpointFactory = (url, i) =>
+  isPublicUrl(url) ? publicBackend(url.replace(/\/+$/, '') === PRACTICE_FREE_URL ? 'testnet' : 'mainnet') : new EsploraBackend({ baseUrl: url, name: endpointLabel(i), timeoutMs: 20_000 });
 
 /** Combines member backends: one is used directly, several go through a FallbackBackend with network and agreement checks. */
 export function combineEndpoints(members: readonly ChainBackend[], quorum: number, network: WalletNetwork): ChainBackend {

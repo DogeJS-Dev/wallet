@@ -6,7 +6,7 @@ import { assessPassphrase, MIN_PASSPHRASE_LENGTH } from '../../lib/passphrase.js
 import { QUIZ_QUESTIONS, checkQuiz, pickQuizPositions, splitPhrase } from '../../lib/quiz.js';
 import { checkPin } from '../../lib/pin.js';
 import { communityServers, type CommunityServer } from '../../lib/community.js';
-import { publicServiceName, PUBLIC_SERVICE_URL, pausedText, publicBackend, publicOrigins, publicServiceFor } from '../../lib/public-service.js';
+import { poolSummary, practiceFreeFor, publicServiceName, PUBLIC_SERVICE_URL, publicBackend, publicOrigins, publicServiceFor } from '../../lib/public-service.js';
 import { chooseStartNetwork, endpointOrigins, parseEndpointList, withEndpoints, type WalletNetwork } from '../../lib/settings.js';
 import { LockedOutError, type ProbeResult } from '../../lib/wallet.js';
 import { VaultError } from '../../lib/vault.js';
@@ -82,14 +82,8 @@ export function welcomeView(ctx: ViewCtx): void {
       // 0.7.0: create = choose a PIN. The phrase is made now and kept, encrypted, until the backup.
       // 0.16.0: no first-run question any more: a new wallet is on the real network (the practice network
       // is under "Advanced" below and in More, Network).
-      button(t('start.createANewWallet'), () => {
-        firstRunFree(ctx);
-        startCreate(ctx);
-      }, installCard ? 'btn big' : 'btn primary big'),
-      button(t('start.restoreFromRecoveryPhrase'), () => {
-        firstRunFree(ctx);
-        ctx.go('restore');
-      }, 'btn big'),
+      button(t('start.createANewWallet'), () => startCreate(ctx), installCard ? 'btn big' : 'btn primary big'),
+      button(t('start.restoreFromRecoveryPhrase'), () => ctx.go('restore'), 'btn big'),
     ),
     restoreHintLine(ctx),
     h('p', { class: 'center' }, h('button', { type: 'button', class: 'linkish', onclick: () => ctx.go('watch') }, t('start.setUpWatchOnly2'))),
@@ -104,14 +98,6 @@ export function welcomeView(ctx: ViewCtx): void {
 /** 0.16.0: no wallet of any kind on this device yet (the first-run network choice is allowed). */
 function noWalletYet(ctx: ViewCtx): boolean {
   return !ctx.wallet.hasVault && !ctx.wallet.hasWatchOnly;
-}
-
-/**
- * 0.11.0 behaviour kept for 0.16.0's default: a wallet made or restored on the real network outside a site's
- * pop-up connects the free public service once, when Home opens (the same path as its "Use this" button).
- */
-function firstRunFree(ctx: ViewCtx): void {
-  ctx.app.autoFree = noWalletYet(ctx) && ctx.wallet.settings.network === 'mainnet' && !ctx.app.signin && !ctx.app.pay;
 }
 
 /** 0.7.0: create = choose a PIN; the phrase is made now and kept, encrypted, until the backup. */
@@ -650,7 +636,7 @@ export function communityCard(ctx: ViewCtx, servers: CommunityServer[], use: (ur
  * one calm line (practice needs a community server; check again or add your own) instead of "not answering"
  * plus "no free public service": nothing is wrong with the wallet.
  */
-export function practiceServerCard(ctx: ViewCtx, servers: CommunityServer[], use: (url: string, report: (msg: string) => void) => Promise<void>, lead: Node, own: Node, primary = true): HTMLElement {
+export function practiceServerCard(ctx: ViewCtx, servers: CommunityServer[], use: (url: string, report: (msg: string) => void) => Promise<void>, lead: Node, own: Node, primary = true, onNone?: () => void): HTMLElement {
   const operators = [...new Set(servers.map((s) => s.operator))];
   return serverListCard(ctx, servers, use, {
     title: t('home.connectAServer'),
@@ -661,26 +647,26 @@ export function practiceServerCard(ctx: ViewCtx, servers: CommunityServer[], use
     top: lead,
     end: [own],
     id: 'cs-h',
+    ...(onNone ? { onNone } : {}),
   });
 }
 
 /**
- * 0.10.0: the free public service (BlockCypher, cross-checked with Blockchair), main network only, above
- * the community servers. Probed like them (network check and latest block; no address is sent) and used
- * only after "Use this". The quiet lines say who sees what and how much of the hourly allowance is left.
+ * 0.10.0: the free public service, main network only, above the community servers. Probed like them (network
+ * check and latest block; no address is sent). 0.17.0: the pool of free services (SoChain, Dogechain.com,
+ * BlockCypher, Blockchair); the wallet connects it by itself when it has no server, so here it is the way back
+ * to it after choosing another server. The quiet lines say who sees what and which services answer.
  */
 export function publicServiceCard(ctx: ViewCtx, use: (url: string, report: (msg: string) => void) => Promise<void>, primary = false, ...end: (Node | null)[]): HTMLElement {
   const budget = h('p', { class: 'help-line cs-quiet', id: 'free-budget' });
   const drawBudget = () => {
-    const st = publicBackend().budget().blockcypher;
-    const hour = st.windows.find((w) => w.label === 'hour');
-    budget.textContent = st.nextAt > Date.now() + 2000 ? pausedText(st.nextAt) : hour ? t('start.ofFreeRequestsLeft', { remaining: hour.remaining, max: hour.max }) : '';
+    budget.textContent = poolSummary(publicBackend().status());
   };
   drawBudget();
-  const card = serverListCard(ctx, [{ url: PUBLIC_SERVICE_URL, operator: t('start.blockcypher'), origins: publicOrigins() }], use, {
+  const card = serverListCard(ctx, [{ url: PUBLIC_SERVICE_URL, operator: FREE_SERVICE_NAMES, origins: publicOrigins() }], use, {
     title: publicServiceName(),
     primary,
-    quiet: t('start.freeNoAccountOr'),
+    quiet: t('free.disclosure'),
     useLabel: t('start.useThis'),
     none: t('start.theFreePublicService'),
     top: null,
@@ -692,9 +678,12 @@ export function publicServiceCard(ctx: ViewCtx, use: (url: string, report: (msg:
   return card;
 }
 
-/** 0.10.0: on the test network there is no free public service; said plainly. */
+/** The services' own names (never translated). */
+const FREE_SERVICE_NAMES = 'SoChain, Dogechain, BlockCypher'; // i18n-ignore (names of services)
+
+/** 0.10.0: on the test network there is no free public service; said plainly. 0.17.0: there is a fallback that reads only. */
 export function noPublicServiceLine(): HTMLElement {
-  return h('p', { class: 'help-line', id: 'no-free' }, t('start.thereIsNoFree'));
+  return h('p', { class: 'help-line', id: 'no-free' }, practiceFreeFor('testnet') ? t('free.practiceSendingNeedsA') : t('start.thereIsNoFree'));
 }
 
 interface ListCardOptions {
@@ -707,6 +696,8 @@ interface ListCardOptions {
   end: (Node | null)[];
   id: string;
   onProbe?: () => void;
+  /** 0.17.0: called once when every server was checked and none answers. */
+  onNone?: () => void;
 }
 
 type ListServer = CommunityServer & { origins?: string[] };
@@ -717,6 +708,7 @@ function serverListCard(ctx: ViewCtx, servers: ListServer[], use: (url: string, 
   const list = h('ul', { class: 'cs-list' });
   const none = h('p', { class: 'cs-none', role: 'status' });
   let alive = true;
+  let noneCalled = false;
   ctx.onLeave(() => (alive = false));
   const draw = () => {
     if (!alive) return;
@@ -750,6 +742,10 @@ function serverListCard(ctx: ViewCtx, servers: ListServer[], use: (url: string, 
     const anyOnline = [...states.values()].some((v) => !('kind' in v) && v.state === 'online');
     none.textContent = done && !anyOnline ? o.none : '';
     recheck.disabled = !done;
+    if (done && !anyOnline && servers.length > 0 && !noneCalled && o.onNone) {
+      noneCalled = true;
+      o.onNone();
+    }
   };
   const probeAll = (force = true) => {
     for (const s of servers) {

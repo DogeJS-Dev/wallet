@@ -64,6 +64,10 @@ export function cleanText(text: string, max = 240): string {
 }
 
 export function backendMessage(e: BackendError): string {
+  // 0.17.0: the free public services name themselves (BackendError.service): plain causes, never "CORS".
+  if (e.service !== undefined && (e.code === 'NETWORK' || e.code === 'TIMEOUT' || e.code === 'HTTP')) {
+    return e.service === 'all' ? t('free.noneAnswering') : t('free.notAnswering', { name: e.service });
+  }
   switch (e.code) {
     case 'NETWORK':
       return t('err.couldNotReachThe');

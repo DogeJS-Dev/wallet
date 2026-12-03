@@ -18,7 +18,7 @@ import { Wallet } from '../src/lib/wallet.js';
 import { FakeChain } from './fake-chain.js';
 import { PublicServiceBackend } from '@dogejs/backends';
 import { MAINNET_CONFIRM_PHRASE, defaultSettings, enableMainnet } from '../src/lib/settings.js';
-import { PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
+import { PRACTICE_FREE_URL, PUBLIC_SERVICE_URL, isPublicUrl } from '../src/lib/public-service.js';
 // @ts-expect-error plain JavaScript test helper without types
 import { createFakePublic } from './vendor/fake-public.mjs';
 import { PHRASE, testnetStore } from './helpers.js';
@@ -115,6 +115,8 @@ async function mainnetStore(): Promise<MemoryStore> {
 describe('the free public service on the server screens', () => {
   beforeEach(() => vi.useRealTimers());
 
+  // 0.17.0: with automatic connection turned off for this page (app.autoFree = false, as after "Use your own
+  // server only"), the card is how the free services come back; its wording names the pool.
   it('mainnet: shown first, checked like the others, used only after "Use this"; the balance then loads', { timeout: 60_000 }, async () => {
     const fake = createFakePublic();
     const pub = new PublicServiceBackend({ blockcypher: { fetch: fake.fetch() }, blockchair: { fetch: fake.fetch() } });
@@ -123,10 +125,11 @@ describe('the free public service on the server screens', () => {
     await restoreWithPin(b.app);
     await until(() => document.querySelector('.free-service .cs-use') !== null, 'free service online');
     const card = document.querySelector('.free-service') as HTMLElement;
-    expect(card.querySelector('h2')!.textContent).toBe('Free public service (BlockCypher)');
-    expect(card.textContent).toMatch(/The service sees the addresses you look up/);
+    expect(card.querySelector('h2')!.textContent).toBe('Free public services');
+    expect(card.textContent).toMatch(/The services see the addresses you look up; they cannot move your coins\./);
     expect(card.textContent).toMatch(/Latest block \d+\. Checked: it serves mainnet\./);
-    expect(document.getElementById('free-budget')!.textContent).toMatch(/^\d+ of 100 free requests left this hour\.$/);
+    // The card's line reads the page's own pool (nothing asked yet: every reading service counts as available).
+    expect(document.getElementById('free-budget')!.textContent).toBe('Free services: SoChain, Dogechain, BlockCypher · sending available');
     // It comes before the community servers and its button is the main one.
     const cards = [...document.querySelectorAll('section.community')];
     expect(cards[0]).toBe(card);
@@ -143,7 +146,10 @@ describe('the free public service on the server screens', () => {
     // Settings: the allowance, quietly; confirmations not checkable with this service.
     click('More');
     click(/^Servers/);
-    expect(main().textContent).toMatch(/Free public service \(BlockCypher\)/);
+    expect(main().textContent).toMatch(/Free public services/);
+    // 0.17.0: which services answer, and one line each (from the pool, not from this device's count alone).
+    expect(document.getElementById('free-pool-line')!.textContent).toBe('Free services: BlockCypher · sending available');
+    expect(main().textContent).toMatch(/BlockCypher: \d+ of 100 free requests left this hour\./);
     // 0.12.0: the allowance stays out of sight while more than a quarter of the hour is left.
     expect(document.getElementById('free-budget-line')?.textContent ?? '').toBe('');
     expect(main().textContent).toMatch(/The service sees the addresses you look up\./);
@@ -152,19 +158,41 @@ describe('the free public service on the server screens', () => {
     expect(document.getElementById('verify-free')!.textContent).toMatch(/Not available with the free public service/);
   });
 
-  it('testnet: no free service; Home says calmly that practice needs a community server (0.16.0), "Connect your server" says there is no free one', async () => {
+  // 0.17.0 (deliberate change): when no community server answers, the practice network falls back to SoChain's
+  // test network for the balance and history by itself; sending still needs a community server.
+  it('testnet: when no community server answers, SoChain\'s test network is used for the balance; Send says it needs a community server', async () => {
     const chain = new FakeChain(testnet);
     const down = new Proxy({}, { get: () => async () => { throw new Error('down'); } }) as unknown as FakeChain;
     const b = await boot({ backend: (url) => (url.includes('community') ? down : chain) });
     await restoreWithPin();
+    await until(() => b.wallet.settings.endpoints.testnet.length === 1, 'fallback saved');
+    expect(b.wallet.settings.endpoints.testnet).toEqual([PRACTICE_FREE_URL]);
+    expect(b.wallet.freeService).toBe(true);
+    await until(() => /0\.00 DOGE/.test(main().textContent ?? ''), 'balance');
+    expect(main().textContent).toMatch(/Sending on the practice network needs a community server\./);
+    expect(b.wallet.sendBlocker()).toMatchObject({ code: 'NO_ENDPOINT', message: expect.stringMatching(/needs a community server/) });
+    // "Use your own server only" removes it and keeps it off.
+    b.app.go('settings', { section: 'servers' });
+    click('Use your own server only');
+    await until(() => screen() === 'endpoint', 'endpoint');
+    expect(b.wallet.settings.endpoints.testnet).toEqual([]);
+    expect(b.wallet.settings.freeServices).toBe(false);
+  });
+
+  it('testnet, free services off: Home says calmly that practice needs a community server, "Connect your server" says what the free one can do', async () => {
+    const chain = new FakeChain(testnet);
+    const down = new Proxy({}, { get: () => async () => { throw new Error('down'); } }) as unknown as FakeChain;
+    const b = await boot({ backend: (url) => (url.includes('community') ? down : chain) });
+    b.app.autoFree = false;
+    await restoreWithPin();
     await until(() => /Practice coins need a community server, and none is answering right now\./.test(main().textContent ?? ''), 'calm practice line');
+    expect(b.wallet.settings.endpoints.testnet).toEqual([]);
     expect(document.getElementById('no-free')).toBeNull();
     expect(main().textContent).not.toMatch(/No community server is answering/);
     expect(document.querySelector('.free-service')).toBeNull();
     click('Use your own server');
     expect(screen()).toBe('endpoint');
-    expect(document.getElementById('no-free')!.textContent).toBe('There is no free public service for the test network. Use a community server, add your own, or set this up later.');
+    expect(document.getElementById('no-free')!.textContent).toBe('Sending on the practice network needs a community server. The free service shows your balance and history only.');
     expect(main().textContent).toMatch(/Your server|Or use your own server/);
-    void b;
   });
 });

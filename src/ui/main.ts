@@ -2,7 +2,7 @@
 
 import { communityOrigins } from '../lib/community.js';
 import { endpointOrigins } from '../lib/settings.js';
-import { publicOrigins, publicServiceFor } from '../lib/public-service.js';
+import { practiceFreeFor, publicOrigins, publicServiceFor } from '../lib/public-service.js';
 import { followSystemTheme } from '../lib/theme.js';
 import { FIAT_KEY, RATE_ORIGIN, readFiat } from '../lib/display.js';
 import { openBrowserStore, requestPersistence } from '../lib/storage-browser.js';
@@ -178,7 +178,8 @@ async function boot(): Promise<void> {
   const own = endpointOrigins(wallet.settings);
   // 0.11.0: the rate source for the optional fiat value, only while a currency is chosen (More, Display).
   const fiatOn = readFiat(await store.get(FIAT_KEY)) !== undefined;
-  const extra = [...communityOrigins(wallet.settings.network), ...(publicServiceFor(wallet.settings.network) ? publicOrigins() : []), ...(fiatOn ? [RATE_ORIGIN] : [])];
+  // 0.17.0: the free services are SoChain, Dogechain.com, BlockCypher and Blockchair on mainnet, SoChain on testnet.
+  const extra = [...communityOrigins(wallet.settings.network), ...(publicServiceFor(wallet.settings.network) || practiceFreeFor(wallet.settings.network) ? publicOrigins(wallet.settings.network) : []), ...(fiatOn ? [RATE_ORIGIN] : [])];
   if (own.length > 0) env.narrowConnect([...own, ...extra.filter((o, i) => !own.includes(o) && extra.indexOf(o) === i)]);
 
   const app = new App(document, wallet, env);

@@ -42,6 +42,7 @@ import {
   type Utxo as BackendUtxo,
   type TxStatus,
   type BudgetStatus,
+  type PublicPoolStatus,
 } from '@dogejs/backends';
 import { HDNode, createTxFile, decodeTransaction, entropyToMnemonic, getTxid, mnemonicToEntropy, mnemonicToSeed, serializeTxFile, validateMnemonic, type Network } from '@dogejs/core';
 import { AccountView, accountFromSeed, accountPath, coreNetwork, privateKeyFor, type Chain, type DerivedAddress } from './account.js';
@@ -53,7 +54,7 @@ import { previewMessage, signWithKey } from './message.js';
 import { Outbox, type OutboxEntry } from './outbox.js';
 import { GAP_LIMIT, scanChain, type ScannedAddress } from './scan.js';
 import { DEFAULT_FEE_RATE, SendFlow, type DeviceProgress, type PrepareContext, type Review, type SendState } from './send.js';
-import { defaultSettings, newDeviceSettings, validateSettings, type Settings, type WalletNetwork } from './settings.js';
+import { defaultSettings, newDeviceSettings, validateSettings, withEndpoints, type Settings, type WalletNetwork } from './settings.js';
 import { STORE_KEYS, wipeStore, type KeyValueStore } from './storage.js';
 import { reviewTxFile, signTxFile, type OwnAddress, type SignedFile, type TxFileContext, type TxFileReview } from './txfile.js';
 import { computeBalance, spendableUtxos, verifyUtxos, type Balance, type WalletUtxo } from './utxos.js';
@@ -66,7 +67,7 @@ import { exportWatchOnly, parseWatchOnly, type WatchOnlyInfo } from './watchonly
 import { LEDGER_ACCOUNT_PATH, parseLedgerAccount, serializeLedgerAccount, signReviewOnDevice, deviceError, type LedgerAccountInfo } from './hardware.js';
 import type { DogecoinLedger } from '@dogejs/ledger';
 import { rulesFor, type Rules } from './verify/policy.js';
-import { FREE_CHANGE_GAP, FREE_HEALTH_SECONDS, FREE_HISTORY_LIMIT, FREE_RECEIVE_GAP, FREE_TRACK_SECONDS, isPublicUrl, publicServiceFor } from './public-service.js';
+import { FREE_CHANGE_GAP, FREE_HEALTH_SECONDS, FREE_HISTORY_LIMIT, FREE_RECEIVE_GAP, FREE_TRACK_SECONDS, freeUrlFor } from './public-service.js';
 import type { Verifier } from './verify/protocol.js';
 import { VerificationService, type ServiceLimits, type VerifyState } from './verify/service.js';
 import { EsploraProofSource, MultiProofSource, type ProofSource } from './verify/source.js';
@@ -159,7 +160,7 @@ export interface Snapshot {
   /** 0.3.0: whether confirmation checks run (available and switched on in Settings). */
   verifyActive: boolean;
   /** 0.10.0: requests of the free public service in the last refresh (BlockCypher, Blockchair), for the record. */
-  serviceRequests?: { blockcypher: number; blockchair: number };
+  serviceRequests?: { blockcypher: number; blockchair: number; sochain?: number; dogechain?: number };
   /**
    * 0.12.0: the balance and history shown are the last ones this page saw for the same account, at this
    * time (ms), kept in memory only across a lock. Cleared by the next successful refresh. While set,
@@ -329,10 +330,52 @@ export class Wallet {
 
   /* ------------------------------------------------------------ free public service (0.10.0) */
 
-  /** The wallet's only server for this network is the free public service (BlockCypher, mainnet). */
+  /** The wallet's only server for this network is the free public services (0.17.0: on mainnet, or SoChain's test network). */
   get freeService(): boolean {
     const urls = this.#settings.endpoints[this.#settings.network];
-    return publicServiceFor(this.#settings.network) && urls.length === 1 && isPublicUrl(urls[0]!);
+    const free = freeUrlFor(this.#settings.network);
+    return free !== undefined && urls.length === 1 && urls[0] === free;
+  }
+
+  /**
+   * 0.17.0: no server is set for this network, and the free services may be used by themselves (the setting
+   * is on and this build has them for the network). Home connects them then (see `useFreeServices`).
+   */
+  get freeServicesAvailable(): boolean {
+    return this.#settings.endpoints[this.#settings.network].length === 0 && this.#settings.freeServices && freeUrlFor(this.#settings.network) !== undefined;
+  }
+
+  /** 0.17.0: makes the free services this network's server (no "Use this" press). False when not available. */
+  async useFreeServices(): Promise<boolean> {
+    const url = freeUrlFor(this.#settings.network);
+    if (!this.freeServicesAvailable || url === undefined) return false;
+    await this.saveSettings(withEndpoints(this.#settings, this.#settings.network, [url], 1));
+    return true;
+  }
+
+  /**
+   * 0.17.0: "Use your own server only" (`on` false): the free services are not used by themselves any more,
+   * and if they are this network's server now, it is removed. `on` true allows them again.
+   */
+  async setFreeServices(on: boolean): Promise<void> {
+    let next: Settings = { ...this.#settings, freeServices: on };
+    if (!on) for (const net of ['mainnet', 'testnet'] as const) {
+      const free = freeUrlFor(net);
+      if (free !== undefined && next.endpoints[net].length === 1 && next.endpoints[net][0] === free) next = withEndpoints(next, net, [], 1);
+    }
+    await this.saveSettings(next);
+  }
+
+  /** 0.17.0: the free services' snapshot (each service's state, allowance, sending), or undefined when not in use. */
+  publicStatus(): PublicPoolStatus | undefined {
+    return this.#publicBackend()?.status();
+  }
+
+  /** 0.17.0: when the free services can take a request again, if none can now (unix ms). */
+  freeNextAt(): number | undefined {
+    const pub = this.#publicBackend();
+    if (!pub || pub.canAfford(1)) return undefined;
+    return pub.whenFits(1);
   }
 
   #publicBackend(): PublicServiceBackend | undefined {
@@ -1070,11 +1113,11 @@ export class Wallet {
       // and nothing is sent when the hourly allowance cannot cover the refresh.
       const pub = this.#publicBackend();
       const full = pub ? !(await this.#fullScanDone()) : true;
-      const before = pub ? { bc: pub.blockcypher.http.sent, ch: pub.blockchair?.http.sent ?? 0 } : undefined;
+      const before = pub ? pub.sent() : undefined;
       if (pub) {
         const need = this.#refreshEstimate(full);
-        const budget = pub.blockcypher.http.budget;
-        if (!budget.canAfford(need)) throw new BackendError('RATE_LIMITED', t('wallet.theFreeServiceS', { need }), { retryAt: budget.whenFits(need) });
+        // 0.17.0: any of the free services that read may cover it (the pool moves on when one is used up).
+        if (!pub.canAfford(need)) throw new BackendError('RATE_LIMITED', t('wallet.theFreeServiceS', { need }), { retryAt: pub.whenFits(need) });
       }
       // Network first: nothing from a server on another network is used.
       await this.#checkMembers(this.#members, signal, true);
@@ -1139,7 +1182,7 @@ export class Wallet {
         endpoints: this.#healthList(),
         tracking: this.#trackingRecord(),
         rawFetches: this.#rawFetchCount,
-        ...(pub && before ? { serviceRequests: { blockcypher: pub.blockcypher.http.sent - before.bc, blockchair: (pub.blockchair?.http.sent ?? 0) - before.ch } } : {}),
+        ...(pub && before ? { serviceRequests: requestsSince(pub, before) } : {}),
       };
       if (!pub) delete this.#snapshot.serviceRequests;
       delete this.#snapshot.asOf;
@@ -1341,6 +1384,8 @@ export class Wallet {
   sendBlocker(): { code: 'NOT_LOADED' | 'DISAGREEMENT' | 'WRONG_NETWORK_ENDPOINT' | 'NO_ENDPOINT'; message: string } | undefined {
     const s = this.#snapshot;
     if (this.#settings.endpoints[this.#settings.network].length === 0) return { code: 'NO_ENDPOINT', message: t('wallet.theWalletNeedsA') };
+    // 0.17.0: the practice network's free fallback reads only; sending needs a community server.
+    if (this.freeService && this.#settings.network === 'testnet') return { code: 'NO_ENDPOINT', message: t('free.practiceSendingNeedsA') };
     if (s.problem?.kind === 'disagree') return { code: 'DISAGREEMENT', message: t('wallet.sendingIsBlockedYour', { message: s.problem.message }) };
     if (s.problem?.kind === 'wrong-network') return { code: 'WRONG_NETWORK_ENDPOINT', message: t('wallet.sendingIsBlocked', { message: s.problem.message }) };
     if (s.status !== 'ready' || s.updatedAt === undefined) return { code: 'NOT_LOADED', message: t('wallet.theBalanceIsNot') };
@@ -1561,4 +1606,15 @@ export function classifyProblem(e: unknown): Problem | undefined {
     };
   }
   return undefined;
+}
+
+/** 0.17.0: requests each free service received since `before` (the services the pool has, BlockCypher and Blockchair always). */
+function requestsSince(pub: PublicServiceBackend, before: ReturnType<PublicServiceBackend['sent']>): NonNullable<Snapshot['serviceRequests']> {
+  const now = pub.sent();
+  return {
+    blockcypher: now.blockcypher - before.blockcypher,
+    blockchair: now.blockchair - before.blockchair,
+    ...(pub.sochain ? { sochain: now.sochain - before.sochain } : {}),
+    ...(pub.dogechain ? { dogechain: now.dogechain - before.dogechain } : {}),
+  };
 }

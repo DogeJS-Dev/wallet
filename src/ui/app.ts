@@ -7,7 +7,9 @@
 import { AutoLock } from '../lib/autolock.js';
 import { installHint, INSTALL_DISMISSED_KEY, type InstallHint } from '../lib/install.js';
 import { INSTALL_FIRST_SKIPPED_KEY, isAppleMobile, type DeviceFacts } from '../lib/durability.js';
-import type { CommunityServer } from '../lib/community.js';
+import { communityOrigins, type CommunityServer } from '../lib/community.js';
+import { endpointOrigins } from '../lib/settings.js';
+import { poolSummary } from '../lib/public-service.js';
 import type { KeyValueStore } from '../lib/storage.js';
 import { Store } from '../lib/store.js';
 import type { Snapshot, Wallet } from '../lib/wallet.js';
@@ -16,7 +18,7 @@ import type { ProbeResult } from '../lib/wallet.js';
 import { button, clear, h, icon, toast } from './dom.js';
 import { VIEWS, type Screen } from './views/index.js';
 import { LedgerConnection } from './ledger.js';
-import { CONTRAST_KEY, FIAT_KEY, HAPTICS_KEY, HIDE_BALANCE_KEY, PRACTICE_CARD_KEY, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
+import { CONTRAST_KEY, FIAT_KEY, HAPTICS_KEY, HIDE_BALANCE_KEY, PRACTICE_CARD_KEY, RATE_ORIGIN, TEXT_LARGE_KEY, readFiat, type FiatCurrency, type RateQuote } from '../lib/display.js';
 import { RateFeed, type FetchFn } from '../../shared/rate.js';
 import { availableLanguages, chosenLocale, dirOf, intlLocale, languageInfo, LANGUAGE_KEY, pickFromBrowser, retranslate, setLanguage, setShowEnglish, showingEnglish, t, type Fetcher } from '../lib/i18n.js';
 import type { HidLike } from '@dogejs/ledger';
@@ -162,10 +164,11 @@ export class App {
   /** The page title as index.html has it (a waiting payment puts a count in front of it). */
   #title = '';
   /**
-   * 0.11.0: the person chose "Real Dogecoin" on the first-run question; once the wallet is open, Home
-   * connects the free public service once by itself (the question's screen says it does).
+   * 0.17.0: this page may connect the free public services by itself when the wallet has no server (on by
+   * default; the wallet's own setting "Use your own server only" turns it off for good). 0.11.0 set it only
+   * after "Real Dogecoin" on the first-run question.
    */
-  autoFree = false;
+  autoFree = true;
   /** 0.11.0: amounts on Home shown as dots ("Hide balance", remembered on this device). */
   hideBalance = false;
   /** 0.11.0: the fiat currency chosen in More, Display; undefined = off (no rate is ever asked for). */
@@ -679,6 +682,25 @@ export class App {
     }
   }
 
+  /**
+   * 0.17.0: makes the free public services the wallet's server for this network when it has none and they may
+   * be used (mainnet, or the practice network's fallback). The connection policy is narrowed as at start-up.
+   */
+  async connectFreeServices(): Promise<boolean> {
+    if (!this.autoFree || !this.wallet.freeServicesAvailable) return false;
+    if (!(await this.wallet.useFreeServices())) return false;
+    const s = this.wallet.settings;
+    const own = endpointOrigins(s);
+    if (!this.env.canConnect(own)) {
+      // The page's policy only allows what it started with: the next load uses the saved setting.
+      this.env.reload();
+      return true;
+    }
+    const all = [...own, ...communityOrigins(s.network, this.env.communityServers), ...(this.fiat ? [RATE_ORIGIN] : [])];
+    this.env.narrowConnect(all.filter((o, i) => all.indexOf(o) === i));
+    return true;
+  }
+
   /** Header indicator: a dot AND text, so it never depends on colour alone. */
   #renderHealth(snap: Snapshot): void {
     const el = this.doc.getElementById('health');
@@ -723,6 +745,19 @@ export class App {
       kind = 'ok';
       label = n === 1 ? t('app.serverOk') : t('app.serversOk');
       short = label;
+    }
+    // 0.17.0: the free public services: which ones answer and whether sending works, from the pool itself.
+    const pool = this.wallet.freeService ? this.wallet.publicStatus() : undefined;
+    if (pool && kind !== 'bad') {
+      label = poolSummary(pool);
+      const answering = pool.services.some((x) => x.state === 'ok' && (x.roles.includes('reads') || x.roles.includes('send')));
+      if (!answering && pool.services.every((x) => x.state === 'paused' || x.state === 'down')) {
+        kind = 'warn';
+        short = t('app.offline');
+      } else if (pool.network === 'mainnet' && !pool.sending.available && answering) {
+        kind = 'warn';
+        short = t('free.badgeSendingPaused');
+      }
     }
     el.className = `health ${kind}`;
     if (text) text.textContent = short;
