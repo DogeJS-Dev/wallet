@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.2 (2026-12-03)
+
+### Fixed
+- Desktop: before a server is connected, Home showed its cards in a narrow left column with an empty right half. The cards now fill the window; the two-column layout is used only when there is activity to show.
+
 ## 0.16.1 (2026-12-02)
 
 - Languages: the four strings added in 0.16.0 are translated in all 12 languages.

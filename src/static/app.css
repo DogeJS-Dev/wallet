@@ -1092,10 +1092,11 @@ main.ptr-follow { transition: none; }
   .bar-in { padding: 10px 28px; }
   main { padding: 28px 32px 40px; }
   /* 0.15.2: everything inside the window fills its width. Home splits into two columns only when there is
-     an activity list to put in the second one; with none, the cards run the full width. */
-  main[data-screen='home']:has(> .activity) { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  main[data-screen='home']:has(> .activity) > * { grid-column: 1; min-width: 0; }
-  main[data-screen='home']:has(> .activity) > .activity { grid-column: 2; grid-row: 1 / span 30; }
+     an activity list to put in the second one; with none (0.16.2: or an empty one, as before a server is
+     connected), the cards run the full width. */
+  main[data-screen='home']:has(> .activity:not(:empty)) { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  main[data-screen='home']:has(> .activity:not(:empty)) > * { grid-column: 1; min-width: 0; }
+  main[data-screen='home']:has(> .activity:not(:empty)) > .activity { grid-column: 2; grid-row: 1 / span 30; }
   main[data-screen='home'] .act-head { margin-top: 0; }
   .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

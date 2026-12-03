@@ -1,6 +1,6 @@
 {
   "name": "@dogejs/wallet",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "description": "DogeJS Wallet: an installable Dogecoin light wallet (PWA) made of static files. Keys are made and encrypted on your device; confirmations are checked in the browser.",
   "keywords": [
     "dogecoin",
