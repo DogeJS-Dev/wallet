@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.2 (2026-12-03)
+
+### Changed
+- Desktop: Home is one full-width column, with Activity under the balance, the same as on a phone.
+
+## 0.17.1 (2026-12-03)
+
+### Changed
+- The 20 new free-services phrases are translated in all 12 languages.
+
 ## 0.17.0 (2026-12-03)
 
 The free public services connect by themselves and back each other up. Unchanged: keys never leave the device,

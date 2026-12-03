@@ -626,10 +626,65 @@
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
   },
+  "free.answeringName": {
+   "src": "59014ef5283a520b",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.badgeSendingPaused": {
+   "src": "16cee1de025627d3",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.disclosure": {
+   "src": "a2baf991369c0736",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
   "free.freePublicServiceBlockcypher": {
    "src": "b5df3fe36a986280",
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
+  },
+  "free.freePublicServices": {
+   "src": "5e4882b157e21719",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.freeServicesAreOff": {
+   "src": "93c567122b37f076",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.leftThisHour": {
+   "src": "99ad0e8aed1cd13d",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.leftToday": {
+   "src": "c7b525b2412f470e",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.noneAnswering": {
+   "src": "028eb6fdfa701f6f",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.noneAnsweringShort": {
+   "src": "cfa2aba9aecdf072",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.notAnswering": {
+   "src": "bd0e749f47c2cf24",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.notAskedYet": {
+   "src": "d7041c7ea66393a2",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
   },
   "free.pausedToStayWithin": {
    "src": "b7a6b6428b9e2e11",
@@ -640,6 +695,51 @@
    "src": "a5f9e27525d27776",
    "by": "claude-opus-5-5",
    "at": "2026-11-30"
+  },
+  "free.practiceSendingNeedsA": {
+   "src": "3739db47c5985c98",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.restingUntil": {
+   "src": "5eb68db430cb906c",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.sendPausedNotSent": {
+   "src": "8a96cd2b6ad375a1",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.sendingAvailable": {
+   "src": "5f885f33f056832e",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.sendingNeedsCommunity": {
+   "src": "914b0fe0d0a02512",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.sendingPausedUntil": {
+   "src": "d4c151954476000f",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.servicesAnswering": {
+   "src": "be4c0c362affb24d",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.useTheFreeServices": {
+   "src": "95917cae019d3004",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
+  },
+  "free.useYourOwnServerOnly": {
+   "src": "1bfd7d35ba860f5e",
+   "by": "claude-opus-5-5",
+   "at": "2026-12-03"
   },
   "history.nonStandardOutput": {
    "src": "8c95171bb9b9c71e",
@@ -7760,7 +7860,7 @@
   "form of address": "آپ (رسمی مگر دوستانہ، جیسے کریں، دیکھیں)"
  },
  "model": "claude-opus-5-5",
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "created": "2026-11-30",
  "note": "Written by scripts/translate.mjs (machine translation, checked; safety-critical strings reviewed by a second request). English is the original."
 }
